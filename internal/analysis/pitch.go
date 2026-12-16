@@ -430,13 +430,31 @@ func refineOnset(x []float64, t0, gate float64) float64 {
 	thr := math.Pow(10, (gate-6)/20)
 	end := int(math.Max(0, (t0+0.03)*sr))
 	start := int(math.Max(0, (t0-0.06)*sr))
-	for i := start; i+blk <= end && i+blk <= len(x); i += blk / 2 {
+	if end > len(x) {
+		end = len(x)
+	}
+	var rms []float64
+	for i := start; i+blk <= end; i += blk / 2 {
 		var e float64
 		for k := i; k < i+blk; k++ {
 			e += x[k] * x[k]
 		}
-		if math.Sqrt(e/float64(blk)) >= thr {
-			return float64(i) / sr
+		rms = append(rms, math.Sqrt(e/float64(blk)))
+	}
+	if len(rms) == 0 {
+		return math.Max(0, t0)
+	}
+	// start from the quietest point, so a previous note's release tail in the
+	// search window is not mistaken for this note's attack
+	lo := 0
+	for i, v := range rms {
+		if v < rms[lo] {
+			lo = i
+		}
+	}
+	for i := lo; i < len(rms); i++ {
+		if rms[i] >= thr {
+			return float64(start+i*blk/2) / sr
 		}
 	}
 	return math.Max(0, t0)

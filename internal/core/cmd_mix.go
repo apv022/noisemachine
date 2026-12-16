@@ -8,7 +8,7 @@ import (
 )
 
 func init() {
-	instTypes := []string{"drums", "keys", "bass", "lead", "pad", "sampler"}
+
 	fxTypes := []string{}
 	for _, k := range catalog.Effects() {
 		fxTypes = append(fxTypes, k.Type)
@@ -414,13 +414,9 @@ func init() {
 				return nil, Errf("invalid", "track %s already has %d inserts (limit)", t.ID, model.MaxInserts)
 			}
 			typ := c.Args.String("type")
-			params := map[string]float64{}
-			preset := ""
-			if c.Args.Has("preset") {
-				params, preset, err = applyPresetParams(typ, c.Args.String("preset"), c.P.UserPresets)
-				if err != nil {
-					return nil, err
-				}
+			params, preset, err := applyPresetParams(typ, c.Args.String("preset"), c.P.UserPresets)
+			if err != nil {
+				return nil, err
 			}
 			mix := c.Args.Float("mix")
 			if (typ == "delay" || typ == "reverb" || typ == "chorus") && !c.Args.Has("mix") {

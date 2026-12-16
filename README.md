@@ -2,7 +2,25 @@
 
 An experimental, open-source music-making environment for creating beats, psychedelic textures, electronic music and unusual sounds with or without AI.
 
-**Status:** Concept and tentative roadmap. No implementation yet.
+**Status:** Work in progress. The Go engine, command layer, CLI and headless renderer run today; the web UI is being built. See [What runs today](#what-runs-today) and [TASKS.md](TASKS.md).
+
+## What runs today
+
+One Go binary (stdlib only, no cgo) holds the audio engine, a versioned command layer, the CLI and a loopback HTTP server. The Go renderer is the only render path: exports, stems, previews and the browser's playback buffers all come from it.
+
+```sh
+go build -o noisemachine ./cmd/noisemachine      # Go 1.22+
+./noisemachine init mysong
+cd mysong
+../noisemachine record --stdin --name hook --transcribe < ../testdata/hum-hook.wav   # hum -> editable notes
+../noisemachine capabilities                      # every command, grouped
+../noisemachine help note set                     # parameters for one command
+../noisemachine export --name first --stems both  # mix + stems + MIDI under renders/first/
+../noisemachine serve                             # web UI on http://127.0.0.1:7777 (in progress)
+```
+
+`scripts/demo-b.sh` builds a whole song from a blank project with the CLI only (hum, transcribe, fix a note, swap the instrument, drums, bass, overdub, two sections, automation, mix, preview, reopen, export).
+
 
 ## Vision
 

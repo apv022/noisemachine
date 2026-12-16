@@ -335,3 +335,56 @@ func BuildManifest(extra map[string]any) *Manifest {
 	}
 	return m
 }
+
+// JSONSchema describes a command's arguments as a JSON Schema object.
+func JSONSchema(c *Command) map[string]any {
+	props := map[string]any{}
+	var required []string
+	for _, p := range c.Params {
+		s := map[string]any{"description": p.Desc}
+		switch p.Type {
+		case "int":
+			s["type"] = "integer"
+		case "number":
+			s["type"] = "number"
+		case "bool":
+			s["type"] = "boolean"
+		case "enum":
+			s["type"] = "string"
+			s["enum"] = p.Enum
+		case "ids":
+			s["type"] = "array"
+			s["items"] = map[string]any{"type": "string"}
+		case "json":
+			s["description"] = p.Desc + " (JSON value)"
+		case "beats":
+			s["type"] = []string{"number", "string"}
+			s["description"] = p.Desc + " (beats, or bar:beat such as 5:1)"
+		case "pitch":
+			s["type"] = []string{"integer", "string"}
+			s["description"] = p.Desc + " (MIDI number or name such as C4)"
+		default:
+			s["type"] = "string"
+		}
+		if p.Min != nil {
+			s["minimum"] = *p.Min
+		}
+		if p.Max != nil {
+			s["maximum"] = *p.Max
+		}
+		if p.Default != nil {
+			s["default"] = p.Default
+		}
+		props[p.Name] = s
+		if p.Required {
+			required = append(required, p.Name)
+		}
+	}
+	out := map[string]any{"$schema": "https://json-schema.org/draft/2020-12/schema", "title": c.Name, "description": c.Summary,
+		"type": "object", "properties": props, "additionalProperties": false,
+		"x-mutates": c.Mutates, "x-long": c.Long, "x-ui": c.UI}
+	if len(required) > 0 {
+		out["required"] = required
+	}
+	return out
+}

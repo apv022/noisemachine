@@ -80,7 +80,31 @@ func checkParam(k *catalog.Kind, name string, v float64) error {
 	return nil
 }
 
+func kindDefaults(kind string) map[string]float64 {
+	if k, ok := catalog.Instrument(kind); ok {
+		return k.Defaults()
+	}
+	if k, ok := catalog.Effect(kind); ok {
+		return k.Defaults()
+	}
+	return map[string]float64{}
+}
+
+// applyPresetParams returns the full parameter set: catalog defaults with the
+// preset's values on top, so every parameter is visible and editable.
 func applyPresetParams(kind, preset string, userPresets []*model.UserPreset) (map[string]float64, string, error) {
+	out, name, err := presetOnly(kind, preset, userPresets)
+	if err != nil {
+		return nil, "", err
+	}
+	full := kindDefaults(kind)
+	for k, v := range out {
+		full[k] = v
+	}
+	return full, name, nil
+}
+
+func presetOnly(kind, preset string, userPresets []*model.UserPreset) (map[string]float64, string, error) {
 	if preset == "" {
 		preset = catalog.DefaultPreset(kind)
 		if preset == "" {

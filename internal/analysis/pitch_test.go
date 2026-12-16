@@ -104,3 +104,14 @@ func TestLowRegister(t *testing.T) {
 	run(t, "low", FixtureSpec{Length: 1.6, Notes: []FixtureNote{{Start: 0.2, Dur: 0.5, Pitch: 41}, {Start: 0.9, Dur: 0.5, Pitch: 43}}},
 		[]want{{0.2, 41}, {0.9, 43}}, onsetTol)
 }
+
+func TestMelodyShortGaps(t *testing.T) {
+	// a hummed phrase with ~50 ms breaths between notes
+	notes := []FixtureNote{{Start: 0.25, Dur: 0.45, Pitch: 62, Amp: 0.5}, {Start: 0.75, Dur: 0.45, Pitch: 65, Amp: 0.5}, {Start: 1.25, Dur: 0.9, Pitch: 69, Amp: 0.5, VibratoCts: 30},
+		{Start: 2.25, Dur: 0.45, Pitch: 67, Amp: 0.45}, {Start: 2.75, Dur: 0.4, Pitch: 65, Amp: 0.45}, {Start: 3.25, Dur: 0.7, Pitch: 62, Amp: 0.5}}
+	var exp []want
+	for _, n := range notes {
+		exp = append(exp, want{n.Start, int(n.Pitch)})
+	}
+	run(t, "short-gaps", FixtureSpec{Rate: 44100, Length: 4.2, Seed: 7, NoiseDB: -55, Notes: notes}, exp, onsetTol)
+}

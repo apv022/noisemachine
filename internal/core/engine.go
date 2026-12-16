@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/apv022/noisemachine/internal/audio"
 	"reflect"
 	"sort"
 	"strconv"
@@ -143,6 +144,7 @@ type Command struct {
 	Name     string                    `json:"name"`
 	Group    string                    `json:"group"`
 	Summary  string                    `json:"summary"`
+	Help     string                    `json:"help,omitempty"`
 	Mutates  bool                      `json:"mutates"`
 	Long     bool                      `json:"long,omitempty"` // runs as a cancellable job with progress
 	Params   []Param                   `json:"params"`
@@ -527,7 +529,7 @@ func runBatch(c *Ctx) (any, error) {
 	var labels []string
 	for i, op := range ops {
 		cmd, ok := Lookup(op.Command)
-		if !ok || !cmd.Mutates || cmd.Long || op.Command == "batch" {
+		if !ok || !cmd.Mutates || op.Command == "batch" || op.Command == "record.capture" || op.Command == "undo" || op.Command == "redo" {
 			return nil, Errf("invalid", "step %d: %q cannot run inside a batch (only immediate state changes can)", i, op.Command)
 		}
 		ra, err := resolveRefs(op.Args, results)
@@ -874,4 +876,6 @@ type PlaybackHub interface {
 // DeviceIO is implemented by the capture/playback helpers.
 type DeviceIO interface {
 	Devices() map[string]any
+	Capture(ctx context.Context, device string, seconds float64, rate, channels int, progress func(float64)) (*audio.Buffer, error)
+	PlayFile(ctx context.Context, path string) (string, error)
 }
