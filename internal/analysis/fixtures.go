@@ -8,24 +8,24 @@ import (
 
 // FixtureNote describes one sung/hummed note for synthetic test takes.
 type FixtureNote struct {
-	Start, Dur  float64
-	Pitch       float64 // MIDI, may be fractional
-	SlideFrom   float64 // MIDI pitch the note glides in from (0 = none)
-	SlideTime   float64 // seconds of glide
-	VibratoCts  float64 // vibrato depth in cents
-	Amp         float64
-	DipAt       float64 // seconds into the note where the level dips (re-articulation), 0 = none
+	Start, Dur float64
+	Pitch      float64 // MIDI, may be fractional
+	SlideFrom  float64 // MIDI pitch the note glides in from (0 = none)
+	SlideTime  float64 // seconds of glide
+	VibratoCts float64 // vibrato depth in cents
+	Amp        float64
+	DipAt      float64 // seconds into the note where the level dips (re-articulation), 0 = none
 }
 
 // FixtureSpec builds a hum-like take: harmonic voice with formant tilt, soft attack,
 // optional breath noise, background noise and silence.
 type FixtureSpec struct {
-	Rate     int
-	Length   float64
-	Notes    []FixtureNote
-	NoiseDB  float64 // background noise level (dBFS), 0 = none
-	Breaths  [][2]float64
-	Seed     uint64
+	Rate    int
+	Length  float64
+	Notes   []FixtureNote
+	NoiseDB float64 // background noise level (dBFS), 0 = none
+	Breaths [][2]float64
+	Seed    uint64
 }
 
 // MakeFixture renders a synthetic take.
