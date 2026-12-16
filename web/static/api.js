@@ -16,6 +16,12 @@ export const api = {
   onBusy: () => {},
 };
 
+// Every UI action is logged here (control id, command, ok) so browser tests can
+// report which controls they really exercised. It never leaves the page.
+const actLog = [];
+globalThis.__nmActs = actLog;
+function logAct(ui, command, ok) { if (ui) actLog.push([ui, command, ok]); }
+
 let busy = 0;
 function setBusy(d) { busy += d; api.onBusy(busy); }
 
@@ -64,6 +70,7 @@ async function exec(command, args, opts = {}) {
   try {
     let resp = await post('/api/v1/exec', req);
     if (resp.ok && resp.job && long) resp = await waitJob(resp.job.id, opts.signal);
+    logAct(opts.ui, command, !!resp.ok);
     if (!resp.ok) throw new CommandError(resp);
     if (typeof resp.revision === 'number' && resp.revision > api.revision) api.revision = resp.revision;
     return resp;
@@ -108,7 +115,7 @@ export function act(uiId, command, args, opts) {
 export function query(uiId, command, args) {
   const info = cmdInfo(command);
   if (info && info.mutates) throw new Error(`query() used for mutating command ${command}`);
-  return exec(command, args, { checkRevision: false });
+  return exec(command, args, { checkRevision: false, ui: uiId });
 }
 
 // upload sends a WAV or MIDI file; the server imports it with asset.import or
@@ -120,6 +127,7 @@ export async function upload(uiId, kind, file, name, origin) {
   setBusy(1);
   try {
     const resp = await post('/api/v1/upload?' + q.toString(), file, 'application/octet-stream');
+    logAct(uiId, kind === 'midi' ? 'midi.import' : 'asset.import', !!resp.ok);
     if (!resp.ok) throw new CommandError(resp);
     if (resp.revision > api.revision) api.revision = resp.revision;
     return resp;

@@ -16,7 +16,8 @@ const DIR = path.resolve(process.argv[2] || '/tmp/nm-demo-a');
 const PORT = 7790 + Math.floor(Math.random() * 100);
 const t0 = Date.now();
 const log = (...a) => console.log(`[${((Date.now() - t0) / 1000).toFixed(1)}s]`, ...a);
-const report = { steps: [], measurements: {} };
+const report = { steps: [], measurements: {}, uiActs: [] };
+const collect = async page => { try { report.uiActs.push(...await page.evaluate(() => globalThis.__nmActs || [])); } catch (_) {} };
 
 fs.rmSync(DIR, { recursive: true, force: true });
 await nm(['init', DIR, '--name', 'Demo A']);
@@ -184,7 +185,7 @@ try {
   await page.evaluate(() => window.nm.select(null, null));
   await stepType(page, 'latency 12 ms', await field(page, 'Latency offset ms'), 12);
   await page.mouse.click(rb.x + 177, rb.y + 8); await sleep(150); // playhead to bar 1
-  await br.b.close();
+  await collect(page); await br.b.close();
   br = await openBrowser(overdub);
   page = br.page;
   await view(page, 'capture');
@@ -266,7 +267,7 @@ try {
   // ---- 11. save, close everything, reopen ----
   log('11. reopen');
   const before = await state(page);
-  await br.b.close();
+  await collect(page); await br.b.close();
   await srv.stop();
   srv2 = await serve(DIR, PORT + 1);
   br = await browser({});
@@ -294,6 +295,7 @@ try {
   report.measurements.exportClickToResultMs = Date.now() - tR;
   report.export = JSON.parse(await page.evaluate(() => JSON.stringify(window.nm.S.lastExport || null)));
   report.finalState = await state(page);
+  await collect(page);
   fs.writeFileSync(path.join(DIR, 'demo-a-report.json'), JSON.stringify(report, null, 1));
   log('done:', DIR);
   console.log(JSON.stringify(report.measurements, null, 1));

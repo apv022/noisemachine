@@ -127,6 +127,7 @@ export async function audition(clip, viaCapture) {
   return run(() => act(viaCapture ? 'capture:audition' : 'pianoroll:audition', 'render.preview', args), clip.source ? 'Playing the notes with the original take underneath' : 'Playing the clip');
 }
 
+let clickRedraw = 0;
 function roll(clip, track, sel) {
   const content = clip.loopLength > 0 ? clip.loopLength : clip.length;
   const width = KEYW + Math.max(clip.length, content) * S.ezoom + 80;
@@ -155,6 +156,7 @@ function roll(clip, track, sel) {
   }
   grid.addEventListener('dblclick', e => {
     if (e.target.closest('.nm-note')) return;
+    clearTimeout(clickRedraw);
     const r = grid.getBoundingClientRect();
     const b = Math.floor((e.clientX - r.left - KEYW) / S.ezoom / S.grid) * S.grid;
     const p = HI - Math.floor((e.clientY - r.top) / RH);
@@ -179,11 +181,18 @@ function roll(clip, track, sel) {
       const p0 = HI - Math.max(y0, y1) / RH, p1 = HI - Math.min(y0, y1) / RH;
       if (Math.abs(x1 - x0) > 3 || Math.abs(y1 - y0) > 3) {
         for (const n of clip.notes || []) if (n.start + n.length > bx0 && n.start < bx1 && n.pitch + 1 > p0 && n.pitch < p1) S.selNotes.add(n.id);
-      } else {
-        S.cursor = clip.start + Math.max(0, snap(bx0));
+        box.remove();
+        renderEditor(document.getElementById('v-editor'));
+        return;
       }
+      // A plain click moves the playhead. Update in place and redraw a moment
+      // later, so the second click of a double-click lands on the same grid.
+      S.cursor = clip.start + Math.max(0, snap(bx0));
       box.remove();
-      renderEditor(document.getElementById('v-editor'));
+      for (const el of notesEl) el.dataset.picked = String(S.selNotes.has(el.dataset.id));
+      movePlayhead(S.cursor);
+      clearTimeout(clickRedraw);
+      clickRedraw = setTimeout(() => renderEditor(document.getElementById('v-editor')), 350);
     });
   });
   playheadEl = h('div.nm-playhead.nm-pplayhead');

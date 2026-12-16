@@ -131,7 +131,7 @@ function instrumentPanel(t) {
     def ? h('p.ui-hint', null, def.desc) : null,
     def ? paramGroup(def.params, inst.params || {}, (name, value) => run(() => act('instrument:knob', 'instrument.param', { track: t.id, param: name, value })), 'i' + t.id) : null,
     h('div.nm-row', null,
-      h('button.ui-button', { 'data-size': 'sm', onclick: () => { const n = prompt('Save these settings as a preset named'); if (n) run(async () => { const r = await act('instrument:save-preset', 'preset.save', { track: t.id, name: n }); await presets(inst.type, true); return r; }, `Saved preset ${n}`); } }, 'Save preset'),
+      h('button.ui-button', { 'data-size': 'sm', onclick: () => { const n = prompt('Save these settings as a preset named (lowercase letters, digits and -)'); if (n) run(async () => { const r = await act('instrument:save-preset', 'preset.save', { track: t.id, name: n }); await presets(inst.type, true); return r; }, `Saved preset ${n}`); } }, 'Save preset'),
       inst.preset && (S.p.userPresets || []).some(u => u.name === inst.preset) ? h('button.ui-button', { 'data-size': 'sm', 'data-variant': 'quiet', onclick: () => run(async () => { const r = await act('instrument:delete-preset', 'preset.delete', { name: inst.preset }); await presets(inst.type, true); return r; }) }, 'Delete preset') : null));
   if (inst.type === 'sampler') sec.append(zonesPanel(t));
   return sec;
@@ -187,7 +187,7 @@ function effectsPanel(t, focusFx) {
         h('button.ui-button', { 'data-size': 'sm', disabled: i === 0, 'aria-label': 'Move effect earlier', onclick: () => run(() => act('fx:drag-reorder', 'fx.move', { effect: fx.id, index: i - 1 })) }, '↑'),
         h('button.ui-button', { 'data-size': 'sm', disabled: i === list.length - 1, 'aria-label': 'Move effect later', onclick: () => run(() => act('fx:drag-reorder', 'fx.move', { effect: fx.id, index: i + 1 })) }, '↓'),
         h('button.ui-button', { 'data-size': 'sm', title: 'Render a loudness-matched A/B of this effect on and off', onclick: () => ab(fx) }, 'A/B'),
-        h('button.ui-button', { 'data-size': 'sm', onclick: () => { const n = prompt('Save this effect as a preset named'); if (n) run(async () => { const r = await act('fx:save-preset', 'preset.save', { effect: fx.id, name: n }); await presets(fx.type, true); return r; }); } }, 'Save preset'),
+        h('button.ui-button', { 'data-size': 'sm', onclick: () => { const n = prompt('Save this effect as a preset named (lowercase letters, digits and -)'); if (n) run(async () => { const r = await act('fx:save-preset', 'preset.save', { effect: fx.id, name: n }); await presets(fx.type, true); return r; }); } }, 'Save preset'),
         h('button.ui-button', { 'data-size': 'sm', 'data-variant': 'quiet', 'data-tone': 'danger', onclick: () => run(() => act('fx:remove', 'fx.remove', { effect: fx.id })) }, 'Remove')));
     sec.append(d);
   });

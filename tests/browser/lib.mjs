@@ -107,7 +107,7 @@ export async function selectInspector(page, kind, id) {
   await sleep(120);
 }
 
-export function normalize(p) {
+export function normalize(p, opts = {}) {
   // A project with ids, timestamps and file names replaced by stable descriptions, for UI ↔ CLI comparison.
   const ids = new Map();
   const tracks = p.tracks.map(t => ({ t, key: `${t.kind}:${t.name}` }));
@@ -125,13 +125,17 @@ export function normalize(p) {
     sends: (t.sends || []).map(s => ({ bus: ids.get(s.bus) || s.bus, level: r(s.level), pre: !!s.pre })),
     automation: (t.automation || []).map(a => ({ param: param(a.param), points: a.points.map(x => [r(x.beat), r(x.value), x.curve || '']) })),
     clips: (t.clips || []).map(c => ({ kind: c.kind, start: r(c.start), length: r(c.length), muted: !!c.muted, transpose: c.transpose || 0, loop: r(c.loopLength || 0),
-      notes: (c.notes || []).length, asset: c.asset ? ids.get(c.asset) : '', gain: r(c.gain || 0) })),
+      notes: opts.notes ? (c.notes || []).map(n => [n.pitch, r(n.start), r(n.length), r(n.velocity)]).sort((a, b) => a[1] - b[1] || a[0] - b[0]) : (c.notes || []).length,
+      asset: c.asset ? ids.get(c.asset) : '', gain: r(c.gain || 0),
+      ...(opts.notes ? { name: c.name || '', fadeIn: r(c.fadeIn || 0), fadeOut: r(c.fadeOut || 0), reverse: !!c.reverse, pitch: c.pitch || 0, swing: r(c.swing ?? -1), offset: r(c.offset || 0), takeGroup: c.takeGroup ? 'g' : '' } : {}) })),
+    ...(opts.notes ? { zones: (t.zones || []).map(z => ({ asset: ids.get(z.asset), root: z.root, low: z.low, high: z.high })) } : {}),
   });
   return {
     tempo: p.tempo, timeSig: `${p.timeSigNum}/${p.timeSigDen}`, key: `${p.keyRoot} ${p.scale}`, swing: r(p.swing), recordOffsetMs: r(p.recordOffsetMs || 0),
     tracks: p.tracks.map(track), master: track(p.master),
     sections: (p.sections || []).map(s => ({ name: s.name, start: r(s.start), length: r(s.length) })),
     markers: (p.markers || []).map(m => ({ name: m.name, beat: r(m.beat) })),
+    ...(opts.notes ? { loop: p.loop, metronome: p.metronome, tempoPoints: (p.tempoPoints || []).map(x => [r(x.beat), r(x.bpm)]), userPresets: (p.userPresets || []).map(u => u.name) } : {}),
   };
 }
 

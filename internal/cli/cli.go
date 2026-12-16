@@ -395,7 +395,8 @@ func alive(pid int) bool {
 
 // execWait runs a request; long commands run as jobs with progress on stderr
 // and Ctrl-C cancels them.
-func (g *globals) execWait(b backend, cmd *core.Command, req core.Request) *core.Response {
+func (g *globals) execWait(b backend, cmd *core.Command, req core.Request) (out *core.Response) {
+	defer func() { trace(req, out) }()
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	if !cmd.Long || req.DryRun {
@@ -443,6 +444,40 @@ func (g *globals) execWait(b backend, cmd *core.Command, req core.Request) *core
 			}
 			return info.Response
 		}
+	}
+}
+
+// trace appends one JSON line per command to the file named by NM_TRACE, so the
+// coverage report can list which commands a CLI run (such as demo B) exercised.
+func trace(req core.Request, resp *core.Response) {
+	path := os.Getenv("NM_TRACE")
+	if path == "" || resp == nil {
+		return
+	}
+	names := []string{req.Command}
+	if req.Command == "batch" {
+		var ops []struct {
+			Command string `json:"command"`
+		}
+		switch v := req.Args["ops"].(type) {
+		case string:
+			json.Unmarshal([]byte(v), &ops)
+		default:
+			b, _ := json.Marshal(v)
+			json.Unmarshal(b, &ops)
+		}
+		for _, o := range ops {
+			names = append(names, o.Command)
+		}
+	}
+	f, err := os.OpenFile(path, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644)
+	if err != nil {
+		return
+	}
+	defer f.Close()
+	for _, n := range names {
+		b, _ := json.Marshal(map[string]any{"command": n, "ok": resp.OK, "via": "cli"})
+		f.Write(append(b, '\n'))
 	}
 }
 
