@@ -27,6 +27,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"path"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -348,8 +349,14 @@ func (sv *Server) handleUpload(w http.ResponseWriter, r *http.Request) {
 // and download). Nothing else in the folder is reachable.
 func (sv *Server) handleFile(w http.ResponseWriter, r *http.Request) {
 	p := r.URL.Query().Get("path")
-	if !(strings.HasPrefix(p, "renders/") || strings.HasPrefix(p, "assets/")) {
-		apiErr(w, 403, "forbidden", "only renders/ and assets/ can be fetched", "")
+	// Check the cleaned path, not the raw string: "renders/../secret" must not pass.
+	clean := path.Clean("/" + strings.ReplaceAll(p, "\\", "/"))[1:]
+	hidden := false
+	for _, seg := range strings.Split(clean, "/") {
+		hidden = hidden || strings.HasPrefix(seg, ".")
+	}
+	if clean != p || hidden || !(strings.HasPrefix(clean, "renders/") || strings.HasPrefix(clean, "assets/")) {
+		apiErr(w, 403, "forbidden", "only files under renders/ and assets/ can be fetched", "give a plain relative path such as renders/final/mix.wav")
 		return
 	}
 	full, err := sv.S.Path(p)

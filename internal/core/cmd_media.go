@@ -410,7 +410,7 @@ func init() {
 				files[k] = rel(c, path)
 			}
 			return map[string]any{"fx": fx.ID, "track": t.ID, "a": map[string]any{"path": files["a"], "lufs": round2(la), "desc": "with " + fx.Type},
-				"b": map[string]any{"path": files["b"], "lufs": round2(lb + match), "lufsBeforeMatch": round2(lb), "desc": fx.Type + " bypassed, gain-matched", "gainDb": round2(match)},
+				"b":           map[string]any{"path": files["b"], "lufs": round2(lb + match), "lufsBeforeMatch": round2(lb), "desc": fx.Type + " bypassed, gain-matched", "gainDb": round2(match)},
 				"durationSec": r6(a.Mix.Duration())}, nil
 		}})
 
@@ -867,21 +867,35 @@ func exportRender(c *Ctx) (any, error) {
 		return nil, err
 	}
 	name := c.Args.String("name")
-	dir, err := c.Store().RenderPath(name)
+	final, err := c.Store().RenderPath(name)
 	if err != nil {
 		return nil, Errf("invalid_path", "%v", err).WithParam("name")
 	}
-	if _, err := os.Stat(dir); err == nil {
+	existed := false
+	if _, err := os.Stat(final); err == nil {
 		if !c.Args.Bool("overwrite") {
 			return nil, Errf("exists", "renders/%s already exists", name).WithHint("pass overwrite=true to replace it, or choose another name").WithParam("name")
 		}
-		// overwrite: replaced files go through temp+rename, others are removed only inside this export folder
-		if err := clearExport(dir); err != nil {
-			return nil, Errf("io", "%v", err)
-		}
+		existed = true
 	}
+	// Everything is written into a hidden staging folder first, so a failed or
+	// cancelled export leaves no partial files and keeps any earlier export intact.
+	dir := filepath.Join(filepath.Dir(final), "."+filepath.Base(final)+".partial")
+	os.RemoveAll(dir)
 	if err := os.MkdirAll(dir, 0o755); err != nil {
-		return nil, Errf("unwritable", "cannot create %s: %v", rel(c, dir), err).WithHint("check that the project folder is writable")
+		return nil, Errf("unwritable", "cannot create %s: %v", rel(c, final), err).WithHint("check that the project folder is writable")
+	}
+	committed := false
+	defer func() {
+		if !committed {
+			os.RemoveAll(dir)
+		}
+	}()
+	relF := func(path string) string {
+		if strings.HasPrefix(path, dir) {
+			path = final + strings.TrimPrefix(path, dir)
+		}
+		return rel(c, path)
 	}
 	bits := c.Args.Int("bits")
 	if bits != 16 && bits != 24 && bits != 32 {
@@ -894,7 +908,7 @@ func exportRender(c *Ctx) (any, error) {
 	mixPath := filepath.Join(dir, "mix.wav")
 	w, err := render.CreateWAV(mixPath, opt.SampleRate, bits, bits < 32)
 	if err != nil {
-		return nil, Errf("unwritable", "cannot write %s: %v", rel(c, mixPath), err)
+		return nil, Errf("unwritable", "cannot write %s: %v", relF(mixPath), err)
 	}
 	names := map[string]string{}
 	for i, t := range p.Tracks {
@@ -937,7 +951,7 @@ func exportRender(c *Ctx) (any, error) {
 		return nil, Errf("io", "%v", err)
 	}
 	mixStats := audio.Analyze(mixBuf)
-	files = append(files, fileStat{Kind: "mix", Path: rel(c, mixPath), Stats: mixStats})
+	files = append(files, fileStat{Kind: "mix", Path: relF(mixPath), Stats: mixStats})
 	keys := make([]string, 0, len(stemPaths))
 	for k := range stemPaths {
 		keys = append(keys, k)
@@ -951,7 +965,7 @@ func exportRender(c *Ctx) (any, error) {
 			return nil, Errf("io", "%v", err)
 		}
 		kind, id, _ := strings.Cut(k, "/")
-		files = append(files, fileStat{Kind: kind, Track: id, Path: rel(c, stemPaths[k]), Stats: audio.Analyze(b)})
+		files = append(files, fileStat{Kind: kind, Track: id, Path: relF(stemPaths[k]), Stats: audio.Analyze(b)})
 		stemFrames[k] = b.Frames()
 		if kind == "stem" {
 			if sum == nil {
@@ -964,7 +978,7 @@ func exportRender(c *Ctx) (any, error) {
 			}
 		}
 	}
-	out := map[string]any{"folder": rel(c, dir), "absFolder": dir, "sampleRate": opt.SampleRate, "bits": bits, "files": files,
+	out := map[string]any{"folder": relF(dir), "absFolder": final, "sampleRate": opt.SampleRate, "bits": bits, "files": files,
 		"durationSec": r6(float64(res.Frames) / float64(opt.SampleRate)), "musicSec": r6(float64(res.MusicFrames) / float64(opt.SampleRate)),
 		"tailSec": r6(float64(res.TailFrames) / float64(opt.SampleRate)), "renderSec": res.RenderSec, "latencyFrames": res.LatencyFrames,
 		"gainReductionDb": res.GainReduction}
@@ -1020,13 +1034,43 @@ func exportRender(c *Ctx) (any, error) {
 		if err != nil {
 			return nil, Errf("unwritable", "%v", err)
 		}
-		out["midi"] = map[string]any{"path": rel(c, mp), "notes": n}
+		out["midi"] = map[string]any{"path": relF(mp), "notes": n}
 	}
 	// report.json for reproducibility
 	rep, _ := json.MarshalIndent(map[string]any{"project": p.Name, "revision": p.Revision, "exported": time.Now().UTC().Format(time.RFC3339), "result": out}, "", "  ")
 	store.WriteAtomic(filepath.Join(dir, "report.json"), rep)
-	out["report"] = rel(c, filepath.Join(dir, "report.json"))
+	out["report"] = relF(filepath.Join(dir, "report.json"))
+	if err := c.Err(); err != nil {
+		return nil, Errf("cancelled", "export cancelled; nothing was written")
+	}
+	if existed {
+		if err := clearExport(final); err != nil {
+			return nil, Errf("io", "%v", err)
+		}
+		if err := mergeInto(dir, final); err != nil {
+			return nil, Errf("unwritable", "could not move the export into %s: %v", rel(c, final), err)
+		}
+		os.RemoveAll(dir)
+	} else if err := os.Rename(dir, final); err != nil {
+		return nil, Errf("unwritable", "could not move the export into %s: %v", rel(c, final), err)
+	}
+	committed = true
 	return out, nil
+}
+
+// mergeInto moves every file under src into the same place under dst, replacing files of the same name.
+func mergeInto(src, dst string) error {
+	return filepath.WalkDir(src, func(path string, d os.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		r, _ := filepath.Rel(src, path)
+		target := filepath.Join(dst, r)
+		if d.IsDir() {
+			return os.MkdirAll(target, 0o755)
+		}
+		return os.Rename(path, target)
+	})
 }
 
 func clearExport(dir string) error {

@@ -390,6 +390,9 @@ func (s *Store) ListRenders() ([]string, error) {
 		if err != nil {
 			return nil
 		}
+		if d.IsDir() && path != root && strings.HasPrefix(d.Name(), ".") {
+			return filepath.SkipDir // staging folders of exports in progress
+		}
 		if !d.IsDir() && !strings.HasPrefix(d.Name(), ".") {
 			rel, _ := filepath.Rel(s.Dir, path)
 			out = append(out, filepath.ToSlash(rel))

@@ -26,7 +26,7 @@ print(d)' "$1"; }
 
 echo "== 1. blank project, tempo, key"
 "$NM" init "$DIR" --name "Demo B"
-nm -q project set --tempo 112 --key D --scale minor --seed 7
+nm -q project set --tempo 112 --key D --scale minor
 
 echo "== 2. hum a hook (stdin) and transcribe it"
 nm -q record --stdin --name hook --transcribe < "$TAKE"
