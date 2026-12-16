@@ -189,7 +189,8 @@ func init() {
 			req(pNum("seconds", "How long to record", 0.1, 1800)), def(pInt("rate", "Sample rate", 8000, 192000), 48000.0), def(pInt("channels", "1 or 2", 1, 2), 1.0),
 			pID("track", "Audio track (new if omitted)"), def(pBeats("start", "Song position of the take"), 0.0),
 			pNum("latencyMs", "Latency to compensate (default: project recordOffsetMs)", -1000, 2000), pStr("takeGroup", "Take group to join"),
-			def(pBool("transcribe", "Also transcribe the take into a MIDI clip"), false)},
+			def(pBool("transcribe", "Also transcribe the take into a MIDI clip"), false),
+			def(pBool("alignStart", "With transcribe: start the take and its notes at the first note"), false)},
 		Run: func(c *Ctx) (any, error) {
 			if c.E.Devices == nil {
 				return nil, Errf("unsupported", "no capture backend is available in this process")
@@ -218,7 +219,13 @@ func init() {
 			out["captureSec"] = r6(time.Since(t0).Seconds())
 			out["stats"] = audio.Analyze(buf)
 			if c.Args.Bool("transcribe") {
-				tr, err := transcribeInto(c, res.Asset, transcribeOpts{start: c.Args.Float("start"), instrument: "lead"})
+				o := transcribeOpts{start: c.Args.Float("start"), instrument: "lead", alignStart: c.Args.Bool("alignStart")}
+				if o.alignStart {
+					if tc, ok := out["clip"].(*model.Clip); ok {
+						o.alignClip = tc.ID
+					}
+				}
+				tr, err := transcribeInto(c, res.Asset, o)
 				if err != nil {
 					return nil, err
 				}
@@ -267,6 +274,8 @@ func init() {
 			def(pNum("strength", "Quantize strength 0..1", 0, 1), 1.0),
 			def(pBool("keySnap", "Snap pitches to the project key/scale"), false),
 			def(pBool("dropLow", "Drop low-confidence notes instead of flagging them"), false),
+			def(pBool("alignStart", "Start the clip at the first note, skipping silence before it"), false),
+			pID("alignClip", "Audio clip of the same take to shift with the notes, so audio and notes stay together"),
 			def(pNum("minConfidence", "Flag notes below this confidence", 0, 1), 0.6),
 			def(pNum("minNoteMs", "Shortest note kept", 20, 1000), 70.0),
 			def(pNum("gateDb", "How far above the noise floor sound must be", 0, 60), 12.0),
@@ -280,6 +289,7 @@ func init() {
 			o := transcribeOpts{track: c.Args.String("track"), clip: c.Args.String("clip"), instrument: c.Args.String("instrument"), preset: c.Args.String("preset"),
 				start: c.Args.Float("start"), offset: c.Args.Float("offsetSec"), duration: c.Args.Float("durationSec"), quantize: c.Args.Float("quantize"),
 				strength: c.Args.Float("strength"), keySnap: c.Args.Bool("keySnap"), dropLow: c.Args.Bool("dropLow"),
+				alignStart: c.Args.Bool("alignStart"), alignClip: c.Args.String("alignClip"),
 				an: analysis.Options{MinConfidence: c.Args.Float("minConfidence"), MinNoteSec: c.Args.Float("minNoteMs") / 1000, GateDB: c.Args.Float("gateDb"),
 					MinHz: c.Args.Float("minHz"), MaxHz: c.Args.Float("maxHz"), Tolerance: c.Args.Float("tolerance")}}
 			return transcribeInto(c, a, o)
@@ -698,7 +708,8 @@ type transcribeOpts struct {
 	track, clip, instrument, preset   string
 	start, offset, duration, quantize float64
 	strength                          float64
-	keySnap, dropLow                  bool
+	keySnap, dropLow, alignStart      bool
+	alignClip                         string
 	an                                analysis.Options
 }
 
@@ -736,6 +747,36 @@ func transcribeInto(c *Ctx, a *model.Asset, o transcribeOpts) (any, error) {
 	analysisMs := float64(time.Since(t0).Microseconds()) / 1000
 	for _, w := range res.Warnings {
 		c.Warn("%s", w)
+	}
+	// optional: start at the first note (people often pause before humming)
+	var alignClip *model.Clip
+	if o.alignClip != "" {
+		alignClip, _ = p.FindClip(o.alignClip)
+		if alignClip == nil || alignClip.Kind != "audio" || alignClip.Asset != a.ID {
+			return nil, Errf("invalid", "alignClip %q is not an audio clip of this take", o.alignClip).WithParam("alignClip")
+		}
+	}
+	shift := 0.0
+	if o.alignStart {
+		for _, n := range res.Notes {
+			if n.Low && o.dropLow {
+				continue
+			}
+			shift = n.Start
+			break
+		}
+		for i := range res.Notes {
+			res.Notes[i].Start -= shift
+			res.Notes[i].End -= shift
+		}
+		res.Duration -= shift
+		o.offset += shift
+		if alignClip != nil {
+			alignClip.Offset = r6(alignClip.Offset + shift)
+			if alignClip.Length > 0 {
+				alignClip.Length = r6(math.Max(0.01, alignClip.Length-p.Beat(p.Seconds(alignClip.Start)+shift)+alignClip.Start))
+			}
+		}
 	}
 	// destination clip
 	var cl *model.Clip
@@ -841,7 +882,7 @@ func transcribeInto(c *Ctx, a *model.Asset, o transcribeOpts) (any, error) {
 	}
 	return map[string]any{"clip": cl.ID, "track": t.ID, "notes": notes, "count": len(cl.Notes), "flaggedLowConfidence": flagged, "dropped": dropped,
 		"snappedToKey": snapped, "polyphonic": false, "method": res.Method, "analysisMs": analysisMs, "takeSec": r6(res.Duration),
-		"noiseFloorDb": round2(res.NoiseDB), "warnings": res.Warnings}, nil
+		"noiseFloorDb": round2(res.NoiseDB), "warnings": res.Warnings, "alignedSec": r6(shift), "skippedSec": r6(o.offset)}, nil
 }
 
 func b2f(b bool) float64 {

@@ -29,7 +29,7 @@ echo "== 1. blank project, tempo, key"
 nm -q project set --tempo 112 --key D --scale minor
 
 echo "== 2. hum a hook (stdin) and transcribe it"
-nm -q record --stdin --name hook --transcribe < "$TAKE"
+nm -q record --stdin --name hook --transcribe --align-start < "$TAKE"
 HUMTRACK=$(nm --json state get | field result.tracks.1.id)       # the instrument track the transcription made
 HUMCLIP=$(nm --json state get | field result.tracks.1.clips.0.id)
 nm -q track set --track t1 --mute                                  # keep the raw take, but silent

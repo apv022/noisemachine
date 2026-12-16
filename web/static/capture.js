@@ -102,6 +102,11 @@ async function stopRecording(keep) {
   rerender();
 }
 
+function takeOffset(tk) {
+  const c = findClip(tk.clip).clip;
+  return c && c.kind === 'audio' ? c.offset : tk.pre + latencyToUse().ms / 1000;
+}
+
 async function transcribe() {
   const tk = C.lastTake;
   if (!tk) return;
@@ -110,7 +115,11 @@ async function transcribe() {
   const args = {
     asset: tk.asset.id,
     start: C.startBeat,
-    offsetSec: r3(tk.pre + latencyToUse().ms / 1000),
+    // start where the take's audio clip starts, so transcribing again after
+    // "Start at first note" does not shift twice
+    offsetSec: r3(takeOffset(tk)),
+    alignStart: val('align') ? val('align').checked : false,
+    alignClip: val('align') && val('align').checked && findClip(tk.clip).clip ? tk.clip : undefined,
     quantize: val('quant') ? parseFloat(val('quant').value) : 0,
     keySnap: val('keysnap') ? val('keysnap').checked : false,
     dropLow: val('droplow') ? val('droplow').checked : false,
@@ -227,6 +236,7 @@ export function renderCapture(pane) {
     C.mode === 'hum' ? h('div.nm-row', null,
       h('label.nm-inline', null, 'Quantize ', h('select.ui-select', { name: 'quant' }, [['Off', 0], ['1/8', 0.5], ['1/16', 0.25]].map(([l, v]) => h('option', { value: v }, l)))),
       h('label.nm-inline', null, h('input', { type: 'checkbox', name: 'keysnap' }), ` Snap to ${p.scale}`),
+      h('label.nm-inline', { title: 'Skip the silence before the first note, and move the take with the notes' }, h('input', { type: 'checkbox', name: 'align', checked: C.align !== false, onchange: e => { C.align = e.target.checked; } }), ' Start at first note'),
       h('label.nm-inline', null, h('input', { type: 'checkbox', name: 'droplow' }), ' Drop unsure notes'),
       h('label.nm-inline', null, 'Sound ', h('select.ui-select', { name: 'preset' }, h('option', { value: '' }, 'default lead'),
         ['lead/liquid-sine', 'lead/saw-lead', 'lead/square-whistle'].map(x => h('option', { value: x }, x.split('/')[1]))))) : null,
@@ -287,7 +297,7 @@ function serverCapture() {
   return h('div', null,
     h('p.ui-hint', null, (d.notes || []).join(' ') || 'Uses parec, pw-record, arecord or sox when installed. Same as `noisemachine record capture`.'),
     list.length ? h('div.nm-row', null, dev, h('label.nm-inline', null, secs, ' s'),
-      h('button.ui-button', { onclick: () => run(() => act('capture:record', 'record.capture', { device: dev.value, seconds: parseFloat(secs.value), start: S.cursor, track: C.track || undefined, transcribe: C.mode === 'hum' })) }, '● Record')) :
+      h('button.ui-button', { onclick: () => run(() => act('capture:record', 'record.capture', { device: dev.value, seconds: parseFloat(secs.value), start: S.cursor, track: C.track || undefined, transcribe: C.mode === 'hum', alignStart: C.mode === 'hum' && C.align !== false })) }, '● Record')) :
       h('p', null, 'No capture device was found on this computer.'));
 }
 

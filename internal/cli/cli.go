@@ -877,7 +877,7 @@ usage:
   noisemachine help <command>                  parameters and an example
 
 shortcuts:
-  record --stdin [--format wav|s16le|f32le] [--rate 48000] [--channels 1] [--transcribe]
+  record --stdin [--format wav|s16le|f32le] [--rate 48000] [--channels 1] [--transcribe [--align-start]]
   record --device default --seconds 8          capture from a local device
   transcribe ASSET   preview   play   stop   export --name NAME   state   info   devices
   undo   redo
@@ -1130,13 +1130,15 @@ func (g *globals) cmdRecordStdin(args []string) int {
 	}
 	addTake, _ := core.Lookup("record.add-take")
 	// remaining flags belong to record.add-take, plus --transcribe and --name
-	transcribe := false
+	transcribe, alignStart := false, false
 	name := "stdin take"
 	var takeArgs []string
 	for i := 0; i < len(rest); i++ {
 		switch {
 		case rest[i] == "--transcribe":
 			transcribe = true
+		case rest[i] == "--align-start":
+			alignStart = true
 		case rest[i] == "--name" && i+1 < len(rest):
 			i++
 			name = rest[i]
@@ -1226,6 +1228,10 @@ func (g *globals) cmdRecordStdin(args []string) int {
 		ta := map[string]any{"asset": "$0.asset.id"}
 		if v, ok := targs["start"]; ok {
 			ta["start"] = v
+		}
+		if alignStart {
+			ta["alignStart"] = true
+			ta["alignClip"] = "$1.clip.id"
 		}
 		ops = append(ops, map[string]any{"command": "transcribe.run", "args": ta})
 	}

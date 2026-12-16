@@ -433,3 +433,35 @@ func TestDiffNamesTheEditedField(t *testing.T) {
 		t.Fatalf("undoing a move should report a reorder: %+v", last.Diff)
 	}
 }
+
+func TestAlignStartMovesNotesAndTakeTogether(t *testing.T) {
+	e := newEngine(t)
+	src, _ := filepath.Abs("../../testdata/hum-hook.wav")
+	a := idOfResult(t, ex(t, e, "asset.import", map[string]any{"path": src}))
+	ex(t, e, "record.add-take", map[string]any{"asset": a})
+	plain := ex(t, e, "transcribe.run", map[string]any{"asset": a}).Result.(map[string]any)
+	firstPlain := plain["notes"].([]map[string]any)[0]["start"].(float64)
+	r := ex(t, e, "transcribe.run", map[string]any{"asset": a, "alignStart": true, "alignClip": "c1"}).Result.(map[string]any)
+	shift := r["alignedSec"].(float64)
+	first := r["notes"].([]map[string]any)[0]["start"].(float64)
+	take, _ := e.Project().FindClip("c1")
+	if first != 0 || shift < 0.1 || math.Abs(take.Offset-shift) > 1e-6 {
+		t.Fatalf("aligned first note at %v (plain %v), shift %v s, take offset %v", first, firstPlain, shift, take.Offset)
+	}
+	if want := e.Project().Beat(shift); math.Abs(firstPlain-want) > 0.01 {
+		t.Fatalf("shift %v s is %v beats but the plain first note was at %v", shift, want, firstPlain)
+	}
+	// transcribing again from where the take now starts shifts nothing more
+	r2 := ex(t, e, "transcribe.run", map[string]any{"asset": a, "offsetSec": take.Offset, "alignStart": true, "alignClip": "c1"}).Result.(map[string]any)
+	take2, _ := e.Project().FindClip("c1")
+	if r2["alignedSec"].(float64) > 0.02 || math.Abs(take2.Offset-shift) > 0.02 {
+		t.Fatalf("second alignment shifted again: %v, take offset %v", r2["alignedSec"], take2.Offset)
+	}
+	if _, err := json.Marshal(r2); err != nil {
+		t.Fatal(err)
+	}
+	bad := e.Exec(context.Background(), Request{Command: "transcribe.run", Args: map[string]any{"asset": a, "alignStart": true, "alignClip": "c2"}})
+	if bad.OK || bad.Error.Param != "alignClip" {
+		t.Fatalf("aligning a MIDI clip should be refused: %+v", bad.Error)
+	}
+}

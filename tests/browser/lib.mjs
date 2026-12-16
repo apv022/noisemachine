@@ -26,7 +26,7 @@ export async function serve(dir, port) {
   p.stdout.on('data', d => log += d); p.stderr.on('data', d => log += d);
   for (let i = 0; i < 100 && !/open: http/.test(log); i++) await sleep(50);
   if (!/open: http/.test(log)) throw new Error('server did not start: ' + log);
-  return { proc: p, url: `http://127.0.0.1:${port}/`, log: () => log, stop: () => new Promise(r => { p.on('close', r); p.kill('SIGINT'); }) };
+  return { proc: p, url: `http://127.0.0.1:${port}/`, log: () => log, stop: () => new Promise(r => { if (p.exitCode !== null || p.signalCode !== null) return r(); p.on('close', r); p.kill('SIGINT'); }) };
 }
 
 export async function browser({ fakeAudio, width = 1400, height = 900, mobile = false } = {}) {
