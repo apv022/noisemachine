@@ -469,7 +469,7 @@ func init() {
 			}
 			return e, nil
 		}})
-	Register(&Command{Name: "fx.param", Summary: "Set effect parameters", Mutates: true, UI: []string{"fx:knob"},
+	Register(&Command{Name: "fx.param", Summary: "Set effect parameters", Mutates: true, UI: []string{"fx:knob", "fx:preset"},
 		Params: []Param{req(pID("effect", "Effect id")), pStr("param", "Parameter"), pNum("value", "Value", -1e9, 1e9), pJSON("params", "Several at once"), pStr("preset", "Load a preset instead")},
 		Run: func(c *Ctx) (any, error) {
 			e, _, _, err := effectArg(c, "effect")
@@ -608,7 +608,7 @@ func init() {
 			sortPoints(l)
 			return l, nil
 		}})
-	Register(&Command{Name: "automation.add-point", Summary: "Add or move one automation point", Mutates: true, UI: []string{"automation:click-point"},
+	Register(&Command{Name: "automation.add-point", Summary: "Add or move one automation point", Mutates: true, UI: []string{"automation:click-point", "automation:point-form"},
 		Params: []Param{req(pID("track", "Track id")), req(pStr("param", "Automated parameter")), req(pBeats("beat", "Beat")), req(pNum("value", "Value", -1e9, 1e9)), pEnum("curve", "Curve to the next point", "linear", "step")},
 		Run: func(c *Ctx) (any, error) {
 			t, err := track(c, "track")

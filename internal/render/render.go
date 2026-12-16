@@ -66,6 +66,8 @@ type Result struct {
 	MeterBlock    int                  `json:"meterBlock,omitempty"`
 	Warnings      []string             `json:"warnings,omitempty"`
 	GainReduction map[string]float64   `json:"gainReductionDb,omitempty"`
+	// SkippedStems lists tracks that were muted or silenced by solo, so no stem file was written for them.
+	SkippedStems []string `json:"skippedStems,omitempty"`
 }
 
 // ErrCancelled is returned when the context is cancelled.
@@ -412,6 +414,13 @@ func Render(ctx context.Context, p *model.Project, load AssetLoader, opt Options
 			st.curG = [2]float64{}
 		}
 	}
+	if opt.Stems != "" {
+		for _, st := range order {
+			if st.t.Kind != "master" && !st.audible {
+				res.SkippedStems = append(res.SkippedStems, st.t.ID)
+			}
+		}
+	}
 	// Processing order: sources, then buses in dependency order, then master.
 	var sources, buses []*trackState
 	for _, st := range order {
@@ -605,7 +614,7 @@ func Render(ctx context.Context, p *model.Project, load AssetLoader, opt Options
 			}
 			if opt.Stems == "processed" || opt.Stems == "both" {
 				for _, st := range order {
-					if st.t.Kind == "master" {
+					if st.t.Kind == "master" || !st.audible {
 						continue
 					}
 					if err := writeStem(sink, "stem", st, st.l, st.r, f0, a, b, prerollF+st.arrive, written+b-a); err != nil {
@@ -615,7 +624,7 @@ func Render(ctx context.Context, p *model.Project, load AssetLoader, opt Options
 			}
 			if opt.Stems == "dry" || opt.Stems == "both" {
 				for _, st := range order {
-					if st.t.Kind == "master" || st.dryL == nil {
+					if st.t.Kind == "master" || st.dryL == nil || !st.audible {
 						continue
 					}
 					if err := writeStem(sink, "dry", st, st.dryL, st.dryR, f0, a, b, prerollF+inputArrive[st.t.ID]*boolInt(st.isBus), written+b-a); err != nil {

@@ -1,0 +1,314 @@
+// inspector.js: details for the current selection: instrument, effects,
+// sampler zones, automation, clip, section, marker and song settings.
+import { act, query, enumOf } from './api.js';
+import { S, h, clear, findTrack, findClip, findEffect, fmtPos, r3, barBeats, field, noteName, num } from './state.js';
+import { run, select, toast, audio, unlockAudio, setView, refresh } from './app.js';
+import { autoParams } from './arrange.js';
+import { upload } from './api.js';
+
+let catalogLoading = null;
+async function ensureCatalog() {
+  if (S.catalog) return;
+  if (!catalogLoading) catalogLoading = query('app:catalog', 'catalog.list').then(r => { S.catalog = r.result; });
+  await catalogLoading;
+}
+async function presets(kind, force) {
+  if (!S.presets[kind] || force) {
+    const r = await query(kind && S.catalog && S.catalog.effects.some(e => e.type === kind) ? 'fx:preset' : 'instrument:preset', 'preset.list', { kind });
+    S.presets[kind] = r.result || [];
+  }
+  return S.presets[kind];
+}
+
+export async function renderInspector(el) {
+  if (!S.p) return;
+  await ensureCatalog();
+  clear(el);
+  const s = S.sel;
+  let body = null;
+  if (s.kind === 'clip') {
+    const { clip, track } = findClip(s.id);
+    if (clip) body = clipPanel(clip, track);
+  } else if (s.kind === 'section') {
+    const sec = (S.p.sections || []).find(x => x.id === s.id);
+    if (sec) body = sectionPanel(sec);
+  } else if (s.kind === 'marker') {
+    const m = (S.p.markers || []).find(x => x.id === s.id);
+    if (m) body = markerPanel(m);
+  } else if (s.kind === 'effect') {
+    const { fx, track } = findEffect(s.id);
+    if (track) body = trackPanel(track, fx.id);
+  } else if (s.kind === 'track') {
+    const t = findTrack(s.id);
+    if (t) body = trackPanel(t);
+  }
+  el.append(body || songPanel());
+}
+
+// ---------- parameter controls ----------
+function toSlider(p, v) { return p.scale === 'log' ? Math.log(v / p.min) / Math.log(p.max / p.min) : (v - p.min) / (p.max - p.min); }
+function fromSlider(p, x) { return p.scale === 'log' ? p.min * Math.pow(p.max / p.min, x) : p.min + x * (p.max - p.min); }
+function fmtVal(p, v) {
+  if (p.scale === 'enum') return (p.options || [])[Math.round(v)] || v;
+  if (p.scale === 'bool') return v >= 0.5 ? 'on' : 'off';
+  const a = Math.abs(v);
+  const s = p.scale === 'int' ? String(Math.round(v)) : a >= 1000 ? v.toFixed(0) : a >= 10 ? v.toFixed(1) : v.toFixed(3).replace(/0+$/, '').replace(/\.$/, '');
+  return s + (p.unit ? ' ' + p.unit : '');
+}
+
+function paramControl(p, value, onCommit, idp) {
+  const v = value === undefined ? p.default : value;
+  const id = `${idp}-${p.name}`.replace(/[^a-zA-Z0-9_-]/g, '_');
+  let input;
+  const out = h('output.nm-pval', { for: id }, fmtVal(p, v));
+  if (p.scale === 'enum') {
+    input = h('select.ui-select', { id, onchange: e => onCommit(parseInt(e.target.value, 10)) }, (p.options || []).map((o, i) => h('option', { value: i, selected: Math.round(v) === i }, o)));
+  } else if (p.scale === 'bool') {
+    input = h('input', { id, type: 'checkbox', checked: v >= 0.5, onchange: e => onCommit(e.target.checked ? 1 : 0) });
+  } else if (p.scale === 'int') {
+    input = h('input.ui-input.nm-int', { id, type: 'number', min: p.min, max: p.max, step: 1, value: Math.round(v), onchange: e => onCommit(parseInt(e.target.value, 10)) });
+  } else {
+    // slider for feel, plus a number box for an exact value
+    const exact = h('input.nm-pval', { type: 'number', step: 'any', min: p.min, max: p.max, value: Number(v.toPrecision(5)), 'aria-label': `${p.label} value${p.unit ? ' (' + p.unit + ')' : ''}`, title: p.unit || '',
+      onchange: e => { const x = parseFloat(e.target.value); if (Number.isFinite(x)) onCommit(Math.min(p.max, Math.max(p.min, x))); } });
+    input = h('input.ui-range', {
+      id, type: 'range', min: 0, max: 1, step: 0.001, value: toSlider(p, v),
+      oninput: e => { exact.value = Number(fromSlider(p, parseFloat(e.target.value)).toPrecision(4)); },
+      onchange: e => onCommit(Number(fromSlider(p, parseFloat(e.target.value)).toPrecision(5))),
+      ondblclick: () => onCommit(p.default),
+    });
+    return h('div.nm-param', { title: p.desc || '' }, h('label', { for: id }, p.label), input, exact);
+  }
+  return h('div.nm-param', { title: p.desc || '' }, h('label', { for: id }, p.label), input, out);
+}
+
+function paramGroup(params, values, onCommit, idp) {
+  const common = params.filter(p => !p.advanced);
+  const adv = params.filter(p => p.advanced);
+  return h('div', null,
+    h('div.nm-params', null, common.map(p => paramControl(p, values[p.name], v => onCommit(p.name, v), idp))),
+    adv.length ? h('details.ui-disclosure.nm-adv', null, h('summary', null, `Advanced (${adv.length})`),
+      h('div.nm-params', null, adv.map(p => paramControl(p, values[p.name], v => onCommit(p.name, v), idp)))) : null);
+}
+
+// ---------- track ----------
+function trackPanel(t, focusFx) {
+  const isMaster = t.kind === 'master';
+  const wrap = h('div.nm-insp');
+  wrap.append(h('div.nm-insp-head', null,
+    h('h2', null, t.name),
+    !isMaster ? h('input.nm-color', { type: 'color', value: t.color || '#888888', 'aria-label': 'Track colour', onchange: e => run(() => act('tracks:color', 'track.set', { track: t.id, color: e.target.value })) }) : null));
+
+  if (!isMaster) {
+    wrap.append(h('div.nm-row', null,
+      h('input.ui-input', { value: t.name, 'aria-label': 'Track name', onchange: e => run(() => act('tracks:rename', 'track.set', { track: t.id, name: e.target.value })) }),
+      h('button.ui-button', { 'data-size': 'sm', title: 'Move up', 'aria-label': 'Move track up', onclick: () => run(() => act('tracks:drag-reorder', 'track.move', { track: t.id, index: Math.max(0, S.p.tracks.indexOf(t) - 1) })) }, '↑'),
+      h('button.ui-button', { 'data-size': 'sm', title: 'Move down', 'aria-label': 'Move track down', onclick: () => run(() => act('tracks:drag-reorder', 'track.move', { track: t.id, index: S.p.tracks.indexOf(t) + 1 })) }, '↓'),
+      h('button.ui-button', { 'data-size': 'sm', onclick: () => run(() => act('tracks:duplicate', 'track.duplicate', { track: t.id })) }, 'Duplicate'),
+      h('button.ui-button', { 'data-size': 'sm', 'data-variant': 'quiet', 'data-tone': 'danger', onclick: () => { if (confirm(`Remove track “${t.name}”? Undo brings it back; recorded audio files stay in assets/.`)) { select(null, null); run(() => act('tracks:remove', 'track.remove', { ids: t.id })); } } }, 'Remove')));
+  }
+
+  if (t.instrument) wrap.append(instrumentPanel(t));
+  wrap.append(effectsPanel(t, focusFx));
+  if (!isMaster) wrap.append(automationPanel(t));
+  return wrap;
+}
+
+function instrumentPanel(t) {
+  const inst = t.instrument;
+  const def = S.catalog.instruments.find(i => i.type === inst.type);
+  const presetSel = h('select.ui-select', { 'aria-label': 'Preset', onchange: e => { if (e.target.value) run(() => act('instrument:preset', 'instrument.set', { track: t.id, preset: e.target.value })); } },
+    h('option', { value: '' }, inst.preset ? inst.preset : '(custom)'));
+  presets(inst.type).then(list => {
+    for (const p of list) presetSel.append(h('option', { value: p.name, selected: p.name === inst.preset }, `${p.label || p.name}${p.source === 'user' ? ' (yours)' : ''}`));
+  });
+  const sec = h('section.nm-isec', { 'aria-label': 'Instrument' },
+    h('h3', null, 'Instrument'),
+    h('div.nm-row', null,
+      h('select.ui-select', { 'aria-label': 'Instrument type', onchange: e => run(() => act('instrument:type', 'instrument.set', { track: t.id, type: e.target.value })) },
+        S.catalog.instruments.map(i => h('option', { value: i.type, selected: i.type === inst.type }, i.label))),
+      presetSel),
+    def ? h('p.ui-hint', null, def.desc) : null,
+    def ? paramGroup(def.params, inst.params || {}, (name, value) => run(() => act('instrument:knob', 'instrument.param', { track: t.id, param: name, value })), 'i' + t.id) : null,
+    h('div.nm-row', null,
+      h('button.ui-button', { 'data-size': 'sm', onclick: () => { const n = prompt('Save these settings as a preset named'); if (n) run(async () => { const r = await act('instrument:save-preset', 'preset.save', { track: t.id, name: n }); await presets(inst.type, true); return r; }, `Saved preset ${n}`); } }, 'Save preset'),
+      inst.preset && (S.p.userPresets || []).some(u => u.name === inst.preset) ? h('button.ui-button', { 'data-size': 'sm', 'data-variant': 'quiet', onclick: () => run(async () => { const r = await act('instrument:delete-preset', 'preset.delete', { name: inst.preset }); await presets(inst.type, true); return r; }) }, 'Delete preset') : null));
+  if (inst.type === 'sampler') sec.append(zonesPanel(t));
+  return sec;
+}
+
+function zonesPanel(t) {
+  const zones = t.instrument.zones || [];
+  const assets = S.p.assets || [];
+  const assetSel = h('select.ui-select', { 'aria-label': 'Sample to add' }, assets.map(a => h('option', { value: a.id }, a.name)));
+  const box = h('div.nm-zones', null,
+    h('h4', null, 'Sample zones'),
+    zones.length ? zones.map(z => zoneRow(t, z)) : h('p.ui-hint', null, 'No samples yet. Add one from the project, or drop a WAV here.'),
+    h('div.nm-row', null, assets.length ? assetSel : null,
+      assets.length ? h('button.ui-button', { 'data-size': 'sm', onclick: () => run(() => act('sampler:add-zone', 'zone.add', { track: t.id, asset: assetSel.value, root: 60 })) }, 'Add zone') : null,
+      h('label.ui-button', { 'data-size': 'sm' }, 'WAV…', h('input.ui-visually-hidden', { type: 'file', accept: '.wav,audio/wav', onchange: e => e.target.files[0] && dropZone(t, e.target.files[0]) }))));
+  box.addEventListener('dragover', e => { e.preventDefault(); box.dataset.drop = '1'; });
+  box.addEventListener('dragleave', () => { delete box.dataset.drop; });
+  box.addEventListener('drop', e => { e.preventDefault(); delete box.dataset.drop; const f = e.dataTransfer.files[0]; if (f) dropZone(t, f); });
+  return box;
+}
+async function dropZone(t, f) {
+  const r = await run(() => upload('sampler:drop-wav', 'wav', f, f.name.replace(/\.[^.]+$/, '')));
+  if (r) await run(() => act('sampler:drop-wav', 'zone.add', { track: t.id, asset: r.result.asset.id, root: 60 }));
+}
+function zoneRow(t, z) {
+  const a = (S.p.assets || []).find(x => x.id === z.asset);
+  const edit = (k, v) => run(() => act('sampler:zone-edit', 'zone.set', { track: t.id, zone: z.id, [k]: v }));
+  const n = (k, v, step = 'any', lbl = k) => h('label.nm-zf', null, lbl, h('input.ui-input', { type: k === 'root' || k === 'low' || k === 'high' ? 'text' : 'number', step, value: (k === 'root' || k === 'low' || k === 'high') ? noteName(v) : v, size: 4, onchange: e => edit(k, e.target.value) }));
+  return h('div.nm-zone', null,
+    h('strong', null, a ? a.name : z.asset),
+    n('root', z.root, 1, 'root'), n('low', z.low, 1, 'low'), n('high', z.high, 1, 'high'),
+    n('start', z.start, 0.001, 'start s'), n('end', z.end, 0.001, 'end s'),
+    n('loopStart', z.loopStart, 0.001, 'loop from'), n('loopEnd', z.loopEnd, 0.001, 'loop to'), n('gain', z.gain, 0.5, 'gain dB'),
+    h('button.ui-button', { 'data-size': 'sm', 'data-variant': 'quiet', 'aria-label': 'Remove zone', onclick: () => run(() => act('sampler:zone-remove', 'zone.remove', { track: t.id, zone: z.id })) }, '×'));
+}
+
+function effectsPanel(t, focusFx) {
+  const sec = h('section.nm-isec', { 'aria-label': 'Effects' }, h('h3', null, t.kind === 'master' ? 'Master effects' : 'Effects'));
+  const list = t.inserts || [];
+  list.forEach((fx, i) => {
+    const def = S.catalog.effects.find(e => e.type === fx.type);
+    const presetSel = h('select.ui-select', { 'aria-label': 'Effect preset', onchange: e => { if (e.target.value) run(() => act('fx:preset', 'fx.param', { effect: fx.id, preset: e.target.value })); } }, h('option', { value: '' }, 'Preset…'));
+    presets(fx.type).then(ps => ps.forEach(p => presetSel.append(h('option', { value: p.name }, p.label || p.name))));
+    const d = h('details.nm-fx', { open: focusFx ? fx.id === focusFx : list.length <= 2, dataset: { id: fx.id, bypass: String(fx.bypass) } },
+      h('summary', null,
+        h('span.nm-fxname', null, `${i + 1}. ${def ? def.label : fx.type}`),
+        h('button.nm-tb', { 'aria-pressed': String(!fx.bypass), title: fx.bypass ? 'Bypassed' : 'On', 'aria-label': `${fx.type} on/off`, onclick: e => { e.preventDefault(); run(() => act('fx:bypass', 'fx.set', { effect: fx.id, bypass: !fx.bypass })); } }, '⏻')),
+      h('div.nm-row', null,
+        h('label.nm-inline', null, 'Dry/wet ', h('input.ui-range', { type: 'range', min: 0, max: 1, step: 0.01, value: fx.mix, 'aria-label': 'Dry/wet', onchange: e => run(() => act('fx:mix', 'fx.set', { effect: fx.id, mix: parseFloat(e.target.value) })) })),
+        presetSel),
+      def ? paramGroup(def.params, fx.params || {}, (name, value) => run(() => act('fx:knob', 'fx.param', { effect: fx.id, param: name, value })), 'f' + fx.id) : null,
+      h('div.nm-row', null,
+        h('button.ui-button', { 'data-size': 'sm', disabled: i === 0, 'aria-label': 'Move effect earlier', onclick: () => run(() => act('fx:drag-reorder', 'fx.move', { effect: fx.id, index: i - 1 })) }, '↑'),
+        h('button.ui-button', { 'data-size': 'sm', disabled: i === list.length - 1, 'aria-label': 'Move effect later', onclick: () => run(() => act('fx:drag-reorder', 'fx.move', { effect: fx.id, index: i + 1 })) }, '↓'),
+        h('button.ui-button', { 'data-size': 'sm', title: 'Render a loudness-matched A/B of this effect on and off', onclick: () => ab(fx) }, 'A/B'),
+        h('button.ui-button', { 'data-size': 'sm', onclick: () => { const n = prompt('Save this effect as a preset named'); if (n) run(async () => { const r = await act('fx:save-preset', 'preset.save', { effect: fx.id, name: n }); await presets(fx.type, true); return r; }); } }, 'Save preset'),
+        h('button.ui-button', { 'data-size': 'sm', 'data-variant': 'quiet', 'data-tone': 'danger', onclick: () => run(() => act('fx:remove', 'fx.remove', { effect: fx.id })) }, 'Remove')));
+    sec.append(d);
+  });
+  sec.append(h('select.ui-select', { 'aria-label': 'Add effect', onchange: e => { const v = e.target.value; e.target.value = ''; if (v) run(() => act('fx:add', 'fx.add', { track: t.id, type: v })); } },
+    h('option', { value: '' }, '+ Add effect…'), S.catalog.effects.map(e => h('option', { value: e.type }, `${e.label}: ${e.desc}`))));
+  return sec;
+}
+
+let abFiles = null;
+async function ab(fx) {
+  await unlockAudio();
+  const r = await run(() => act('fx:ab', 'render.ab', { fx: fx.id, start: S.p.loop.enabled ? S.p.loop.start : S.cursor, end: S.p.loop.enabled ? S.p.loop.end : S.cursor + barBeats() * 4 }));
+  if (!r) return;
+  abFiles = r.result;
+  const res = r.result;
+  toast(`A/B ready: A is ${fx.type} on, B is bypassed and gain-matched by ${res.b.gainDb} dB. Playing A, then B.`, 'info', 7000);
+  await audio.playFile({ file: res.a.path, startSec: 0 });
+  setTimeout(() => audio.playFile({ file: res.b.path, startSec: 0 }), res.durationSec * 1000 + 400);
+}
+
+function automationPanel(t) {
+  const params = autoParams(t);
+  const lanes = (t.automation || []).filter(l => l.points.length);
+  const at = h('input.ui-input', { value: fmtPos(S.cursor), size: 7, 'aria-label': 'Automation point position (bar:beat)' });
+  const val = h('input.ui-input', { type: 'number', step: 'any', 'aria-label': 'Automation point value' });
+  const sel = h('select.ui-select', { 'aria-label': 'Parameter to automate' }, params.map(([v, l]) => h('option', { value: v, selected: v === S.autoLane[t.id] }, l)));
+  return h('section.nm-isec', { 'aria-label': 'Automation' },
+    h('h3', null, 'Automation'),
+    lanes.length ? h('ul.nm-lanes', null, lanes.map(l => h('li', null,
+      h('button.ui-button', { 'data-size': 'sm', 'data-variant': 'quiet', onclick: () => { S.autoLane[t.id] = l.param; setView('arrange'); } }, `${(params.find(p => p[0] === l.param) || [0, l.param])[1]} · ${l.points.length} points`),
+      h('button.ui-button', { 'data-size': 'sm', 'data-variant': 'quiet', 'aria-label': 'Clear lane', onclick: () => run(() => act('automation:clear', 'automation.clear', { track: t.id, param: l.param })) }, '×')))) : h('p.ui-hint', null, 'No automation yet.'),
+    h('div.nm-row', null, sel, h('button.ui-button', { 'data-size': 'sm', onclick: () => { S.autoLane[t.id] = sel.value; setView('arrange'); } }, 'Draw lane')),
+    h('div.nm-row', null,
+      h('label.nm-inline', null, 'Point at ', at),
+      h('label.nm-inline', null, 'value ', val),
+      h('button.ui-button', { 'data-size': 'sm', onclick: () => run(() => act('automation:point-form', 'automation.add-point', { track: t.id, param: sel.value, beat: at.value, value: num(val) })) }, 'Add point')));
+}
+
+// ---------- clip ----------
+function clipPanel(c, t) {
+  const clipSet = (ui, k, v) => run(() => act(ui, 'clip.set', { clip: c.id, [k]: v }));
+  const bb = barBeats();
+  const takes = c.takeGroup ? t.clips.filter(x => x.takeGroup === c.takeGroup) : [];
+  return h('div.nm-insp',
+    null,
+    h('h2', null, c.name || (c.kind === 'midi' ? 'MIDI clip' : 'Audio clip')),
+    h('p.ui-muted', null, `${t.name} · starts ${fmtPos(c.start)} · ${r3(c.length / bb)} bars`),
+    field('Name', h('input.ui-input', { value: c.name || '', onchange: e => clipSet('clip:rename', 'name', e.target.value) })),
+    h('div.nm-grid2', null,
+      field('Length (beats)', h('input.ui-input', { type: 'number', step: 0.25, min: 0.25, value: r3(c.length), onchange: e => clipSet('clip:length-drag', 'length', num(e.target)) })),
+      field('Loop every (beats)', h('input.ui-input', { type: 'number', step: 0.25, min: 0, value: r3(c.loopLength || 0), onchange: e => clipSet('clip:loop', 'loopLength', num(e.target) || 0) }), '0 = play once'),
+      c.kind === 'midi' ? field('Transpose', h('input.ui-input', { type: 'number', step: 1, value: c.transpose, onchange: e => clipSet('clip:transpose', 'transpose', parseInt(e.target.value, 10) || 0) })) : null,
+      c.kind === 'midi' ? field('Swing', h('input.ui-input', { type: 'number', step: 0.05, min: -1, max: 0.75, value: c.swing, onchange: e => clipSet('clip:swing', 'swing', num(e.target)) }), '−1 = song swing') : null,
+      c.kind === 'audio' ? field('Gain dB', h('input.ui-input', { type: 'number', step: 0.5, value: c.gain, onchange: e => clipSet('clip:gain', 'gain', num(e.target) || 0) })) : null,
+      c.kind === 'audio' ? field('Pitch (semitones)', h('input.ui-input', { type: 'number', step: 1, value: c.pitch, onchange: e => clipSet('clip:pitch', 'pitch', num(e.target) || 0) }), 'varispeed') : null,
+      c.kind === 'audio' ? field('Fade in s', h('input.ui-input', { type: 'number', step: 0.01, min: 0, value: c.fadeIn, onchange: e => clipSet('clip:fade-handles', 'fadeIn', num(e.target) || 0) })) : null,
+      c.kind === 'audio' ? field('Fade out s', h('input.ui-input', { type: 'number', step: 0.01, min: 0, value: c.fadeOut, onchange: e => clipSet('clip:fade-handles', 'fadeOut', num(e.target) || 0) })) : null,
+    ),
+    h('div.nm-row', null,
+      h('label.nm-inline', null, h('input', { type: 'checkbox', checked: c.muted, onchange: e => clipSet('clip:mute', 'muted', e.target.checked) }), ' Muted'),
+      c.kind === 'audio' ? h('label.nm-inline', null, h('input', { type: 'checkbox', checked: c.reverse, onchange: e => clipSet('clip:reverse', 'reverse', e.target.checked) }), ' Reverse') : null,
+      h('input.nm-color', { type: 'color', value: c.color || t.color || '#888888', 'aria-label': 'Clip colour', onchange: e => clipSet('clip:color', 'color', e.target.value) })),
+    c.kind === 'midi' ? h('button.ui-button', { 'data-variant': 'primary', onclick: () => { S.editClip = c.id; setView('editor'); } }, 'Edit notes') : null,
+    c.source ? h('p.ui-hint', null, `Transcribed from ${(S.p.assets.find(a => a.id === c.source.asset) || {}).name || c.source.asset} (${c.source.method}).`) : null,
+    takes.length > 1 ? h('section.nm-isec', null, h('h3', null, 'Takes'),
+      takes.map(x => h('div.nm-row', null, h('span', null, `${x.name}${x.muted ? '' : ' (playing)'}`),
+        x.muted ? h('button.ui-button', { 'data-size': 'sm', onclick: () => run(() => act('timeline:take-select', 'take.select', { clip: x.id })) }, 'Use this take') : null))) : null,
+    c.kind === 'audio' ? h('p.ui-hint', null, `Source file is never modified. ${c.latencyMs ? `Latency compensation ${c.latencyMs} ms.` : ''}`) : null,
+  );
+}
+
+function sectionPanel(sec) {
+  const bb = barBeats();
+  const secSet = (k, v) => run(() => act('arrange:edit-section', 'section.set', { section: sec.id, [k]: v }));
+  const to = h('input.ui-input', { type: 'number', step: 1, min: 1, value: (sec.start + sec.length) / bb + 1, 'aria-label': 'Copy to bar' });
+  return h('div.nm-insp', null,
+    h('h2', null, 'Section ' + sec.name),
+    field('Name', h('input.ui-input', { value: sec.name, onchange: e => secSet('name', e.target.value) })),
+    h('div.nm-grid2', null,
+      field('Start bar', h('input.ui-input', { type: 'number', step: 1, min: 1, value: sec.start / bb + 1, onchange: e => secSet('start', (num(e.target) - 1) * bb) })),
+      field('Length (bars)', h('input.ui-input', { type: 'number', step: 1, min: 1, value: sec.length / bb, onchange: e => secSet('length', num(e.target) * bb) }))),
+    h('input.nm-color', { type: 'color', value: sec.color || '#7a3a8c', 'aria-label': 'Section colour', onchange: e => secSet('color', e.target.value) }),
+    h('section.nm-isec', null, h('h3', null, 'Duplicate'),
+      h('p.ui-hint', null, 'Copies every clip inside the section. With “insert”, later material moves right to make room.'),
+      h('div.nm-row', null, h('label.nm-inline', null, 'to bar ', to),
+        h('button.ui-button', { onclick: () => run(() => act('arrange:duplicate-section', 'section.duplicate', { section: sec.id, to: (num(to) - 1) * bb })) }, 'Copy'),
+        h('button.ui-button', { onclick: () => run(() => act('arrange:duplicate-section', 'section.duplicate', { section: sec.id, to: (num(to) - 1) * bb, insert: true })) }, 'Insert copy'))),
+    h('button.ui-button', { 'data-variant': 'quiet', 'data-tone': 'danger', onclick: () => { select(null, null); run(() => act('arrange:remove-section', 'section.remove', { section: sec.id })); } }, 'Remove section (clips stay)'));
+}
+
+function markerPanel(m) {
+  const bb = barBeats();
+  return h('div.nm-insp', null,
+    h('h2', null, 'Marker'),
+    field('Name', h('input.ui-input', { value: m.name, onchange: e => run(() => act('timeline:edit-marker', 'marker.set', { marker: m.id, name: e.target.value })) })),
+    field('Position (bar:beat)', h('input.ui-input', { value: fmtPos(m.beat), onchange: e => run(() => act('timeline:edit-marker', 'marker.set', { marker: m.id, beat: e.target.value })) })),
+    h('button.ui-button', { 'data-variant': 'quiet', 'data-tone': 'danger', onclick: () => { select(null, null); run(() => act('timeline:remove-marker', 'marker.remove', { marker: m.id })); } }, 'Remove marker'));
+}
+
+// ---------- song ----------
+function songPanel() {
+  const p = S.p;
+  const tp = (p.tempoPoints || []).slice().sort((a, b) => a.beat - b.beat);
+  const at = h('input.ui-input', { value: fmtPos(S.cursor), size: 7, 'aria-label': 'Tempo change position' });
+  const bpm = h('input.ui-input', { type: 'number', value: p.tempo, step: 0.1, 'aria-label': 'New tempo' });
+  const hist = h('ol.nm-hist', { reversed: true });
+  query('edit:history', 'history.list').then(r => {
+    for (const x of (r.result.undo || []).slice(0, 12)) hist.append(h('li', null, x));
+  }).catch(() => {});
+  return h('div.nm-insp', null,
+    h('h2', null, 'Song'),
+    h('p.ui-hint', null, 'Select a track, clip, section or marker to edit it here.'),
+    h('section.nm-isec', null, h('h3', null, 'Tempo changes'),
+      tp.length ? h('ul.nm-lanes', null, tp.map(x => h('li', null, `${fmtPos(x.beat)} → ${x.bpm} BPM `,
+        h('button.ui-button', { 'data-size': 'sm', 'data-variant': 'quiet', 'aria-label': 'Remove tempo change', onclick: () => run(() => act('timeline:tempo-point-remove', 'tempo.remove-point', { id: x.id })) }, '×')))) : h('p.ui-hint', null, `Constant ${p.tempo} BPM.`),
+      h('div.nm-row', null, at, bpm, h('button.ui-button', { 'data-size': 'sm', onclick: () => run(() => act('timeline:tempo-point', 'tempo.set-point', { beat: at.value, bpm: num(bpm) })) }, 'Add'))),
+    h('section.nm-isec', null, h('h3', null, 'Metronome and recording'),
+      h('div.nm-grid2', null,
+        field('Click level', h('input.ui-range', { type: 'range', min: 0, max: 1, step: 0.05, value: p.metronome.level, onchange: e => run(() => act('transport:metronome', 'metronome.set', { level: parseFloat(e.target.value) })) })),
+        field('Latency offset ms', h('input.ui-input', { type: 'number', step: 0.1, value: p.recordOffsetMs, onchange: e => run(() => act('settings:latency', 'project.set', { recordOffsetMs: num(e.target) || 0 })) })))),
+    h('section.nm-isec', null, h('h3', null, 'Recent changes'), hist,
+      h('p.ui-hint', null, 'Every change is undoable from here, the CLI (`noisemachine undo`) or another window.')),
+  );
+}

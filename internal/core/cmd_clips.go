@@ -395,7 +395,7 @@ func init() {
 			}
 			return out, nil
 		}})
-	Register(&Command{Name: "note.remove", Summary: "Delete notes", Mutates: true, UI: []string{"pianoroll:delete", "steps:toggle"},
+	Register(&Command{Name: "note.remove", Summary: "Delete notes", Mutates: true, UI: []string{"pianoroll:delete", "steps:toggle", "key:delete"},
 		Params: []Param{req(pID("clip", "MIDI clip")), req(pIDs("notes", "Note ids"))},
 		Run: func(c *Ctx) (any, error) {
 			cl, _, err := midiClip(c, "clip")

@@ -1,1 +1,94 @@
-<!doctype html><title>Noise Machine</title><meta name="nm-token" content="{{TOKEN}}"><p>UI loading</p>
+<!doctype html>
+<html lang="en" data-ui-theme="dark" data-ui-accent="plum" data-ui-density="compact">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="nm-token" content="{{TOKEN}}">
+<title>Noise Machine</title>
+<link rel="stylesheet" href="/vendor/ui-kit/ui.css">
+<link rel="stylesheet" href="/static/app.css">
+<script type="module" src="/static/app.js"></script>
+</head>
+<body class="ui nm">
+<a class="ui-skip" href="#view">Skip to editor</a>
+
+<header class="nm-top" role="banner">
+  <div class="nm-brand" aria-hidden="true">◎</div>
+  <input id="proj-name" class="nm-name ui-input" aria-label="Project name" spellcheck="false">
+
+  <div class="nm-transport" role="group" aria-label="Transport">
+    <button id="btn-play" class="ui-button" data-variant="primary" title="Play (Space)" aria-keyshortcuts="Space">▶ <span>Play</span></button>
+    <button id="btn-stop" class="ui-button" title="Stop">■</button>
+    <button id="btn-rec" class="ui-button nm-rec" title="Record a take at the playhead (R)" aria-keyshortcuts="R">● <span>Rec</span></button>
+    <button id="btn-loop" class="ui-button" aria-pressed="false" title="Loop (L)">⟲</button>
+    <button id="btn-metro" class="ui-button" aria-pressed="false" title="Metronome in renders">♩</button>
+    <output id="pos" class="nm-pos ui-mono">1:1.00</output>
+  </div>
+
+  <div class="nm-song" role="group" aria-label="Song settings">
+    <label class="nm-mini"><span>BPM</span><input id="tempo" class="ui-input" type="number" min="20" max="400" step="0.1"></label>
+    <label class="nm-mini"><span>Sig</span>
+      <span class="nm-sig"><input id="sig-num" class="ui-input" type="number" min="1" max="32" aria-label="Beats per bar">/<select id="sig-den" class="ui-select" aria-label="Beat unit"><option>2</option><option>4</option><option>8</option><option>16</option></select></span></label>
+    <label class="nm-mini"><span>Key</span><select id="key" class="ui-select"></select></label>
+    <label class="nm-mini"><span>Scale</span><select id="scale" class="ui-select"></select></label>
+    <label class="nm-mini nm-swing"><span>Swing</span><input id="swing" class="ui-range" type="range" min="0" max="0.75" step="0.01"></label>
+  </div>
+
+  <div class="nm-edit" role="group" aria-label="History">
+    <button id="btn-undo" class="ui-button" data-variant="quiet" title="Undo (Ctrl+Z)" aria-keyshortcuts="Control+Z" aria-label="Undo">↶</button>
+    <button id="btn-redo" class="ui-button" data-variant="quiet" title="Redo (Ctrl+Shift+Z)" aria-keyshortcuts="Control+Shift+Z" aria-label="Redo">↷</button>
+    <span id="save-state" class="nm-save" role="status" aria-live="polite">loading…</span>
+    <button id="btn-help" class="ui-button" data-variant="quiet" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">?</button>
+  </div>
+</header>
+
+<nav class="nm-tabs" role="tablist" aria-label="Views">
+  <button role="tab" data-view="arrange" aria-selected="true">Arrange</button>
+  <button role="tab" data-view="editor" aria-selected="false">Notes</button>
+  <button role="tab" data-view="capture" aria-selected="false">Capture</button>
+  <button role="tab" data-view="mixer" aria-selected="false">Mixer</button>
+  <button role="tab" data-view="export" aria-selected="false">Export</button>
+  <button role="tab" data-view="library" aria-selected="false">Library</button>
+  <button role="tab" data-view="inspector" class="nm-narrow-only" aria-selected="false">Inspect</button>
+</nav>
+
+<div class="nm-body">
+  <main id="view" class="nm-view" tabindex="-1">
+    <section id="v-arrange" class="nm-pane" data-pane="arrange" aria-label="Arrangement"></section>
+    <section id="v-editor" class="nm-pane" data-pane="editor" aria-label="Note editor" hidden></section>
+    <section id="v-capture" class="nm-pane" data-pane="capture" aria-label="Capture" hidden></section>
+    <section id="v-mixer" class="nm-pane" data-pane="mixer" aria-label="Mixer" hidden></section>
+    <section id="v-export" class="nm-pane" data-pane="export" aria-label="Export" hidden></section>
+    <section id="v-library" class="nm-pane" data-pane="library" aria-label="Library" hidden></section>
+  </main>
+  <aside id="inspector" class="nm-inspector" aria-label="Inspector"></aside>
+</div>
+
+<footer class="nm-status" role="contentinfo">
+  <span id="status-msg" role="status" aria-live="polite"></span>
+  <span id="status-job"></span>
+  <button id="status-audio" class="nm-audio-state" type="button">Sound is locked: click to allow</button>
+</footer>
+
+<div id="toasts" class="nm-toasts" aria-live="assertive"></div>
+
+<dialog id="help" class="nm-dialog" aria-labelledby="help-title">
+  <h2 id="help-title">Keyboard shortcuts</h2>
+  <table class="ui-table nm-keys"><tbody>
+    <tr><td><kbd class="ui-kbd">Space</kbd></td><td>Play / stop</td></tr>
+    <tr><td><kbd class="ui-kbd">R</kbd></td><td>Record a take at the playhead</td></tr>
+    <tr><td><kbd class="ui-kbd">L</kbd></td><td>Loop on / off</td></tr>
+    <tr><td><kbd class="ui-kbd">Ctrl Z</kbd> / <kbd class="ui-kbd">Ctrl Shift Z</kbd></td><td>Undo / redo</td></tr>
+    <tr><td><kbd class="ui-kbd">Delete</kbd></td><td>Delete selected clips or notes</td></tr>
+    <tr><td><kbd class="ui-kbd">Ctrl D</kbd></td><td>Duplicate selected clips</td></tr>
+    <tr><td><kbd class="ui-kbd">S</kbd></td><td>Split selected clips at the playhead</td></tr>
+    <tr><td><kbd class="ui-kbd">M</kbd></td><td>Add a marker at the playhead</td></tr>
+    <tr><td><kbd class="ui-kbd">Q</kbd></td><td>Quantize the open clip</td></tr>
+    <tr><td><kbd class="ui-kbd">↑ ↓</kbd> (+<kbd class="ui-kbd">Shift</kbd>)</td><td>Move selected notes a semitone (an octave)</td></tr>
+    <tr><td><kbd class="ui-kbd">← →</kbd></td><td>Nudge selected notes or clips by the grid</td></tr>
+    <tr><td><kbd class="ui-kbd">1</kbd>–<kbd class="ui-kbd">6</kbd></td><td>Switch views</td></tr>
+  </tbody></table>
+  <div class="nm-dialog-actions"><button class="ui-button" id="help-close">Close</button></div>
+</dialog>
+</body>
+</html>

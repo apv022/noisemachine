@@ -87,7 +87,7 @@ func Run(args []string, static fs.FS) int {
 		return g.cmdServe(rest[1:])
 	case "capabilities":
 		m := core.BuildManifest(map[string]any{"capture": capture.IO{}.Devices()})
-		if g.json {
+		if g.json || hasFlag(rest[1:], "--json") {
 			return g.printJSON(m)
 		}
 		printCommands(g.stdout)
@@ -998,6 +998,9 @@ func (g *globals) cmdServe(args []string) int {
 			allowRemote = true
 		case a == "--no-open":
 			open = false
+		case (a == "-C" || a == "--project") && i+1 < len(args):
+			i++
+			g.project = args[i]
 		case a == "--open":
 			open = true
 		case !strings.HasPrefix(a, "-") && g.project == "":

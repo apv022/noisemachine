@@ -1,0 +1,10 @@
+{
+  "name": "noisemachine-browser-tests",
+  "private": true,
+  "description": "Test-only browser harness. Not part of the shipped app; the app itself has no Node dependency.",
+  "type": "module",
+  "dependencies": {
+    "@sparticuz/chromium": "158.0.1",
+    "puppeteer-core": "26.2.0"
+  }
+}

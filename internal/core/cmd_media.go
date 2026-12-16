@@ -93,7 +93,7 @@ func rel(c *Ctx, full string) string {
 func init() {
 	// ---------- assets ----------
 	Register(&Command{Name: "asset.import", Group: "asset", Summary: "Import a WAV file into the project (original bytes kept, read-only)", Mutates: true,
-		UI:     []string{"capture:import-wav", "capture:drop-wav"},
+		UI:     []string{"capture:import-wav", "capture:drop-wav", "capture:upload-take", "timeline:drop-asset", "sampler:drop-wav"},
 		Params: []Param{req(pPath("path", "WAV file to import (absolute, or relative to the project)")), pStr("name", "Asset name"), pStr("license", "License of the audio (e.g. CC0-1.0, own recording)"), def(pEnum("origin", "How the audio was made", "imported", "recorded"), "imported")},
 		Run: func(c *Ctx) (any, error) {
 			full, err := resolveInput(c, c.Args.String("path"), store.MaxImportBytes, ".wav", ".wave")
@@ -164,7 +164,7 @@ func init() {
 
 	// ---------- recording ----------
 	Register(&Command{Name: "record.add-take", Group: "record", Summary: "Place a recorded or imported take on an audio track with latency compensation", Mutates: true,
-		UI: []string{"capture:keep-take", "transport:record"},
+		UI: []string{"capture:keep-take"},
 		Params: []Param{req(pID("asset", "Asset holding the take")), pID("track", "Audio track (a new one is made if omitted)"),
 			def(pBeats("start", "Song position where the take's musical time zero sits"), 0.0),
 			def(pNum("preSeconds", "Seconds of audio before 'start' (count-in) to skip", 0, 600), 0.0),
@@ -410,7 +410,8 @@ func init() {
 				files[k] = rel(c, path)
 			}
 			return map[string]any{"fx": fx.ID, "track": t.ID, "a": map[string]any{"path": files["a"], "lufs": round2(la), "desc": "with " + fx.Type},
-				"b": map[string]any{"path": files["b"], "lufs": round2(la), "desc": fx.Type + " bypassed, gain-matched", "gainDb": round2(match)}}, nil
+				"b": map[string]any{"path": files["b"], "lufs": round2(lb + match), "lufsBeforeMatch": round2(lb), "desc": fx.Type + " bypassed, gain-matched", "gainDb": round2(match)},
+				"durationSec": r6(a.Mix.Duration())}, nil
 		}})
 
 	// ---------- MIDI files ----------
@@ -478,6 +479,7 @@ func init() {
 				return nil, Errf("io", "%v", err)
 			}
 			os.MkdirAll(filepath.Dir(path), 0o755)
+			opt.MeterBlock = opt.SampleRate / 20
 			w, err := render.CreateWAV(path, opt.SampleRate, 16, true)
 			if err != nil {
 				return nil, Errf("unwritable", "%v", err)
@@ -489,13 +491,24 @@ func init() {
 				return nil, renderErr(err)
 			}
 			sink.Close()
+			// Per-track meter envelopes (20 per second) so a browser client can
+			// animate track meters in sync with the mix it plays.
+			meterRel := ""
+			if mp, err := c.Store().RenderPath("preview.meters.json"); err == nil {
+				if b, err := json.Marshal(map[string]any{"meterBlock": res.MeterBlock, "sampleRate": opt.SampleRate, "startSec": res.StartSec, "meters": res.Meters}); err == nil {
+					if os.WriteFile(mp, b, 0o644) == nil {
+						meterRel = rel(c, mp)
+					}
+				}
+			}
 			target := c.Args.String("target")
-			out := map[string]any{"path": rel(c, path), "startSec": res.StartSec, "durationSec": r6(float64(res.Frames) / float64(opt.SampleRate)), "renderSec": res.RenderSec}
+			out := map[string]any{"path": rel(c, path), "startSec": res.StartSec, "durationSec": r6(float64(res.Frames) / float64(opt.SampleRate)), "renderSec": res.RenderSec, "meters": meterRel,
+				"peakDbfs": math.Round(audio.DB(w.Peak())*100) / 100, "clippedSamples": w.Clipped()}
 			switch target {
 			case "local":
 				out["playback"] = playLocal(c, path)
 			default:
-				pr := playRendered(c, path, rel(c, path), res.StartSec, c.Args.String("client"))
+				pr := playRendered(c, path, rel(c, path), res.StartSec, c.Args.String("client"), map[string]any{"meters": meterRel, "durationSec": out["durationSec"]})
 				if target == "clients" {
 					if n, _ := pr["clients"].(int); n == 0 {
 						return nil, Errf("no_clients", "no browser client is attached").WithHint("open the web UI and click once to unlock audio, or use --target local")
@@ -512,7 +525,7 @@ func init() {
 			return sendPlayback(c, c.Args.String("client"), map[string]any{"action": "stop"}), nil
 		}})
 
-	Register(&Command{Name: "playback.seek", Group: "playback", Summary: "Move the playhead on attached clients", UI: []string{"transport:seek", "timeline:ruler-click"},
+	Register(&Command{Name: "playback.seek", Group: "playback", Summary: "Move the playhead on attached clients", UI: []string{"timeline:ruler-click"},
 		Params: []Param{req(pBeats("beat", "Beat to move to")), pStr("client", "Client id (default: all)")},
 		Run: func(c *Ctx) (any, error) {
 			b := c.Args.Float("beat")
@@ -955,6 +968,10 @@ func exportRender(c *Ctx) (any, error) {
 		"durationSec": r6(float64(res.Frames) / float64(opt.SampleRate)), "musicSec": r6(float64(res.MusicFrames) / float64(opt.SampleRate)),
 		"tailSec": r6(float64(res.TailFrames) / float64(opt.SampleRate)), "renderSec": res.RenderSec, "latencyFrames": res.LatencyFrames,
 		"gainReductionDb": res.GainReduction}
+	if len(res.SkippedStems) > 0 {
+		out["skippedStems"] = res.SkippedStems
+		c.Warn("no stem written for %d muted or solo-silenced track(s): %s", len(res.SkippedStems), strings.Join(res.SkippedStems, ", "))
+	}
 	// alignment: every stem has the mix length; processed stems sum to the mix when the master has no inserts
 	align := map[string]any{"mixFrames": mixBuf.Frames()}
 	ok := true
@@ -1164,7 +1181,7 @@ func sendPlayback(c *Ctx, client string, msg map[string]any) map[string]any {
 	return out
 }
 
-func playRendered(c *Ctx, abs, relPath string, startSec float64, client string) map[string]any {
+func playRendered(c *Ctx, abs, relPath string, startSec float64, client string, extra ...map[string]any) map[string]any {
 	if c.E.Playback != nil {
 		clients := c.E.Playback.Clients()
 		unlocked := 0
@@ -1174,7 +1191,13 @@ func playRendered(c *Ctx, abs, relPath string, startSec float64, client string) 
 			}
 		}
 		if unlocked > 0 {
-			r := sendPlayback(c, client, map[string]any{"action": "play", "file": relPath, "startSec": startSec, "revision": c.P.Revision})
+			msg := map[string]any{"action": "play", "file": relPath, "startSec": startSec, "revision": c.P.Revision}
+			for _, x := range extra {
+				for k, v := range x {
+					msg[k] = v
+				}
+			}
+			r := sendPlayback(c, client, msg)
 			r["target"] = "clients"
 			return r
 		}

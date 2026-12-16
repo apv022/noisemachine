@@ -1,0 +1,86 @@
+// mixer.js: channel strips with gain, pan, mute/solo, routing, inserts, sends
+// and meters. Track meters follow the render's per-track meter envelope; the
+// master meter reads the live Web Audio output.
+import { act } from './api.js';
+import { S, h, clear, findTrack } from './state.js';
+import { run, select } from './app.js';
+
+const meters = new Map(); // track id -> element
+
+export function renderMixer(pane) {
+  clear(pane);
+  meters.clear();
+  const p = S.p;
+  const buses = p.tracks.filter(t => t.kind === 'bus');
+  const strips = h('div.nm-strips', { role: 'list' });
+  for (const t of p.tracks) strips.append(strip(t, buses));
+  strips.append(strip(p.master, buses, true));
+  pane.append(
+    h('div.nm-toolbar', { role: 'toolbar' },
+      h('button.ui-button', { 'data-size': 'sm', onclick: async () => { const r = await run(() => act('tracks:add', 'track.add', { kind: 'bus', name: 'Bus ' + (buses.length + 1) })); if (r) select('track', r.result.id, r.result.id); } }, '+ Effect bus'),
+      h('span.ui-muted', null, 'Meters move while the song plays. Gain is in dB; pan runs from −1 (left) to +1 (right).')),
+    h('div.nm-scroll.nm-mixer-scroll', null, strips));
+}
+
+function strip(t, buses, isMaster) {
+  const meter = h('div.nm-meter', { role: 'meter', 'aria-label': `${t.name} level`, 'aria-valuemin': -60, 'aria-valuemax': 6 }, h('div.nm-meterfill'), h('div.nm-meterpeak'));
+  meters.set(isMaster ? '__master' : t.id, meter);
+  const gain = h('input.nm-fader', {
+    type: 'range', min: -60, max: 12, step: 0.1, value: t.gain, 'aria-label': `${t.name} gain`, orient: 'vertical',
+    oninput: e => { gv.textContent = fmtDb(parseFloat(e.target.value)); },
+    onchange: e => run(() => act('mixer:gain', 'track.set', { track: t.id, gain: parseFloat(e.target.value) })),
+    ondblclick: () => run(() => act('mixer:gain', 'track.set', { track: t.id, gain: 0 })),
+  });
+  const gv = h('output.nm-val', null, fmtDb(t.gain));
+  const pan = h('input.ui-range.nm-pan', {
+    type: 'range', min: -1, max: 1, step: 0.01, value: t.pan, 'aria-label': `${t.name} pan`,
+    onchange: e => run(() => act('mixer:pan', 'track.set', { track: t.id, pan: parseFloat(e.target.value) })),
+    ondblclick: () => run(() => act('mixer:pan', 'track.set', { track: t.id, pan: 0 })),
+  });
+  const s = h('div.nm-strip', { role: 'listitem', dataset: { id: t.id, kind: t.kind }, style: { '--tc': t.color || '' } },
+    h('button.nm-stripname', { onclick: () => select('track', t.id, t.id), title: 'Show instrument and effects' }, t.name),
+    h('div.nm-inserts', null,
+      (t.inserts || []).map(fx => h('div.nm-ins', { dataset: { bypass: String(fx.bypass), id: fx.id } },
+        h('button.nm-insname', { onclick: () => select('effect', fx.id, t.id), title: 'Edit effect' }, fx.type),
+        h('button.nm-tb', { 'aria-pressed': String(!fx.bypass), title: fx.bypass ? 'Bypassed: click to enable' : 'On: click to bypass', onclick: () => run(() => act('fx:bypass', 'fx.set', { effect: fx.id, bypass: !fx.bypass })) }, '⏻'))),
+      h('button.ui-button', { 'data-size': 'sm', 'data-variant': 'quiet', onclick: () => select('track', t.id, t.id) }, '+ fx')),
+    !isMaster && t.kind !== 'bus' ? h('div.nm-sends', null,
+      (t.sends || []).map(sd => h('label.nm-send', { title: `Send to ${(findTrack(sd.bus) || {}).name}` },
+        h('span', null, '→ ' + ((findTrack(sd.bus) || {}).name || sd.bus)),
+        h('input.ui-range', { type: 'range', min: -60, max: 6, step: 0.5, value: sd.level, 'aria-label': `Send level to ${(findTrack(sd.bus) || {}).name}`,
+          onchange: e => run(() => act('mixer:send-level', 'send.set', { send: sd.id, level: parseFloat(e.target.value) })) }),
+        h('button.nm-tb', { title: 'Remove send', 'aria-label': 'Remove send', onclick: () => run(() => act('mixer:remove-send', 'send.remove', { send: sd.id })) }, '×'))),
+      buses.length ? h('select.ui-select.nm-addsend', { 'aria-label': `Add a send from ${t.name}`, onchange: e => { const b = e.target.value; e.target.value = ''; if (b) run(() => act('mixer:add-send', 'send.add', { track: t.id, bus: b, level: -12 })); } },
+        h('option', { value: '' }, '+ send'), buses.filter(b => !(t.sends || []).some(x => x.bus === b.id)).map(b => h('option', { value: b.id }, b.name))) : null) : null,
+    h('div.nm-panrow', null, h('span', null, 'L'), pan, h('span', null, 'R')),
+    h('div.nm-faderrow', null, meter, gain),
+    gv,
+    !isMaster ? h('div.nm-ms', null,
+      h('button.nm-tb', { 'aria-pressed': String(t.mute), onclick: () => run(() => act('mixer:mute', 'track.set', { track: t.id, mute: !t.mute })) }, 'M'),
+      h('button.nm-tb', { 'aria-pressed': String(t.solo), onclick: () => run(() => act('mixer:solo', 'track.set', { track: t.id, solo: !t.solo })) }, 'S')) : null,
+    !isMaster ? h('select.ui-select.nm-out', { 'aria-label': `${t.name} output`, onchange: e => run(() => act('mixer:output', 'track.set', { track: t.id, output: e.target.value })) },
+      h('option', { value: 'master', selected: t.output === 'master' }, '→ Master'),
+      buses.filter(b => b.id !== t.id).map(b => h('option', { value: b.id, selected: t.output === b.id }, '→ ' + b.name))) : h('div.nm-out.ui-muted', null, 'Output'),
+  );
+  return s;
+}
+
+const fmtDb = v => (v > 0 ? '+' : '') + v.toFixed(1) + ' dB';
+
+const peaks = new Map();
+export function tickMeters(audio) {
+  if (!meters.size) return;
+  const now = performance.now();
+  for (const [id, el] of meters) {
+    if (!document.body.contains(el)) continue;
+    const v = id === '__master' ? audio.masterPeak() : audio.trackLevel(id);
+    const db = v > 0 ? 20 * Math.log10(v) : -90;
+    const frac = Math.max(0, Math.min(1, (db + 60) / 66));
+    el.firstChild.style.height = (frac * 100).toFixed(1) + '%';
+    el.dataset.clip = String(db > -0.1);
+    const pk = peaks.get(id) || { v: 0, t: 0 };
+    if (frac > pk.v || now - pk.t > 1500) { pk.v = frac; pk.t = now; peaks.set(id, pk); }
+    el.lastChild.style.bottom = (pk.v * 100).toFixed(1) + '%';
+    el.setAttribute('aria-valuenow', db.toFixed(0));
+  }
+}

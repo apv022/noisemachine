@@ -153,7 +153,7 @@ func init() {
 		Params:  []Param{req(pJSON("ops", `List of {"command":..., "args":{...}}. Later steps can use "$N.field" to refer to step N's result.`)), pStr("label", "Undo label")},
 		Example: `noisemachine batch --ops '[{"command":"track.add","args":{"kind":"instrument","instrument":"bass"}},{"command":"clip.add","args":{"track":"$0.id","start":0,"length":4}}]'`,
 		Run:     runBatch})
-	Register(&Command{Name: "job.list", Summary: "List long-running jobs", UI: []string{"status:jobs"},
+	Register(&Command{Name: "job.list", Summary: "List long-running jobs", UI: nil,
 		Run: func(c *Ctx) (any, error) { return c.E.jobs.List(), nil }})
 	Register(&Command{Name: "job.status", Summary: "Show a job's progress and result", Params: []Param{req(pID("id", "Job id"))},
 		Run: func(c *Ctx) (any, error) {
@@ -170,7 +170,7 @@ func init() {
 			}
 			return map[string]any{"cancelled": c.Args.String("id")}, nil
 		}})
-	Register(&Command{Name: "catalog.list", Summary: "List instruments, effects and their parameters",
+	Register(&Command{Name: "catalog.list", Summary: "List instruments, effects and their parameters", UI: []string{"app:catalog"},
 		Params: []Param{pEnum("kind", "Filter", "instruments", "effects")},
 		Run: func(c *Ctx) (any, error) {
 			out := map[string]any{}
