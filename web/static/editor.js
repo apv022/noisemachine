@@ -4,6 +4,7 @@ import { S, h, clear, findClip, noteName, snap, r3, barBeats, DRUM_ROWS, bus, fm
 import { run, select, setView, toast, unlockAudio } from './app.js';
 import { drag } from './arrange.js';
 import { api } from './api.js';
+import { midiControl } from './midi-in.js';
 
 const KEYW = 52, RH = 14, LO = 24, HI = 108;
 let mode = null; // 'roll' | 'steps' (null = by instrument)
@@ -45,6 +46,7 @@ export function renderEditor(pane) {
       [['1/4', 1], ['1/8', 0.5], ['1/16', 0.25], ['1/32', 0.125], ['1/8T', 1 / 3], ['1/16T', 1 / 6]].map(([l, v]) => h('option', { value: v, selected: Math.abs(v - S.grid) < 1e-6 }, l)))),
     h('button.ui-button', { 'data-size': 'sm', title: 'Quantize to the grid (Q)', onclick: () => quantize(clip, sel, false) }, 'Quantize'),
     h('button.ui-button', { 'data-size': 'sm', 'data-variant': 'primary', title: 'Play this clip with the original take underneath', onclick: () => audition(clip, false) }, clip.source ? '▶ vs take' : '▶ Clip'),
+    midiControl(() => renderEditor(pane)),
   );
 
   const selBar = h('div.nm-toolbar.nm-selbar', { role: 'toolbar', 'aria-label': 'Selected notes' },

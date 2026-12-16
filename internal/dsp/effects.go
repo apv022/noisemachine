@@ -118,7 +118,7 @@ type FilterFX struct {
 }
 
 func (f *FilterFX) SetParams(p Params, _ float64) {
-	f.mode = int(p.Get("type", 1)) + 1
+	f.mode = int(p.Get("type", 0)) + 1 // 0 lowpass, 1 highpass, 2 bandpass, 3 notch
 	f.cutoff = p.Get("cutoff", 1200)
 	f.res = p.Get("resonance", 0.5)
 	f.drive = p.Get("drive", 0)

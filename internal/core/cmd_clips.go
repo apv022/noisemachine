@@ -361,7 +361,7 @@ func init() {
 			return varyClip(c.P, cl, c.Args.String("kind"), c.Args.Float("amount"), uint64(c.Args.Int("seed")))
 		}})
 
-	Register(&Command{Name: "note.add", Summary: "Add notes to a MIDI clip", Mutates: true, UI: []string{"pianoroll:draw-note", "steps:toggle"},
+	Register(&Command{Name: "note.add", Summary: "Add notes to a MIDI clip", Mutates: true, UI: []string{"pianoroll:draw-note", "steps:toggle", "midi:step-input"},
 		Params: []Param{req(pID("clip", "MIDI clip")), pPitch("pitch", "Pitch"), pBeats("start", "Start beat within the clip"), def(pBeats("length", "Length in beats"), 0.25),
 			def(pNum("velocity", "Velocity 0..1", 0, 1), 0.8), pJSON("notes", "Several notes as a list")},
 		Run: func(c *Ctx) (any, error) {

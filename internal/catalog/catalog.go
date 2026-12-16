@@ -309,7 +309,7 @@ func init() {
 		lin("output", "Output", "dB", -24, 24, 0),
 	}}
 	effects["filter"] = &Kind{Type: "filter", Label: "Resonant filter", Desc: "State-variable filter with LFO and envelope follower (auto-wah)", Params: []Param{
-		enump("type", "Type", 1, FilterTypes[1:]...),
+		enump("type", "Type", 0, FilterTypes[1:]...),
 		logp("cutoff", "Cutoff", "Hz", 20, 20000, 1200),
 		lin("resonance", "Resonance", "", 0, 1, 0.5),
 		lin("drive", "Drive", "", 0, 1, 0),

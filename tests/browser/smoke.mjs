@@ -22,6 +22,8 @@ const q = (dir, ...a) => nm(['--local', '-C', dir, '-q', ...a]);
 await q(S1, 'track', 'add', '--instrument', 'drums', '--name', 'Drums');
 await q(S1, 'clip', 'add', '--track', 't1', '--start', '0', '--length', '8');
 await q(S1, 'pattern', 'generate', '--clip', 'c1', '--style', 'four-floor', '--bars', '2');
+await q(S1, 'track', 'add', '--instrument', 'keys', '--name', 'Keys');
+await q(S1, 'clip', 'add', '--track', 't2', '--start', '0', '--length', '4');
 
 let port = 7700 + Math.floor(Math.random() * 80);
 let srv = await serve(S1, port);
@@ -74,6 +76,38 @@ try {
   const errs = br.errors.filter(e => !/CommandError|400 \(Bad Request\)|409 \(Conflict\)/.test(e));
   check('no unexpected page errors', errs.length === 0, errs);
 } catch (e) { check('small project checks ran', false, String(e.stack || e)); }
+await br.b.close(); await srv.stop();
+
+// ---- MIDI keyboard step input, with a simulated Web MIDI device ----
+// No MIDI hardware exists on the test machine, so the browser's MIDI access is
+// replaced by a fake input that sends note-on messages; the UI code path from
+// the message onward is the real one.
+port++;
+srv = await serve(S1, port);
+br = await browser({ width: 1366, height: 900 });
+page = br.page;
+try {
+  await page.evaluateOnNewDocument(() => {
+    const input = { id: 'fake-1', name: 'Simulated keyboard', onmidimessage: null };
+    window.__fakeMidi = input;
+    navigator.requestMIDIAccess = async () => ({ inputs: new Map([[input.id, input]]), outputs: new Map(), onstatechange: null });
+  });
+  await page.goto(srv.url, { waitUntil: 'load' });
+  await page.waitForFunction(() => window.nm && window.nm.S.p);
+  await page.click('.nm-clip[data-id="c2"]', { count: 2 });
+  await page.waitForFunction(() => window.nm.S.view === 'editor');
+  await page.evaluate(() => { window.nm.S.cursor = 0; window.nm.S.grid = 0.5; });
+  await page.evaluate(() => [...document.querySelectorAll('#v-editor button')].find(b => b.textContent.trim() === 'MIDI in').click());
+  await page.waitForFunction(() => /Listening to Simulated keyboard/.test(document.getElementById('v-editor').textContent));
+  const send = (bytes) => page.evaluate(b => window.__fakeMidi.onmidimessage({ data: new Uint8Array(b) }), bytes);
+  await step(page, 'chord', async () => { await send([0x90, 60, 100]); await send([0x90, 64, 90]); await send([0x90, 67, 80]); });
+  await send([0x80, 60, 0]); // note-off is ignored
+  await step(page, 'single', () => send([0x90, 62, 127]));
+  const notes = (await state(page)).tracks[1].clips[0].notes.map(n => [n.pitch, n.start, n.length, n.velocity]).sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+  const want = [[60, 0, 0.5, 0.787], [64, 0, 0.5, 0.709], [67, 0, 0.5, 0.63], [62, 0.5, 0.5, 1]];
+  const acts = await page.evaluate(() => globalThis.__nmActs.filter(a => a[0] === 'midi:step-input'));
+  check('MIDI step input: chord then a note land at the playhead (simulated device)', JSON.stringify(notes) === JSON.stringify(want) && acts.length === 2 && acts.every(a => a[1] === 'note.add' && a[2]), { notes, acts });
+} catch (e) { check('MIDI step input check ran', false, String(e.stack || e)); }
 await br.b.close(); await srv.stop();
 
 // ---- narrow touch layout (phone-size viewport, touch input) ----
