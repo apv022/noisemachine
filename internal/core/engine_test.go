@@ -411,3 +411,25 @@ func TestLongJobCancelLeavesNoPartialFiles(t *testing.T) {
 		t.Fatalf("cancelled export left files: %v", names)
 	}
 }
+
+func TestDiffNamesTheEditedField(t *testing.T) {
+	e := newEngine(t)
+	ex(t, e, "track.add", map[string]any{"instrument": "keys"})
+	ex(t, e, "clip.add", map[string]any{"track": "t1", "length": 4.0, "notes": `[{"pitch":60,"start":0,"length":1,"velocity":0.8},{"pitch":64,"start":1,"length":1,"velocity":0.8}]`})
+	nid := e.Project().Tracks[0].Clips[0].Notes[1].ID
+	r := ex(t, e, "note.set", map[string]any{"clip": "c1", "notes": nid, "pitch": 67.0})
+	want := "/tracks/t1/clips/c1/notes/" + nid + "/pitch"
+	if len(r.Diff) != 1 || r.Diff[0].Path != want || r.Diff[0].Op != "change" || r.Diff[0].From != 64.0 || r.Diff[0].To != 67.0 {
+		t.Fatalf("diff = %+v, want one change at %s 64→67", r.Diff, want)
+	}
+	ex(t, e, "track.add", map[string]any{"instrument": "bass"})
+	ex(t, e, "track.move", map[string]any{"track": "t2", "index": 0.0})
+	last := e.Exec(context.Background(), Request{Command: "undo"})
+	found := false
+	for _, c := range last.Diff {
+		found = found || (c.Path == "/tracks" && c.Op == "reorder")
+	}
+	if !found {
+		t.Fatalf("undoing a move should report a reorder: %+v", last.Diff)
+	}
+}

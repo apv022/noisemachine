@@ -36,6 +36,7 @@ export async function run(fn, okMsg) {
       toast(e.message || String(e), 'error', 8000);
       console.error(e);
       await refresh().catch(() => {});
+      if (S.p) renderTop(true); // put a refused header value back to the real one
     }
     return null;
   }
@@ -84,8 +85,9 @@ export function renderView() {
   if (sc && keep) { sc.scrollLeft = sx; sc.scrollTop = sy; }
 }
 
-function renderTop() {
+function renderTop(force) {
   const p = S.p;
+  const setVal = force ? (el, v) => { el.value = v; } : setFieldVal;
   setVal($('proj-name'), p.name);
   setVal($('tempo'), p.tempo);
   setVal($('sig-num'), p.timeSigNum);
@@ -97,7 +99,7 @@ function renderTop() {
   $('btn-metro').setAttribute('aria-pressed', String(!!p.metronome.enabled));
   document.title = `${p.name} · Noise Machine`;
 }
-function setVal(el, v) { if (document.activeElement !== el) el.value = v; }
+function setFieldVal(el, v) { if (document.activeElement !== el) el.value = v; }
 
 export function select(kind, id, track) {
   S.sel = { kind, id, track: track || null };

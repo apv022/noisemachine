@@ -231,6 +231,8 @@ input.nm-pval { width: 100%; box-sizing: border-box; background: var(--ui-surfac
   .nm-tb { min-width: 2.2rem; height: 2rem; }
   .nm-step { height: 2.6rem; }
   .nm-autosvg circle { r: 9; }
+  input:not([type=range]):not([type=checkbox]):not([type=radio]), select, button, .nm-audio-state { min-height: 2.25rem; }
+  .nm-mini .ui-input, .nm-mini .ui-select, .nm-inline .ui-select, .nm-ahead .ui-select { min-block-size: 2.25rem; }
 }
 @media (prefers-reduced-motion: reduce) { #btn-play[data-state="rendering"] { animation: none; } }
 }
