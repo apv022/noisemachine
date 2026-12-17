@@ -10,6 +10,8 @@ body.nm { margin: 0; display: grid; grid-template-rows: auto auto 1fr auto; heig
 .nm-transport, .nm-song, .nm-edit { display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; }
 .nm-edit { margin-left: auto; }
 .nm-transport .ui-button[aria-pressed="true"] { background: var(--ui-accent); color: var(--ui-on-accent); }
+#btn-play { --ui-button-bg: var(--ui-surface-2); --ui-button-bg-hover: color-mix(in srgb, var(--ui-surface-2) 85%, var(--ui-text)); --ui-button-text: var(--ui-text); }
+#btn-play[aria-pressed="true"] { background: var(--ui-button-bg-hover); color: var(--ui-text); box-shadow: inset 0 0 0 1px var(--ui-muted); }
 #btn-play[data-state="rendering"] { animation: nm-pulse 1s infinite; }
 @keyframes nm-pulse { 50% { opacity: .55; } }
 .nm-rec { color: var(--ui-danger); }
