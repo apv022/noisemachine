@@ -322,6 +322,15 @@ try {
     return ['clip', 'add', '--track', 't3', '--asset', 'a1', '--start', String(c.start)];
   });
 
+  const splitAudio = (await ui()).tracks.find(t => t.id === 't3').clips.at(-1);
+  const splitBeat = Math.round((splitAudio.start + splitAudio.length / 2) * 1e6) / 1e6;
+  await op('split audio at playhead', 'key:s', 'clip.split', async () => {
+    await view(page, 'arrange');
+    await selectInspector(page, 'clip', splitAudio.id);
+    await page.evaluate(at => window.nm.seek(at), splitBeat);
+    await step(page, 'split audio', () => press('s'));
+  }, ['clip', 'split', '--ids', splitAudio.id, '--at', String(splitBeat)]);
+
   // ---- MIDI export bytes and import ----
   await view(page, 'export');
   const nameField = await page.$('#v-export input[name="name"]');

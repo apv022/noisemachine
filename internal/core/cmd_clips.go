@@ -279,6 +279,20 @@ func init() {
 				if at <= cl.Start || at >= cl.End() {
 					return nil, Errf("invalid", "beat %g is outside clip %s (%g–%g)", at, id, cl.Start, cl.End()).WithParam("at")
 				}
+				if cl.Kind == "audio" {
+					leftSec := c.P.Seconds(at) - c.P.Seconds(cl.Start)
+					rightSec := c.P.Seconds(cl.End()) - c.P.Seconds(at)
+					switch {
+					case cl.LoopLength > 0 && cl.LoopLength < cl.Length:
+						return nil, Errf("invalid", "turn off looping before splitting to preserve the source position")
+					case cl.PitchAmount > 0:
+						return nil, Errf("invalid", "turn off pitch correction before splitting; tune the pieces afterward")
+					case cl.TakeGroup != "":
+						return nil, Errf("invalid", "split is not available on grouped takes")
+					case leftSec+1e-9 < cl.FadeIn || rightSec+1e-9 < cl.FadeOut:
+						return nil, Errf("invalid", "split outside the existing fades, or shorten the fade first").WithParam("at")
+					}
+				}
 				right := splitClip(c.P, cl, at)
 				t.Clips = append(t.Clips, right)
 				sortClips(t)
@@ -920,7 +934,13 @@ func splitClip(p *model.Project, cl *model.Clip, at float64) *model.Clip {
 			cl.LoopLength, right.LoopLength = 0, 0
 		}
 	} else {
-		right.Offset = r6(cl.Offset + (p.Seconds(at)-p.Seconds(cl.Start))*math.Pow(2, cl.Pitch/12))
+		rate := math.Pow(2, cl.Pitch/12)
+		if cl.Reverse {
+			// The left piece plays the later portion of the source backward.
+			cl.Offset = r6(cl.Offset + (p.Seconds(right.End())-p.Seconds(at))*rate)
+		} else {
+			right.Offset = r6(cl.Offset + (p.Seconds(at)-p.Seconds(cl.Start))*rate)
+		}
 		right.FadeIn = 0
 		cl.FadeOut = 0
 	}
