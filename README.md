@@ -61,6 +61,20 @@ Demo B starts from a blank project and a fixture take. It transcribes the take, 
 - "Start at first note" (`--align-start`) moves the notes and the take together past leading silence.
 - It is monophonic: chords are not transcribed.
 
+**Tune individual notes in a solo audio clip**
+
+Choose **Marked notes only** in the clip inspector. In **Pitch markers**, enter a time inside each note in seconds from the clip start and its target MIDI pitch, for example `0.45=62, 1.05=65`. Raise **Tune strength** above zero. The equivalent CLI edit for clip `c3` is
+
+```sh
+noisemachine clip set --clip c3 --pitchMode markers --pitchAmount 1 \
+  --pitchMarkers '[{"at":0.45,"target":62},{"at":1.05,"target":65}]'
+```
+
+- Use up to 128 markers in increasing time order. The first marker inside a detected note and the tuning range wins. Clear the field or pass `--pitchMarkers '[]'` to remove them. Trimming the start changes where the times fall on the source.
+- Only confident sustained notes within one semitone of the target (MIDI 36–84) are eligible. Unmarked notes, slides and unvoiced audio stay dry. Timing and the source WAV stay intact.
+- For automatic tuning, choose **Scale** and set **Clip scale**. The project key root still applies. Use `--pitchMode scale --pitchScale chromatic` or reset with `--pitchScale project`.
+- Use a forward clip without looping or varispeed. Limit the tuning region to ten seconds per clip. The render budget is sixty seconds including analysis padding.
+
 **Write and play.**
 - Piano roll, and a drum step sequencer with Euclidean and typed rows.
 - Tempo map, time signature, metronome, swing, velocity, loop and transpose.

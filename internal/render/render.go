@@ -925,8 +925,12 @@ func buildRegions(ctx context.Context, p *model.Project, t *model.Track, toFrame
 				targets := []int{c.PitchTarget}
 				if c.PitchMode == "scale" {
 					targets = nil
+					scale := c.PitchScale
+					if scale == "" {
+						scale = p.Scale
+					}
 					for note := 36; note <= 84; note++ {
-						for _, interval := range model.Scales[p.Scale] {
+						for _, interval := range model.Scales[scale] {
 							if (p.KeyRoot+interval)%12 == note%12 {
 								targets = append(targets, note)
 								break
@@ -934,7 +938,21 @@ func buildRegions(ctx context.Context, p *model.Project, t *model.Track, toFrame
 						}
 					}
 				}
-				tuned, count, err := analysis.CorrectSustained(ctx, window, targets, c.PitchAmount)
+				tuned, count, err := analysis.CorrectSustained(ctx, window, func(start, end float64) []int {
+					if c.PitchMode != "markers" {
+						return targets
+					}
+					// Analysis includes padding. Translate marker times into window seconds
+					// and ignore markers outside the audible tuning interval.
+					for _, m := range c.PitchMarkers {
+						frame := r.offsetF + m.At*fs
+						at := (frame - float64(first)) / fs
+						if frame >= float64(r.tuneLo) && frame < float64(r.tuneHi) && at >= start && at < end {
+							return []int{m.Target}
+						}
+					}
+					return nil
+				}, c.PitchAmount)
 				if err != nil {
 					return nil, err
 				}

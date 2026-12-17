@@ -127,7 +127,7 @@ export function normalize(p, opts = {}) {
     clips: (t.clips || []).map(c => ({ kind: c.kind, start: r(c.start), length: r(c.length), muted: !!c.muted, transpose: c.transpose || 0, loop: r(c.loopLength || 0),
       notes: opts.notes ? (c.notes || []).map(n => [n.pitch, r(n.start), r(n.length), r(n.velocity)]).sort((a, b) => a[1] - b[1] || a[0] - b[0]) : (c.notes || []).length,
       asset: c.asset ? ids.get(c.asset) : '', gain: r(c.gain || 0),
-      ...(opts.notes ? { name: c.name || '', fadeIn: r(c.fadeIn || 0), fadeOut: r(c.fadeOut || 0), reverse: !!c.reverse, pitch: c.pitch || 0, pitchMode: c.pitchMode || "note", pitchTarget: c.pitchTarget || 0, pitchAmount: c.pitchAmount || 0, tuneStart: c.tuneStart || 0, tuneEnd: c.tuneEnd || 0, swing: r(c.swing ?? -1), offset: r(c.offset || 0), takeGroup: c.takeGroup ? 'g' : '' } : {}) })),
+      ...(opts.notes ? { name: c.name || '', fadeIn: r(c.fadeIn || 0), fadeOut: r(c.fadeOut || 0), reverse: !!c.reverse, pitch: c.pitch || 0, pitchMode: c.pitchMode || "note", pitchScale: c.pitchScale || "project", pitchMarkers: c.pitchMarkers || [], pitchTarget: c.pitchTarget || 0, pitchAmount: c.pitchAmount || 0, tuneStart: c.tuneStart || 0, tuneEnd: c.tuneEnd || 0, swing: r(c.swing ?? -1), offset: r(c.offset || 0), takeGroup: c.takeGroup ? 'g' : '' } : {}) })),
     ...(opts.notes ? { zones: (t.zones || []).map(z => ({ asset: ids.get(z.asset), root: z.root, low: z.low, high: z.high })) } : {}),
   });
   return {

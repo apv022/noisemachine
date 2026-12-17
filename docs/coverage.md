@@ -28,10 +28,10 @@ Columns:
 | `clip.move` | `key:arrows` `timeline:drag-clip` | yes: nudge clip right (→); drag clip along the timeline | `key:arrows` `timeline:drag-clip` | — |
 | `clip.quantize` | `key:q` `pianoroll:quantize` | yes: quantize selection (Q) | `key:q` | — |
 | `clip.remove` | `key:delete` `timeline:delete-clip` | yes: delete clip (Delete) | `key:delete` | — |
-| `clip.set` | `clip:color` `clip:fade-handles` `clip:gain` `clip:length-drag` `clip:loop` `clip:mute` `clip:pitch` `clip:rename` `clip:reverse` `clip:swing` `clip:transpose` | yes: audio clip gain −3 dB; audio clip fade in 0.05 s; audio clip reverse | `clip:fade-handles` `clip:gain` `clip:length-drag` `clip:rename` `clip:reverse` | yes |
-| `clip.split` | `key:s` `timeline:split` | yes: split clip at playhead (S) | `key:s` | — |
+| `clip.set` | `clip:color` `clip:fade-handles` `clip:gain` `clip:length-drag` `clip:loop` `clip:mute` `clip:pitch-amount` `clip:pitch-markers` `clip:pitch-mode` `clip:pitch-scale` `clip:pitch-target` `clip:pitch` `clip:rename` `clip:reverse` `clip:swing` `clip:transpose` `clip:tune-end` `clip:tune-start` | yes: audio clip gain −3 dB; audio clip fade in 0.05 s; audio clip reverse; return audio clip forward; set tuning target A4; set tuning strength; tune to project scale; override scale on clip; set tuning region start; set tuning region end; mark individual notes; set note targets | `clip:fade-handles` `clip:gain` `clip:length-drag` `clip:pitch-amount` `clip:pitch-markers` `clip:pitch-mode` `clip:pitch-scale` `clip:pitch-target` `clip:rename` `clip:reverse` `clip:tune-end` `clip:tune-start` | yes |
+| `clip.split` | `key:s` `timeline:split` | yes: split clip at playhead (S); split audio at playhead | `key:s` | — |
 | `clip.transpose` | `pianoroll:snap-key` `pianoroll:transpose` | yes: transpose clip +1 | `pianoroll:snap-key` `pianoroll:transpose` | yes |
-| `clip.trim` | `timeline:trim-handles` | yes: trim audio clip start (handle) | `timeline:trim-handles` | — |
+| `clip.trim` | `clip:trim-end` `clip:trim-start` `timeline:trim-handles` | yes: trim audio clip start (handle); trim exact audio start; trim exact audio end | `clip:trim-end` `clip:trim-start` `timeline:trim-handles` | — |
 | `clip.vary` | `pianoroll:vary` `steps:vary` | — | `pianoroll:vary` | yes |
 | `device.list` | `capture:devices` | — | — | — |
 | `fx.add` | `fx:add` | yes: add delay; add filter | `fx:add` | yes |
@@ -93,7 +93,7 @@ Columns:
 | `track.duplicate` | `tracks:duplicate` | yes: duplicate track | `tracks:duplicate` | — |
 | `track.move` | `tracks:drag-reorder` | yes: move track down | `tracks:drag-reorder` | — |
 | `track.remove` | `tracks:remove` | yes: remove track (confirm) | `tracks:remove` | — |
-| `track.set` | `mixer:gain` `mixer:mute` `mixer:output` `mixer:pan` `mixer:solo` `tracks:arm` `tracks:color` `tracks:rename` | yes: mute Drums; solo Keys | `mixer:gain` `mixer:mute` `mixer:pan` `mixer:solo` `tracks:rename` | yes |
+| `track.set` | `mixer:gain` `mixer:mute` `mixer:output` `mixer:pan` `mixer:solo` `tracks:arm` `tracks:color` `tracks:rename` | yes: mute Drums; solo Keys; unsolo Keys for audio export | `mixer:gain` `mixer:mute` `mixer:pan` `mixer:solo` `tracks:rename` | yes |
 | `transcribe.run` | `capture:transcribe` `pianoroll:retranscribe` | — | `capture:transcribe` | yes |
 | `undo` | `edit:undo` `key:ctrl+z` | yes: undo; undo (Ctrl+Z) | `edit:undo` `key:ctrl+z` | yes |
 | `zone.add` | `sampler:add-zone` `sampler:drop-wav` | yes: sampler zone from project audio | `sampler:add-zone` | — |

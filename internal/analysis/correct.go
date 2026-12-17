@@ -11,7 +11,7 @@ import (
 // the closest allowed target using pitch-synchronous overlap-add. Amount scales the correction in
 // cents, not a dry/wet blend. Other notes and unvoiced regions are left alone.
 // The caller supplies a bounded clip buffer; neither timing nor input is changed.
-func CorrectSustained(ctx context.Context, b *audio.Buffer, targets []int, amount float64) (*audio.Buffer, int, error) {
+func CorrectSustained(ctx context.Context, b *audio.Buffer, targetsFor func(start, end float64) []int, amount float64) (*audio.Buffer, int, error) {
 	result, err := Transcribe(ctx, b, Options{})
 	if err != nil {
 		return nil, 0, err
@@ -25,7 +25,7 @@ func CorrectSustained(ctx context.Context, b *audio.Buffer, targets []int, amoun
 		pitch := float64(note.Pitch) + note.Cents/100
 		delta := math.Inf(1)
 		// Targets are ordered ascending. Break true ties toward the lower note.
-		for _, target := range targets {
+		for _, target := range targetsFor(note.Start, note.End) {
 			d := float64(target) - pitch
 			if math.Abs(d) < math.Abs(delta) {
 				delta = d

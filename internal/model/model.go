@@ -142,20 +142,22 @@ type Clip struct {
 	Swing     float64        `json:"swing"` // -1 = use project swing
 	Source    *Transcription `json:"source,omitempty"`
 	// Audio
-	Asset       string  `json:"asset,omitempty"`
-	Offset      float64 `json:"offset"` // seconds into the asset
-	Gain        float64 `json:"gain"`   // dB
-	FadeIn      float64 `json:"fadeIn"` // seconds
-	FadeOut     float64 `json:"fadeOut"`
-	Reverse     bool    `json:"reverse"`
-	Pitch       float64 `json:"pitch"`                 // semitones (varispeed)
-	PitchMode   string  `json:"pitchMode,omitempty"`   // omitted or note = fixed note, scale = project key and scale
-	PitchTarget int     `json:"pitchTarget,omitempty"` // one MIDI target for sustained-note correction
-	PitchAmount float64 `json:"pitchAmount,omitempty"` // 0 = bypass, 1 = full cents correction
-	TuneStart   float64 `json:"tuneStart,omitempty"`   // seconds from clip start
-	TuneEnd     float64 `json:"tuneEnd,omitempty"`     // seconds from clip start; 0 = clip end
-	TakeGroup   string  `json:"takeGroup,omitempty"`
-	LatencyMs   float64 `json:"latencyMs"` // recording latency already compensated in Offset
+	Asset        string        `json:"asset,omitempty"`
+	Offset       float64       `json:"offset"` // seconds into the asset
+	Gain         float64       `json:"gain"`   // dB
+	FadeIn       float64       `json:"fadeIn"` // seconds
+	FadeOut      float64       `json:"fadeOut"`
+	Reverse      bool          `json:"reverse"`
+	Pitch        float64       `json:"pitch"`                 // semitones (varispeed)
+	PitchMode    string        `json:"pitchMode,omitempty"`   // omitted or note = fixed note, scale = project scale, markers = marked notes only
+	PitchTarget  int           `json:"pitchTarget,omitempty"` // one MIDI target for sustained-note correction
+	PitchAmount  float64       `json:"pitchAmount,omitempty"` // 0 = bypass, 1 = full cents correction
+	PitchScale   string        `json:"pitchScale,omitempty"`  // empty inherits project scale
+	PitchMarkers []PitchMarker `json:"pitchMarkers,omitempty"`
+	TuneStart    float64       `json:"tuneStart,omitempty"` // seconds from clip start
+	TuneEnd      float64       `json:"tuneEnd,omitempty"`   // seconds from clip start; 0 = clip end
+	TakeGroup    string        `json:"takeGroup,omitempty"`
+	LatencyMs    float64       `json:"latencyMs"` // recording latency already compensated in Offset
 }
 
 // Note is a MIDI note. Start and Length are beats relative to the clip.
@@ -523,3 +525,9 @@ func SnapToScale(pitch, root int, scale string) int {
 
 // Round6 rounds to 1e-6 to keep JSON stable.
 func Round6(x float64) float64 { return math.Round(x*1e6) / 1e6 }
+
+// PitchMarker selects the detected note containing a time relative to clip start.
+type PitchMarker struct {
+	At     float64 `json:"at"`
+	Target int     `json:"target"`
+}

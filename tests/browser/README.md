@@ -27,7 +27,7 @@ All take `NM=/path/to/noisemachine`. Each starts its own `serve` on a random loo
 |---|---|---|
 | `demo-a.mjs [DIR]` | Acceptance demo A: the demo B song made only through UI controls. Hum a hook through the browser's microphone path, fix a note by ear, change the instrument, drums and bass, overdub, two sections, automation, mix, save, reload and export with stems. Also measures hum-to-notes, play-to-sound, drift and export time. | `DIR/demo-a-report.json` |
 | `compare.mjs [A_DIR] [B_DIR]` | Runs demo B unless `B_DIR` already holds an export, then compares the two songs. | `A_DIR/compare-report.json` |
-| `equivalence.mjs` | 64 operations, each done through the real UI control on one copy of a project and through the CLI on another, with normalized project state compared after each. Ends with byte comparisons of the MIDI export and the mix render. | `/tmp/nm-equiv/equivalence-report.json` |
+| `equivalence.mjs` | Editing operations run through the real UI control on one copy of a project and through the CLI on another, with normalized project state compared after each. Compares MIDI, mix PCM, dry and processed stems, and original WAV bytes. A separate render with pitch correction disabled must change the PCM and preserve the frame count. | `/tmp/nm-equiv/equivalence-report.json` |
 | `smoke.mjs` | Live updates from a second client, stale revisions, refused edits, keyboard shortcuts, simulated Web MIDI step input, the 390×844 touch layout, and a 20-track, 480-clip project under UI load. | `/tmp/nm-smoke/smoke-report.json` |
 
 ## The microphone in demo A

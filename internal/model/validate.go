@@ -403,6 +403,9 @@ func validateClip(t *Track, c *Clip, assets map[string]bool, bad func(string, ..
 				bad("note %s confidence out of range", n.ID)
 			}
 		}
+		if c.PitchScale != "" || len(c.PitchMarkers) > 0 {
+			bad("MIDI clip %s cannot have tuning overrides", c.ID)
+		}
 		if c.Asset != "" {
 			bad("MIDI clip %s cannot reference audio", c.ID)
 		}
@@ -422,12 +425,24 @@ func validateClip(t *Track, c *Clip, assets map[string]bool, bad func(string, ..
 		if !finite(c.TuneStart, c.TuneEnd) || c.TuneStart < 0 || c.TuneStart > 36000 || c.TuneEnd < 0 || c.TuneEnd > 36000 || (c.TuneEnd != 0 && c.TuneEnd <= c.TuneStart) {
 			bad("clip %s: tune region end must follow start (or use 0 for clip end)", c.ID)
 		}
-		if c.PitchMode != "" && c.PitchMode != "note" && c.PitchMode != "scale" {
+		if c.PitchScale != "" && Scales[c.PitchScale] == nil {
+			bad("clip %s: unknown tuning scale", c.ID)
+		}
+		if len(c.PitchMarkers) > 128 {
+			bad("clip %s: at most 128 pitch markers", c.ID)
+		}
+		for i, m := range c.PitchMarkers {
+			if !finite(m.At) || m.At < 0 || m.At > 36000 || i > 0 && m.At <= c.PitchMarkers[i-1].At || m.Target < 36 || m.Target > 84 {
+				bad("clip %s: pitch markers need increasing seconds (0–36000) and MIDI targets 36–84", c.ID)
+				break
+			}
+		}
+		if c.PitchMode != "markers" && c.PitchMode != "" && c.PitchMode != "note" && c.PitchMode != "scale" {
 			bad("clip %s: unsupported pitch correction mode", c.ID)
 		}
 		if !finite(c.PitchAmount) || c.PitchAmount < 0 || c.PitchAmount > 1 ||
-			(c.PitchAmount > 0 && ((c.PitchMode != "scale" && (c.PitchTarget < 36 || c.PitchTarget > 84)) || c.Pitch != 0 || c.Reverse || c.LoopLength > 0)) {
-			bad("clip %s: pitch correction needs project scale or MIDI target 36–84 and an unlooped, forward, non-varispeed clip", c.ID)
+			(c.PitchAmount > 0 && ((c.PitchMode != "markers" && c.PitchMode != "scale" && (c.PitchTarget < 36 || c.PitchTarget > 84)) || c.Pitch != 0 || c.Reverse || c.LoopLength > 0)) {
+			bad("clip %s: pitch correction needs markers, project scale or MIDI target 36–84 and an unlooped, forward, non-varispeed clip", c.ID)
 		}
 		if !finite(c.Offset, c.Gain, c.FadeIn, c.FadeOut, c.Pitch, c.LatencyMs) || c.Offset < 0 || c.Gain < -70 || c.Gain > 24 || c.FadeIn < 0 || c.FadeOut < 0 || c.FadeIn > 600 || c.FadeOut > 600 || math.Abs(c.Pitch) > 24 {
 			bad("clip %s audio settings out of range", c.ID)

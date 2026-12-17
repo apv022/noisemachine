@@ -21,6 +21,7 @@ const BASE = path.join(ROOT, 'base'), U = path.join(ROOT, 'ui'), C = path.join(R
 await nm(['init', BASE, '--name', 'Equivalence']);
 const cli = (...a) => nm(['--local', '-C', C, '-q', ...a]);
 const base = (...a) => nm(['--local', '-C', BASE, '-q', ...a]);
+await base('track', 'set', '--track', 'master', '--gain', '-9');
 await base('project', 'set', '--tempo', '120');
 await base('track', 'add', '--instrument', 'keys', '--name', 'Keys');
 await base('clip', 'add', '--track', 't1', '--start', '0', '--length', '8', '--name', 'riff');
@@ -148,6 +149,7 @@ try {
   await op('audio clip reverse', 'clip:reverse', 'clip.set', async () => step(page, 'rev', async () => (await field(page, 'Reverse')).click()), ['clip', 'set', '--clip', 'c3', '--reverse']);
   await op('mute Drums', 'mixer:mute', 'track.set', () => step(page, 'mute', () => page.click('.nm-thead[data-id="t2"] button[title="Mute"]')), ['track', 'set', '--track', 't2', '--mute']);
   await op('solo Keys', 'mixer:solo', 'track.set', () => step(page, 'solo', () => page.click('.nm-thead[data-id="t1"] button[title="Solo"]')), ['track', 'set', '--track', 't1', '--solo']);
+  await op('unsolo Keys for audio export', 'mixer:solo', 'track.set', () => step(page, 'unsolo', () => page.click('.nm-thead[data-id="t1"] button[title="Solo"]')), ['track', 'set', '--track', 't1', '--solo=false']);
   await op('duplicate track', 'tracks:duplicate', 'track.duplicate', async () => { await selectInspector(page, 'track', 't1'); await step(page, 'dup', () => click(page, '#inspector button', 'Duplicate')); }, ['track', 'duplicate', '--track', 't1']);
   await op('move track down', 'tracks:drag-reorder', 'track.move', async () => { await selectInspector(page, 'track', 't1'); await step(page, 'down', async () => (await aria(page, 'Move track down')).click()); }, ['track', 'move', '--track', 't1', '--index', '1']);
   await op('instrument cutoff 1200 Hz', 'instrument:knob', 'instrument.param', async () => {
@@ -237,13 +239,25 @@ try {
     () => step(page, 'tune mode', async () => choose(await field(page, 'Tune mode'), 'scale')),
     ['clip', 'set', '--clip', 'c3', '--pitchMode', 'scale']);
   await selectInspector(page, 'clip', 'c3');
+  await op('override scale on clip', 'clip:pitch-scale', 'clip.set',
+    () => step(page, 'clip scale', async () => choose(await field(page, 'Clip scale'), 'chromatic')),
+    ['clip', 'set', '--clip', 'c3', '--pitchScale', 'chromatic']);
+  await selectInspector(page, 'clip', 'c3');
   await op('set tuning region start', 'clip:tune-start', 'clip.set',
     async () => stepType(page, 'tune from', await field(page, 'Tune from (s)'), 0.2),
     ['clip', 'set', '--clip', 'c3', '--tuneStart', '0.2']);
   await selectInspector(page, 'clip', 'c3');
   await op('set tuning region end', 'clip:tune-end', 'clip.set',
-    async () => stepType(page, 'tune to', await field(page, 'Tune to (s)'), 0.8),
-    ['clip', 'set', '--clip', 'c3', '--tuneEnd', '0.8']);
+    async () => stepType(page, 'tune to', await field(page, 'Tune to (s)'), 1.3),
+    ['clip', 'set', '--clip', 'c3', '--tuneEnd', '1.3']);
+  await selectInspector(page, 'clip', 'c3');
+  await op('mark individual notes', 'clip:pitch-mode', 'clip.set',
+    () => step(page, 'marker mode', async () => choose(await field(page, 'Tune mode'), 'markers')),
+    ['clip', 'set', '--clip', 'c3', '--pitchMode', 'markers']);
+  await selectInspector(page, 'clip', 'c3');
+  await op('set note targets', 'clip:pitch-markers', 'clip.set',
+    async () => stepType(page, 'pitch markers', await field(page, 'Pitch markers'), '0.45=63, 1.05=64'),
+    ['clip', 'set', '--clip', 'c3', '--pitchMarkers', '[{"at":0.45,"target":63},{"at":1.05,"target":64}]']);
   await op('instrument type: pad', 'instrument:type', 'instrument.set', async () => { await selectInspector(page, 'track', 't1'); await step(page, 'type', async () => choose(await aria(page, 'Instrument type', '#inspector'), 'pad')); }, ['instrument', 'set', '--track', 't1', '--type', 'pad']);
   const presetName = await page.evaluate(() => [...document.querySelector('#inspector [aria-label="Preset"]').options].map(o => o.value).find(v => v && v.startsWith('pad/')));
   await op('instrument preset ' + presetName, 'instrument:preset', 'instrument.set', async () => step(page, 'preset', async () => choose(await aria(page, 'Preset', '#inspector'), presetName)), ['instrument', 'set', '--track', 't1', '--preset', presetName]);
@@ -355,14 +369,35 @@ try {
   await click(page, '#v-export button', 'Render');
   await page.waitForFunction(() => window.nm.S.lastExport && /eq$/.test(window.nm.S.lastExport.absFolder), { timeout: 60000 });
   const form = await page.evaluate(() => Object.fromEntries(new FormData(document.querySelector('#v-export form'))));
-  await cli('render', 'export', '--name', 'eq', '--rate', form.rate || '48000', '--bits', form.bits || '24', '--stems', form.stems || 'none', '--tail', form.tail || 'auto', '--tail-seconds', form.tailSeconds || '4');
+  const exportOptions = ['--rate', form.rate || '48000', '--bits', form.bits || '24', '--stems', form.stems || 'none', '--tail', form.tail || 'auto', '--tail-seconds', form.tailSeconds || '4'];
+  await cli('render', 'export', '--name', 'eq', ...exportOptions);
+  // The fixture's first two notes are already on D4 and F4. Move them
+  // toward D#4 and E4 and require a real audio difference versus bypass.
+  const control = path.join(ROOT, 'control');
+  execFileSync('cp', ['-a', C, control]);
+  await nmJSON(control, 'clip', 'set', '--clip', 'c3', '--pitchAmount', '0');
+  await nmJSON(control, 'render', 'export', '--name', 'bypass', ...exportOptions);
+  for (const dir of ['stems', 'stems-dry']) {
+    const files = root => path.join(root, 'renders/eq', dir);
+    for (const name of fs.readdirSync(files(C))) {
+      if (!fs.readFileSync(path.join(files(C), name)).equals(fs.readFileSync(path.join(files(U), name)))) {
+        throw new Error('stem differs: ' + name);
+      }
+    }
+  }
+  for (const root of [C, U]) {
+    const asset = JSON.parse(fs.readFileSync(path.join(root, 'project.json'))).assets[0];
+    if (!fs.readFileSync(path.join(root, asset.file)).equals(fs.readFileSync(FIX))) throw new Error('source changed');
+  }
   const cmp = execFileSync('python3', ['-c', `
 import wave,sys,struct
 def rd(f):
   w=wave.open(f);n=w.getnframes();b=w.readframes(n);sw=w.getsampwidth();
   return b,sw,n
 a=rd(sys.argv[1]);b=rd(sys.argv[2])
-print(a[2],b[2],a[0]==b[0])`, path.join(U, 'renders/eq/mix.wav'), path.join(C, 'renders/eq/mix.wav')]).toString().trim().split(' ');
+c=rd(sys.argv[3])
+assert a[2]==c[2] and a[0]!=c[0], "marker bypass must change PCM without changing duration"
+print(a[2],b[2],a[0]==b[0])`, path.join(U, 'renders/eq/mix.wav'), path.join(C, 'renders/eq/mix.wav'), path.join(control, 'renders/bypass/mix.wav')]).toString().trim().split(' ');
   const same = cmp[2] === 'True';
   if (!same) failed++;
   rows.push({ op: 'render export mix', ui: 'export:render', command: 'render.export', ok: same, note: `frames ${cmp[0]} vs ${cmp[1]}, byte-identical: ${same}` });

@@ -246,10 +246,30 @@ function clipPanel(c, t) {
       c.kind === 'audio' ? field('Gain dB', h('input.ui-input', { type: 'number', step: 0.5, value: c.gain, onchange: e => clipSet('clip:gain', 'gain', num(e.target) || 0) })) : null,
       c.kind === 'audio' ? field('Pitch (semitones)', h('input.ui-input', { type: 'number', step: 1, value: c.pitch, onchange: e => clipSet('clip:pitch', 'pitch', num(e.target) || 0) }), 'varispeed') : null,
       c.kind === 'audio' ? field('Tune mode', h('select.ui-select', { onchange: e => clipSet('clip:pitch-mode', 'pitchMode', e.target.value) },
-        h('option', { value: 'note', selected: c.pitchMode !== 'scale' }, 'Single note'),
-        h('option', { value: 'scale', selected: c.pitchMode === 'scale' }, 'Project scale'))) : null,
-      c.kind === 'audio' ? field('Tune target (MIDI)', h('input.ui-input', { type: 'number', min: 36, max: 84, step: 1, placeholder: '69 = A4', value: c.pitchTarget || '', disabled: c.pitchMode === 'scale', onchange: e => { if (e.target.value !== '' && e.target.validity.valid) clipSet('clip:pitch-target', 'pitchTarget', num(e.target)); } })) : null,
-      c.kind === 'audio' ? field('Tune strength', h('input.ui-input', { type: 'number', min: 0, max: 1, step: 0.05, value: c.pitchAmount || 0, disabled: !c.pitchTarget && c.pitchMode !== 'scale', onchange: e => { if (e.target.value !== '' && e.target.validity.valid) clipSet('clip:pitch-amount', 'pitchAmount', num(e.target)); } }), '0 = off; sustained solo notes within one semitone') : null,
+        h('option', { value: 'note', selected: !['scale', 'markers'].includes(c.pitchMode) }, 'Single note'),
+        h('option', { value: 'scale', selected: c.pitchMode === 'scale' }, 'Scale'),
+        h('option', { value: 'markers', selected: c.pitchMode === 'markers' }, 'Marked notes only'))) : null,
+      c.kind === 'audio' && c.pitchMode === 'scale' ? field('Clip scale', h('select.ui-select', {
+        onchange: e => clipSet('clip:pitch-scale', 'pitchScale', e.target.value),
+      }, ...enumOf('clip.set', 'pitchScale').map(value => h('option', {
+        value, selected: value === (c.pitchScale || 'project'),
+      }, value === 'project' ? 'Project scale' : value))), 'Uses the project key root') : null,
+      c.kind === 'audio' && c.pitchMode === 'markers' ? field('Pitch markers', h('input.ui-input', {
+        value: (c.pitchMarkers || []).map(m => m.at + '=' + m.target).join(', '),
+        placeholder: '0.5=69, 2.2=73',
+        onchange: e => {
+          if (!e.target.reportValidity()) return;
+          const text = e.target.value.trim();
+          const markers = text ? text.split(',').map(pair => {
+            const [at, target] = pair.split('=');
+            return { at: Number(at), target: Number(target) };
+          }) : [];
+          clipSet('clip:pitch-markers', 'pitchMarkers', markers);
+        },
+        pattern: String.raw`\s*([0-9]+([.][0-9]+)?\s*=\s*[0-9]+\s*(,\s*[0-9]+([.][0-9]+)?\s*=\s*[0-9]+\s*)*)?`,
+      }), 'Seconds from clip start = MIDI. Use one point inside each note, in time order.') : null,
+      c.kind === 'audio' ? field('Tune target (MIDI)', h('input.ui-input', { type: 'number', min: 36, max: 84, step: 1, placeholder: '69 = A4', value: c.pitchTarget || '', disabled: ['scale', 'markers'].includes(c.pitchMode), onchange: e => { if (e.target.value !== '' && e.target.validity.valid) clipSet('clip:pitch-target', 'pitchTarget', num(e.target)); } })) : null,
+      c.kind === 'audio' ? field('Tune strength', h('input.ui-input', { type: 'number', min: 0, max: 1, step: 0.05, value: c.pitchAmount || 0, disabled: !c.pitchTarget && !['scale', 'markers'].includes(c.pitchMode), onchange: e => { if (e.target.value !== '' && e.target.validity.valid) clipSet('clip:pitch-amount', 'pitchAmount', num(e.target)); } }), '0 = off; sustained solo notes within one semitone') : null,
       c.kind === 'audio' ? field('Tune from (s)', h('input.ui-input', { type: 'number', min: 0, step: 'any', value: c.tuneStart || 0, onchange: e => { if (e.target.value !== '' && e.target.validity.valid) clipSet('clip:tune-start', 'tuneStart', num(e.target)); } }), 'Relative to clip start') : null,
       c.kind === 'audio' ? field('Tune to (s)', h('input.ui-input', { type: 'number', min: 0, step: 'any', value: c.tuneEnd || 0, onchange: e => { if (e.target.value !== '' && e.target.validity.valid) clipSet('clip:tune-end', 'tuneEnd', num(e.target)); } }), '0 = clip end') : null,
       c.kind === 'audio' ? field('Fade in s', h('input.ui-input', { type: 'number', step: 0.01, min: 0, value: c.fadeIn, onchange: e => clipSet('clip:fade-handles', 'fadeIn', num(e.target) || 0) })) : null,
