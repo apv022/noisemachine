@@ -14,7 +14,11 @@ NM=${NM:-noisemachine}
 DIR=${1:-./demo-b-song}
 TAKE=${2:-$(dirname "$0")/../testdata/hum-hook.wav}
 OVERDUB=${OVERDUB:-$(dirname "$0")/../testdata/overdub-riff.wav}
-rm -rf "$DIR"
+if [ -e "$DIR" ]; then
+  # only replace a folder that is an earlier Noise Machine project, never anything else
+  if [ ! -f "$DIR/project.json" ]; then echo "demo-b: $DIR exists and is not a Noise Machine project; pick another folder" >&2; exit 2; fi
+  rm -rf "$DIR"
+fi
 
 nm() { "$NM" --local -C "$DIR" "$@"; }
 # jq-free JSON field reader (python3 is used only by this script, not by the app)

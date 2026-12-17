@@ -11,6 +11,7 @@ const ROOT = '/tmp/nm-smoke';
 fs.rmSync(ROOT, { recursive: true, force: true });
 fs.mkdirSync(ROOT, { recursive: true });
 const checks = [];
+const uiActs = [];
 let failed = 0;
 const check = (name, ok, detail) => { checks.push({ name, ok: !!ok, detail }); if (!ok) failed++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail !== undefined ? '  ' + JSON.stringify(detail) : ''}`); };
 const toasts = page => page.$$eval('#toasts .nm-toast', ts => ts.map(t => [t.dataset.tone, t.textContent]));
@@ -76,7 +77,7 @@ try {
   const errs = br.errors.filter(e => !/CommandError|400 \(Bad Request\)|409 \(Conflict\)/.test(e));
   check('no unexpected page errors', errs.length === 0, errs);
 } catch (e) { check('small project checks ran', false, String(e.stack || e)); }
-await br.b.close(); await srv.stop();
+uiActs.push(...await page.evaluate(() => globalThis.__nmActs || []).catch(() => [])); await br.b.close(); await srv.stop();
 
 // ---- MIDI keyboard step input, with a simulated Web MIDI device ----
 // No MIDI hardware exists on the test machine, so the browser's MIDI access is
@@ -108,7 +109,7 @@ try {
   const acts = await page.evaluate(() => globalThis.__nmActs.filter(a => a[0] === 'midi:step-input'));
   check('MIDI step input: chord then a note land at the playhead (simulated device)', JSON.stringify(notes) === JSON.stringify(want) && acts.length === 2 && acts.every(a => a[1] === 'note.add' && a[2]), { notes, acts });
 } catch (e) { check('MIDI step input check ran', false, String(e.stack || e)); }
-await br.b.close(); await srv.stop();
+uiActs.push(...await page.evaluate(() => globalThis.__nmActs || []).catch(() => [])); await br.b.close(); await srv.stop();
 
 // ---- narrow touch layout (phone-size viewport, touch input) ----
 port++;
@@ -139,7 +140,7 @@ try {
   check('narrow: tapping a step toggles it', true, label);
   await page.screenshot({ path: path.join(ROOT, 'narrow.png') });
 } catch (e) { check('narrow layout checks ran', false, String(e.stack || e)); }
-await br.b.close(); await srv.stop();
+uiActs.push(...await page.evaluate(() => globalThis.__nmActs || []).catch(() => [])); await br.b.close(); await srv.stop();
 
 // ---- medium project under UI load ----
 const M = path.join(ROOT, 'medium');
@@ -196,8 +197,8 @@ try {
   medium.renderSpeedX = +(out.result.musicSec / out.result.renderSec).toFixed(1);
   check('medium project renders', out.ok, { renderSec: medium.renderSec, musicSec: medium.musicSec, x: medium.renderSpeedX });
 } catch (e) { check('medium project checks ran', false, String(e.stack || e)); }
-await br.b.close(); await srv.stop();
+uiActs.push(...await page.evaluate(() => globalThis.__nmActs || []).catch(() => [])); await br.b.close(); await srv.stop();
 
-fs.writeFileSync(path.join(ROOT, 'smoke-report.json'), JSON.stringify({ ok: failed === 0, failed, checks, medium }, null, 1));
+fs.writeFileSync(path.join(ROOT, 'smoke-report.json'), JSON.stringify({ ok: failed === 0, failed, checks, medium, uiActs }, null, 1));
 console.log(`\n${checks.length} checks, ${failed} failed`);
 process.exit(failed ? 1 : 0);

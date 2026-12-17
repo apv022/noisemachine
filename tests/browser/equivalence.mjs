@@ -122,7 +122,6 @@ try {
 
   // ---- step sequencer ----
   await openEditor(page, 'c2');
-  await click(page, '#v-editor button', 'Steps'); await sleep(150);
   const g2 = await page.evaluate(() => window.nm.S.grid);
   await op('toggle kick step 5', 'steps:toggle', 'note.add', () => step(page, 'step', async () => (await page.$('[aria-label="Kick step 5"]')).click()), ['note', 'add', '--clip', 'c2', '--pitch', '36', '--start', String(4 * g2), '--length', String(g2), '--velocity', '0.8']);
   const nSteps = Math.round(4 / g2);
@@ -181,6 +180,89 @@ try {
   await op('redo', 'edit:redo', 'redo', () => step(page, 'redo', () => page.click('#btn-redo')), ['redo']);
   await op('undo (Ctrl+Z)', 'key:ctrl+z', 'undo', () => step(page, 'undo', async () => { await press('Escape'); await page.keyboard.down('Control'); await page.keyboard.press('z'); await page.keyboard.up('Control'); }), ['undo']);
   await op('remove track (confirm)', 'tracks:remove', 'track.remove', async () => { await selectInspector(page, 'track', smp); await step(page, 'rm', () => click(page, '#inspector button', 'Remove')); }, ['track', 'remove', '--ids', smp]);
+
+  // ---- more edits: drags, removals, sampler zones, latency, presets ----
+  // Setup steps that are not under test run the same CLI command on both copies
+  // (through the running server for the UI copy, so the page updates).
+  const both = async (...a) => {
+    await nm(['-C', U, '-q', ...a]); await cli(...a);
+    const want = JSON.parse(fs.readFileSync(path.join(U, 'project.json'), 'utf8')).revision;
+    await page.waitForFunction(r => window.nm.S.p.revision >= r, {}, want); await sleep(200);
+  };
+  const clipStart = async id => (await ui()).tracks.flatMap(t => t.clips).find(c => c.id === id).start;
+  await view(page, 'arrange');
+  let before = await clipStart('c1');
+  await op('nudge clip right (→)', 'key:arrows', 'clip.move', async () => { await selectInspector(page, 'clip', 'c1'); await step(page, 'nudge', () => page.keyboard.press('ArrowRight')); },
+    async () => ['clip', 'move', '--ids', 'c1', '--delta', String(+((await clipStart('c1')) - before).toFixed(6))]);
+  before = await clipStart('c1');
+  await op('drag clip along the timeline', 'timeline:drag-clip', 'clip.move', async () => {
+    const z = await page.evaluate(() => window.nm.S.zoom);
+    const bb = await (await page.$('.nm-clip[data-id="c1"]')).boundingBox();
+    const x = bb.x + bb.width / 2, y = bb.y + bb.height / 2;
+    await step(page, 'drag', async () => { await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + z, y, { steps: 4 }); await page.mouse.move(x + 2 * z, y, { steps: 4 }); await page.mouse.up(); });
+  }, async () => ['clip', 'move', '--ids', 'c1', '--delta', String(+((await clipStart('c1')) - before).toFixed(6))]);
+  await op('trim audio clip start (handle)', 'timeline:trim-handles', 'clip.trim', async () => {
+    const z = await page.evaluate(() => window.nm.S.zoom);
+    const hb = await (await page.$('.nm-clip[data-id="c3"] .nm-handle.l')).boundingBox();
+    const x = hb.x + hb.width / 2, y = hb.y + hb.height / 2;
+    await step(page, 'trim', async () => { await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + z / 2, y, { steps: 3 }); await page.mouse.move(x + z, y, { steps: 3 }); await page.mouse.up(); });
+  }, async () => ['clip', 'trim', '--clip', 'c3', '--start', String(await clipStart('c3'))]);
+  await op('instrument type: pad', 'instrument:type', 'instrument.set', async () => { await selectInspector(page, 'track', 't1'); await step(page, 'type', async () => choose(await aria(page, 'Instrument type', '#inspector'), 'pad')); }, ['instrument', 'set', '--track', 't1', '--type', 'pad']);
+  const presetName = await page.evaluate(() => [...document.querySelector('#inspector [aria-label="Preset"]').options].map(o => o.value).find(v => v && v.startsWith('pad/')));
+  await op('instrument preset ' + presetName, 'instrument:preset', 'instrument.set', async () => step(page, 'preset', async () => choose(await aria(page, 'Preset', '#inspector'), presetName)), ['instrument', 'set', '--track', 't1', '--preset', presetName]);
+  await both('automation', 'add-point', '--track', 't1', '--param', 'gain', '--beat', '0', '--value', '-6');
+  await both('automation', 'add-point', '--track', 't1', '--param', 'gain', '--beat', '4', '--value', '0');
+  await page.evaluate(() => { window.nm.S.autoLane = window.nm.S.autoLane || {}; window.nm.S.autoLane.t1 = 'gain'; window.nm.S.showAuto = true; });
+  await op('delete automation point (right-click)', 'automation:delete-point', 'automation.remove-point', async () => {
+    await page.evaluate(() => window.nm.refresh(true)); await sleep(200);
+    const pt = await page.evaluateHandle(() => [...document.querySelectorAll('.nm-autosvg circle')].find(c => /^1:1:/.test(c.textContent) || c.getAttribute('cx') === '0'));
+    await step(page, 'rmpt', () => pt.asElement().click({ button: 'right' }));
+  }, ['automation', 'remove-point', '--track', 't1', '--param', 'gain', '--beat', '0']);
+  await op('clear automation lane', 'automation:clear', 'automation.clear', async () => step(page, 'clr', async () => (await page.evaluateHandle(() => [...document.querySelectorAll('.nm-ahead button')].find(b => b.textContent.trim() === 'Clear'))).asElement().click()), ['automation', 'clear', '--track', 't1', '--param', 'gain']);
+  await page.evaluate(() => { window.nm.S.autoLane.t1 = null; window.nm.refresh(true); }); await sleep(200);
+  await both('section', 'add', '--name', 'Verse', '--start', '0', '--length', '8');
+  let secId = (await ui()).sections.find(x => x.name === 'Verse').id;
+  await op('remove section', 'arrange:remove-section', 'section.remove', async () => { await page.click(`.nm-section[data-id="${secId}"]`); await sleep(150); await step(page, 'rmsec', () => click(page, '#inspector button', 'Remove section')); }, ['section', 'remove', '--section', secId]);
+  const mk = (await ui()).markers[0].id;
+  await op('remove marker', 'timeline:remove-marker', 'marker.remove', async () => { await page.click(`.nm-marker[data-id="${mk}"]`); await sleep(150); await step(page, 'rmmk', () => click(page, '#inspector button', 'Remove marker')); }, ['marker', 'remove', '--marker', mk]);
+  await op('remove tempo change', 'timeline:tempo-point-remove', 'tempo.remove-point', async () => { await page.evaluate(() => window.nm.select(null, null)); await sleep(150); await step(page, 'rmtp', async () => (await aria(page, 'Remove tempo change', '#inspector')).click()); },
+    async () => ['tempo', 'remove-point', '--id', cliState().tempoPoints[0].id]);
+  await both('track', 'add', '--kind', 'bus', '--name', 'Verb');
+  const bus = (await ui()).tracks.find(t => t.name === 'Verb').id;
+  await both('send', 'add', '--track', 't1', '--bus', bus, '--level', '-10');
+  const sendId = (await ui()).tracks.find(t => t.id === 't1').sends[0].id;
+  await op('remove send (mixer ×)', 'mixer:remove-send', 'send.remove', async () => { await view(page, 'mixer'); await step(page, 'rmsend', async () => (await page.$('#v-mixer [aria-label="Remove send"]')).click()); }, ['send', 'remove', '--send', sendId]);
+  await both('track', 'add', '--kind', 'instrument', '--instrument', 'sampler', '--name', 'Smp');
+  const smp2 = (await ui()).tracks.find(t => t.name === 'Smp').id;
+  await both('zone', 'add', '--track', smp2, '--asset', 'a1', '--root', '60');
+  const zid = (await ui()).tracks.find(t => t.id === smp2).instrument.zones[0].id;
+  await view(page, 'arrange');
+  await op('sampler zone gain −4 dB', 'sampler:zone-edit', 'zone.set', async () => {
+    await selectInspector(page, 'track', smp2);
+    const g = await page.evaluateHandle(() => [...document.querySelectorAll('#inspector .nm-zone label.nm-zf')].find(l => l.firstChild.textContent === 'gain dB').querySelector('input'));
+    await g.asElement().evaluate(e => { let d = e.closest('details'); while (d) { d.open = true; d = d.parentElement.closest('details'); } e.scrollIntoView({ block: 'center' }); });
+    await stepType(page, 'zgain', g.asElement(), -4);
+  }, ['zone', 'set', '--track', smp2, '--zone', zid, '--gain', '-4']);
+  await op('remove sampler zone', 'sampler:zone-remove', 'zone.remove', async () => step(page, 'rmz', async () => (await aria(page, 'Remove zone', '#inspector')).click()), ['zone', 'remove', '--track', smp2, '--zone', zid]);
+  await op('recording latency 25 ms', 'capture:latency', 'record.set-latency', async () => {
+    await view(page, 'capture');
+    const inp = await page.evaluateHandle(() => [...document.querySelectorAll('#v-capture label')].find(l => /Compensation ms/.test(l.textContent)).querySelector('input'));
+    await inp.asElement().evaluate(e => { let d = e.closest('details'); while (d) { d.open = true; d = d.parentElement.closest('details'); } });
+    await stepType(page, 'lat', inp.asElement(), 25);
+  }, ['record', 'set-latency', '--ms', '25']);
+  await op('delete user preset', 'instrument:delete-preset', 'preset.delete', async () => { await view(page, 'library'); await step(page, 'rmpre', async () => (await page.evaluateHandle(() => [...document.querySelectorAll('#v-library button')].find(b => b.textContent.trim() === 'Delete'))).asElement().click()); }, ['preset', 'delete', '--name', 'user/keys/dark-keys']);
+  await view(page, 'arrange');
+  await selectInspector(page, 'clip', 'c2'); await sleep(200);
+  await page.click('.nm-clip[data-id="c2"]', { count: 2 });
+  await page.waitForFunction(() => window.nm.S.editClip === 'c2' && document.querySelector('.nm-slabel')); await sleep(150);
+  const g3 = await page.evaluate(() => window.nm.S.grid);
+  await op('type a snare row (prompt)', 'steps:row', 'pattern.steps', async () => {
+    page._nextPrompt = 'x...X...x...X...';
+    const btn = (await page.evaluateHandle(() => [...document.querySelectorAll('#v-editor .nm-slabel')].find(e => /^snare$/i.test(e.firstChild.textContent.trim())).querySelectorAll('button')[1])).asElement();
+    await step(page, 'row', () => btn.click());
+    page._nextPrompt = undefined;
+  }, () => ['pattern', 'steps', '--clip', 'c2', '--pitch', '38', '--steps', 'x...X...x...X...', '--grid', String(g3)]);
+  await view(page, 'arrange');
 
   // ---- drag and drop a WAV onto the Take lane ----
   const wavB64 = fs.readFileSync(FIX).toString('base64');
@@ -248,7 +330,7 @@ print(a[2],b[2],a[0]==b[0])`, path.join(U, 'renders/eq/mix.wav'), path.join(C, '
   fs.writeFileSync(path.join(ROOT, 'equivalence-report.json'), JSON.stringify({ ok: failed === 0, failed, rows, uiActs: acts, errors: br.errors }, null, 1));
   await br.b.close().catch(() => {});
   await srv.stop();
-  console.log(`\n${rows.length} operations, ${failed} failed; page errors: ${br.errors.length}`);
+  console.log(`\n${rows.length} operations, ${failed} failed; page errors: ${br.errors.length}`); for (const e of br.errors) console.log("  " + e);
   process.exit(failed ? 1 : 0);
 }
 

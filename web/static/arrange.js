@@ -303,7 +303,8 @@ function autoRow(t, param, width) {
       c.append(title);
       c.addEventListener('pointerdown', e => {
         e.stopPropagation();
-        if (e.altKey || e.button === 2) { run(() => act('automation:delete-point', 'automation.remove-point', { track: t.id, param, beat: pt.beat })); return; }
+        if (e.button === 2) return; // right-click deletes through the contextmenu handler below
+        if (e.altKey) { run(() => act('automation:delete-point', 'automation.remove-point', { track: t.id, param, beat: pt.beat })); return; }
         drag(e, ev => {
           const r = area.getBoundingClientRect();
           c.setAttribute('cx', Math.max(0, ev.clientX - r.left)); c.setAttribute('cy', Math.max(4, Math.min(AUTO_ROW - 4, ev.clientY - r.top)));
