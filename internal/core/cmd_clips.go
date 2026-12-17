@@ -225,6 +225,9 @@ func init() {
 			if a.Has("tuneEnd") {
 				cl.TuneEnd = a.Float("tuneEnd")
 			}
+			if cl.HitMove != nil && a.Has("offset") && a.Float("offset") != cl.Offset {
+				return nil, Errf("invalid", "clear the hit move before changing the source offset")
+			}
 			if a.Has("offset") {
 				cl.Offset = r6(a.Float("offset"))
 			}
@@ -301,6 +304,8 @@ func init() {
 					switch {
 					case cl.LoopLength > 0 && cl.LoopLength < cl.Length:
 						return nil, Errf("invalid", "turn off looping before splitting to preserve the source position")
+					case cl.HitMove != nil:
+						return nil, Errf("invalid", "clear the hit move before splitting")
 					case cl.PitchAmount > 0:
 						return nil, Errf("invalid", "turn off pitch correction before splitting; tune the pieces afterward")
 					case cl.TakeGroup != "":
@@ -335,6 +340,9 @@ func init() {
 				return nil, Errf("invalid", "end must be after start").WithParam("end")
 			}
 			if cl.Kind == "audio" {
+				if cl.HitMove != nil && start != cl.Start {
+					return nil, Errf("invalid", "clear the hit move before trimming the start")
+				}
 				// Forward clips anchor to their left edge; reversed clips anchor to
 				// their right edge. Offsets measure source seconds, not song seconds.
 				delta := c.P.Seconds(start) - c.P.Seconds(cl.Start)

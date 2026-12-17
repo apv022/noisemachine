@@ -279,6 +279,20 @@ func (p *Project) Validate() error {
 		}
 		for _, c := range t.Clips {
 			validateClip(t, c, assets, bad, seen)
+			if m := c.HitMove; m != nil {
+				if c.Kind != "audio" || c.Pitch != 0 || c.Reverse || c.LoopLength != 0 || c.PitchAmount != 0 || c.TakeGroup != "" {
+					bad("clip %s: move hits only on forward, unlooped, untuned single audio clips", c.ID)
+				}
+				if m.FromMs < 0 || m.ToMs > 36000000 || m.ToMs <= m.FromMs || m.ToMs-m.FromMs < 5 || m.ShiftMs == 0 || m.ShiftMs < -2000 || m.ShiftMs > 2000 {
+					bad("clip %s: select at least 5 ms and shift up to 2000 ms", c.ID)
+				} else if a := p.Asset(c.Asset); a != nil {
+					lo, hi := m.Bounds()
+					duration := p.Seconds(c.End()) - p.Seconds(c.Start)
+					if float64(lo)/1000 < c.FadeIn || float64(hi)/1000 > min(duration-c.FadeOut, float64(a.Frames)/float64(a.SampleRate)-c.Offset)+1e-9 {
+						bad("clip %s: keep the hit and shift within the recording, clip and fades", c.ID)
+					}
+				}
+			}
 		}
 		for _, l := range t.Automation {
 			seen(l.ID, "automation lane")

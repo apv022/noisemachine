@@ -281,3 +281,38 @@ func TestMissingAssetWarns(t *testing.T) {
 		t.Fatal("expected a missing-asset warning")
 	}
 }
+
+func TestHitMoveWithTempoChangeAndSourceOffset(t *testing.T) {
+	const rate = 44100
+	p := model.New("hit")
+	p.TempoPoints = []model.TempoPoint{{ID: "tp1", Beat: 2, BPM: 90}}
+	c := addAudioTrack(p, "beat", 1, 3).Clips[0]
+	c.Offset = .1
+	b := audio.NewBuffer(rate, 2, rate*2)
+	b.Channels[1][rate/2] = .8
+	b.Channels[0][rate] = .75
+	for _, delta := range []int{101, -101, 250, -250} {
+		c.HitMove = &model.HitMove{FromMs: 350, ToMs: 450, ShiftMs: delta}
+		s, _ := render(t, p, map[string]*audio.Buffer{"beat": b}, Options{SampleRate: rate, TailMode: "none"})
+		// Song time 0.5 s + (source 0.5 s - offset 0.1 s).
+		expected := rate*9/10 + int(math.Round(float64(delta)*rate/1000))
+		for ch, samples := range s.Mix.Channels {
+			want := expected
+			if ch == 0 {
+				want = rate * 14 / 10
+			}
+			count := 0
+			for i, sample := range samples {
+				if math.Abs(float64(sample)) > .1 {
+					count++
+					if i != want {
+						t.Fatalf("move %d ms: channel %d at %d, want %d", delta, ch, i, want)
+					}
+				}
+			}
+			if count != 1 {
+				t.Fatalf("channel %d: got %d impulses", ch, count)
+			}
+		}
+	}
+}

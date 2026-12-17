@@ -227,6 +227,25 @@ function automationPanel(t) {
 }
 
 // ---------- clip ----------
+function hitPanel(c) {
+  const input = value => h('input.ui-input', { type: 'number', step: 1, value });
+  const from = input(c.hitMove?.fromMs ?? '');
+  const to = input(c.hitMove?.toMs ?? '');
+  const shift = input(c.hitMove?.shiftMs ?? '');
+  return h('details', { open: !!c.hitMove },
+    h('summary', null, 'Move isolated hit'),
+    h('p.ui-hint', null, 'Use original clip times. Leave 2 ms of quiet at both cuts and room for the move. Negative shifts play earlier.'),
+    field('Hit start (ms)', from), field('Hit end (ms)', to), field('Shift (ms)', shift),
+    h('button.ui-button', { onclick: () => {
+      if ([from, to, shift].some(el => !el.value || !el.validity.valid) || !num(shift)) {
+        toast('Enter start, end and a nonzero shift in whole milliseconds');
+        return;
+      }
+      run(() => act('clip:move-hit', 'clip.move-hit', { clip: c.id, fromMs: num(from), toMs: num(to), shiftMs: num(shift) }));
+    } }, 'Move hit'),
+    c.hitMove ? h('button.ui-button', { onclick: () => run(() => act('clip:clear-hit', 'clip.move-hit', { clip: c.id, shiftMs: 0 })) }, 'Clear move') : null);
+}
+
 function clipPanel(c, t) {
   const clipSet = (ui, k, v) => run(() => act(ui, 'clip.set', { clip: c.id, [k]: v }));
   const bb = barBeats();
@@ -235,6 +254,7 @@ function clipPanel(c, t) {
     null,
     h('h2', null, c.name || (c.kind === 'midi' ? 'MIDI clip' : 'Audio clip')),
     h('p.ui-muted', null, `${t.name} · starts ${fmtPos(c.start)} · ${r3(c.length / bb)} bars`),
+    c.kind === 'audio' ? hitPanel(c) : null,
     field('Name', h('input.ui-input', { value: c.name || '', onchange: e => clipSet('clip:rename', 'name', e.target.value) })),
     h('div.nm-grid2', null,
       field('Length (beats)', h('input.ui-input', { type: 'number', step: 0.25, min: 0.25, value: r3(c.length), onchange: e => clipSet('clip:length-drag', 'length', num(e.target)) })),

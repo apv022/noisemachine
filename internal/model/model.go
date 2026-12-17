@@ -126,16 +126,29 @@ type Send struct {
 	Pre   bool    `json:"pre"`
 }
 
+// HitMove relocates one isolated region. All times are milliseconds from
+// the original clip start except ShiftMs, which is a signed displacement.
+type HitMove struct {
+	FromMs  int `json:"fromMs"`
+	ToMs    int `json:"toMs"`
+	ShiftMs int `json:"shiftMs"`
+}
+
+func (m HitMove) Bounds() (int, int) {
+	return m.FromMs + min(0, m.ShiftMs), m.ToMs + max(0, m.ShiftMs)
+}
+
 // Clip is a MIDI or audio region on a track.
 type Clip struct {
-	ID         string  `json:"id"`
-	Name       string  `json:"name"`
-	Kind       string  `json:"kind"` // midi or audio
-	Start      float64 `json:"start"`
-	Length     float64 `json:"length"`
-	Color      string  `json:"color,omitempty"`
-	Muted      bool    `json:"muted"`
-	LoopLength float64 `json:"loopLength"` // beats; 0 = content plays once
+	ID         string   `json:"id"`
+	Name       string   `json:"name"`
+	Kind       string   `json:"kind"` // midi or audio
+	Start      float64  `json:"start"`
+	Length     float64  `json:"length"`
+	Color      string   `json:"color,omitempty"`
+	Muted      bool     `json:"muted"`
+	LoopLength float64  `json:"loopLength"` // beats; 0 = content plays once
+	HitMove    *HitMove `json:"hitMove,omitempty"`
 	// MIDI
 	Notes     []*Note        `json:"notes,omitempty"`
 	Transpose int            `json:"transpose"`

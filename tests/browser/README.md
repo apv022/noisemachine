@@ -49,3 +49,17 @@ Demo A and demo B make the same song, but the browser take passes through the fa
 | Lengths of the mix and every stem | within 1% |
 | Clipped samples in either mix | none |
 | MIDI notes in the export | the same count |
+
+## Isolated hit timing
+
+Run `NM=/tmp/nm node move-hit.mjs` from this directory with the browser setup above. The equivalence suite also runs this check. It synthesizes a two-second stereo WAV and prints a new temporary directory containing the source, the UI and CLI projects, and `measurements.json`. Each measurement is the zero-based peak frame and the frequency in Hz estimated from positive zero crossings over 200 ms. Listen to `cli/renders/{before,early,late}/mix.wav` and `ui/renders/late/mix.wav`.
+
+| Edit at 48 kHz | Peak frame | Time in ms | Tail in Hz |
+|---|---:|---:|---:|
+| Original | 24000 | 500 | 439.996 |
+| −100 ms | 19200 | 400 | 439.996 |
+| +75 ms | 27600 | 575 | 439.996 |
+
+The 480–780 ms selection overlaps its destination in both moves. Both channels outside the affected span must match exactly. Inside it, the shifted samples and vacated silence may differ by up to two 24-bit steps because dither follows output time. The later move must survive reopening and produce byte-identical UI and CLI mix and stem WAVs. Moving through either surrounding tone or past an edge must fail without a revision change.
+
+`go test ./internal/render -run TestHitMove` also checks a nonzero source offset, tempo change and disjoint moves. At 44.1 kHz a 101 ms shift rounds to 4454 frames (0.0023 ms short). These tests measure isolated events with quiet cuts. They do not assess clicks on continuous recordings, phase coherence of overlapping sources or general time stretching.

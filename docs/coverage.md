@@ -26,6 +26,7 @@ Columns:
 | `clip.add` | `timeline:drop-asset` `timeline:new-clip` | — | `timeline:drop-asset` `timeline:new-clip` | yes |
 | `clip.duplicate` | `key:ctrl+d` `timeline:duplicate` | yes: duplicate clip (Ctrl+D) | `key:ctrl+d` | — |
 | `clip.move` | `key:arrows` `timeline:drag-clip` | yes: nudge clip right (→); drag clip along the timeline | `key:arrows` `timeline:drag-clip` | — |
+| `clip.move-hit` | `clip:clear-hit` `clip:move-hit` | yes: move isolated hit and compare exports; clear hit move | `clip:clear-hit` `clip:move-hit` | — |
 | `clip.quantize` | `key:q` `pianoroll:quantize` | yes: quantize selection (Q) | `key:q` | — |
 | `clip.remove` | `key:delete` `timeline:delete-clip` | yes: delete clip (Delete) | `key:delete` | — |
 | `clip.set` | `clip:color` `clip:fade-handles` `clip:gain` `clip:length-drag` `clip:loop` `clip:mute` `clip:pitch-amount` `clip:pitch-markers` `clip:pitch-mode` `clip:pitch-scale` `clip:pitch-target` `clip:pitch` `clip:rename` `clip:reverse` `clip:swing` `clip:transpose` `clip:tune-end` `clip:tune-start` | yes: audio clip gain −3 dB; audio clip fade in 0.05 s; audio clip reverse; return audio clip forward; set tuning target A4; set tuning strength; tune to project scale; override scale on clip; set tuning region start; set tuning region end; mark individual notes; set note targets | `clip:fade-handles` `clip:gain` `clip:length-drag` `clip:pitch-amount` `clip:pitch-markers` `clip:pitch-mode` `clip:pitch-scale` `clip:pitch-target` `clip:rename` `clip:reverse` `clip:tune-end` `clip:tune-start` | yes |
@@ -63,7 +64,7 @@ Columns:
 | `playback.clients` | `transport:clients` | — | — | — |
 | `playback.play` | `shortcut:space` `transport:play-button` | — | `shortcut:space` `transport:play-button` | — |
 | `playback.seek` | `timeline:ruler-click` | — | `timeline:ruler-click` | — |
-| `playback.stop` | `shortcut:space` `transport:stop` | — | `shortcut:space` | — |
+| `playback.stop` | `shortcut:space` `transport:stop` | — | `shortcut:space` `transport:stop` | — |
 | `preset.delete` | `instrument:delete-preset` | yes: delete user preset | `instrument:delete-preset` | — |
 | `preset.list` | `fx:preset` `instrument:preset` | — | `fx:preset` `instrument:preset` | — |
 | `preset.save` | `fx:save-preset` `instrument:save-preset` | yes: save preset (prompt) | `instrument:save-preset` | — |
@@ -100,6 +101,6 @@ Columns:
 | `zone.remove` | `sampler:zone-remove` | yes: remove sampler zone | `sampler:zone-remove` | — |
 | `zone.set` | `sampler:zone-edit` | yes: sampler zone gain −4 dB | `sampler:zone-edit` | — |
 
-**Totals:** 86 commands; 82 have UI controls; 71 were run through the UI in a browser test; 49 were checked UI-vs-CLI operation by operation; 28 ran in demo B; 60 were exercised both in the browser and from the CLI.
+**Totals:** 87 commands; 83 have UI controls; 72 were run through the UI in a browser test; 50 were checked UI-vs-CLI operation by operation; 28 ran in demo B; 61 were exercised both in the browser and from the CLI.
 
 **UI controls not yet driven by a browser test:** `asset.analyze`, `asset.remove`, `automation.set`, `device.list`, `job.cancel`, `playback.clients`, `record.capture`, `record.measure-latency`, `render.ab`, `render.preview`, `take.select`.

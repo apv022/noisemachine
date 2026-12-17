@@ -61,6 +61,19 @@ Demo B starts from a blank project and a fixture take. It transcribes the take, 
 - "Start at first note" (`--align-start`) moves the notes and the take together past leading silence.
 - It is monophonic: chords are not transcribed.
 
+**Move one isolated hit**
+
+Select a forward audio clip and expand **Move isolated hit**. Enter the start and end around the original sound in milliseconds from the clip start. Use a negative shift to play earlier or a positive shift to play later. Click **Move hit**. This example moves the selection 75 ms later without moving either clip edge.
+
+```sh
+noisemachine clip move-hit --clip c1 --fromMs 480 --toMs 780 --shiftMs 75
+noisemachine clip move-hit --clip c1 --shiftMs 0
+```
+
+The second command is **Clear move**. A new move replaces the previous one using original times. Undo restores the previous edit. The renderer reads the selected audio at its original rate and fills the vacated space with silence. The waveform source stays unchanged.
+
+Use quiet gaps around isolated sounds. Both cuts need 2 ms of quiet on either side, and the space used for the move must be quiet on every channel (peak at most −60 dBFS). Quieter background noise can disappear. Choose at least 5 ms and shift by up to 2 seconds, staying inside the clip, recording and fades. Clear the move before splitting, trimming the start or changing the source offset. Looping, grouped takes, reverse, varispeed and tuning are incompatible. This edit uses fixed milliseconds, so it does not follow a beat grid or stretch sustained sound. See the [synthetic timing check](tests/browser/README.md#isolated-hit-timing).
+
 **Tune individual notes in a solo audio clip**
 
 Choose **Marked notes only** in the clip inspector. In **Pitch markers**, enter a time inside each note in seconds from the clip start and its target MIDI pitch, for example `0.45=62, 1.05=65`. Raise **Tune strength** above zero. The equivalent CLI edit for clip `c3` is

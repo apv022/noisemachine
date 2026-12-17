@@ -408,9 +408,19 @@ print(a[2],b[2],a[0]==b[0])`, path.join(U, 'renders/eq/mix.wav'), path.join(C, '
   await page.screenshot({ path: '/tmp/equiv-fail.png' }).catch(() => {});
 } finally {
   const acts = await page.evaluate(() => globalThis.__nmActs || []).catch(() => []);
-  fs.writeFileSync(path.join(ROOT, 'equivalence-report.json'), JSON.stringify({ ok: failed === 0, failed, rows, uiActs: acts, errors: br.errors }, null, 1));
   await br.b.close().catch(() => {});
   await srv.stop();
+  try {
+    const hit = await import('./move-hit.mjs');
+    acts.push(...hit.acts);
+    rows.push({ op: 'move isolated hit and compare exports', ui: 'clip:move-hit', command: 'clip.move-hit', ok: true });
+    rows.push({ op: 'clear hit move', ui: 'clip:clear-hit', command: 'clip.move-hit', ok: true });
+  } catch (e) {
+    failed++;
+    rows.push({ op: 'isolated hit timing', command: 'clip.move-hit', ok: false, error: String(e) });
+    console.error(e);
+  }
+  fs.writeFileSync(path.join(ROOT, 'equivalence-report.json'), JSON.stringify({ ok: failed === 0, failed, rows, uiActs: acts, errors: br.errors }, null, 1));
   console.log(`\n${rows.length} operations, ${failed} failed; page errors: ${br.errors.length}`); for (const e of br.errors) console.log("  " + e);
   process.exit(failed ? 1 : 0);
 }

@@ -86,18 +86,19 @@ type event struct {
 }
 
 type region struct {
-	tuned                    *audio.Buffer
-	tunedFrom                int
-	tuneLo, tuneHi, tuneFade int
-	startF, endF             int
-	buf                      *audio.Buffer
-	offsetF                  float64
-	rate                     float64
-	gain                     float64
-	fadeIn                   int
-	fadeOut                  int
-	reverse                  bool
-	loopF                    int
+	hitStart, hitEnd, hitShift int
+	tuned                      *audio.Buffer
+	tunedFrom                  int
+	tuneLo, tuneHi, tuneFade   int
+	startF, endF               int
+	buf                        *audio.Buffer
+	offsetF                    float64
+	rate                       float64
+	gain                       float64
+	fadeIn                     int
+	fadeOut                    int
+	reverse                    bool
+	loopF                      int
 }
 
 type insert struct {
@@ -897,6 +898,11 @@ func buildRegions(ctx context.Context, p *model.Project, t *model.Track, toFrame
 		if c.LoopLength > 0 && c.LoopLength < c.Length {
 			r.loopF = toFrame(c.Start+c.LoopLength) - r.startF
 		}
+		if m := c.HitMove; m != nil {
+			r.hitStart = int(math.Round(float64(m.FromMs) * fs / 1000))
+			r.hitEnd = int(math.Round(float64(m.ToMs) * fs / 1000))
+			r.hitShift = int(math.Round(float64(m.ShiftMs) * fs / 1000))
+		}
 		if c.PitchAmount > 0 {
 			limit := min(r.offsetF+float64(r.endF-r.startF), float64(b.Frames()))
 			if c.TuneEnd > 0 {
@@ -983,6 +989,16 @@ func mixRegion(rg region, l, r []float32, f0, n int) {
 			continue
 		}
 		rel := f - rg.startF
+		// Read the destination at unity rate. Destination takes precedence
+		// when the two ranges overlap. The vacated part contributes silence.
+		if rg.hitShift != 0 {
+			src := rel - rg.hitShift
+			if src >= rg.hitStart && src < rg.hitEnd {
+				rel = src
+			} else if rel >= rg.hitStart && rel < rg.hitEnd {
+				continue
+			}
+		}
 		if rg.loopF > 0 {
 			rel %= rg.loopF
 		}
