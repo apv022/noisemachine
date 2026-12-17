@@ -236,6 +236,14 @@ try {
   await op('tune to project scale', 'clip:pitch-mode', 'clip.set',
     () => step(page, 'tune mode', async () => choose(await field(page, 'Tune mode'), 'scale')),
     ['clip', 'set', '--clip', 'c3', '--pitchMode', 'scale']);
+  await selectInspector(page, 'clip', 'c3');
+  await op('set tuning region start', 'clip:tune-start', 'clip.set',
+    async () => stepType(page, 'tune from', await field(page, 'Tune from (s)'), 0.2),
+    ['clip', 'set', '--clip', 'c3', '--tuneStart', '0.2']);
+  await selectInspector(page, 'clip', 'c3');
+  await op('set tuning region end', 'clip:tune-end', 'clip.set',
+    async () => stepType(page, 'tune to', await field(page, 'Tune to (s)'), 0.8),
+    ['clip', 'set', '--clip', 'c3', '--tuneEnd', '0.8']);
   await op('instrument type: pad', 'instrument:type', 'instrument.set', async () => { await selectInspector(page, 'track', 't1'); await step(page, 'type', async () => choose(await aria(page, 'Instrument type', '#inspector'), 'pad')); }, ['instrument', 'set', '--track', 't1', '--type', 'pad']);
   const presetName = await page.evaluate(() => [...document.querySelector('#inspector [aria-label="Preset"]').options].map(o => o.value).find(v => v && v.startsWith('pad/')));
   await op('instrument preset ' + presetName, 'instrument:preset', 'instrument.set', async () => step(page, 'preset', async () => choose(await aria(page, 'Preset', '#inspector'), presetName)), ['instrument', 'set', '--track', 't1', '--preset', presetName]);

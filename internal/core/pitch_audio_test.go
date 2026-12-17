@@ -155,6 +155,26 @@ func TestSustainedPitchCorrectionExport(t *testing.T) {
 	if e.Project().Tracks[0].Clips[0].PitchAmount != 0 {
 		t.Fatal("undo did not disable scale tuning")
 	}
+	ex(t, e, "clip.set", map[string]any{"clip": cid, "pitchMode": "scale", "pitchAmount": 1.0, "tuneStart": 1.8, "tuneEnd": 2.9})
+	st, p, err = store.Open(e.Store.Dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	e = New(st, p)
+	scoped := getMix(e, "scoped")
+	if scoped.Frames() != dry.Frames() || math.Abs(cents(scoped)-d) > 1 ||
+		math.Abs(1200*math.Log2(getPitch(scoped, 2.15, 2.45)/(440*math.Exp2(3.0/12)))) > 5 {
+		t.Fatal("range did not isolate the selected note without changing duration")
+	}
+	for i := 0; i < int(1.8*sr); i++ {
+		if math.Abs(float64(scoped.Channels[0][i]-dry.Channels[0][i])) > 0.00007 {
+			t.Fatalf("sample %d changed outside tuning range", i)
+		}
+	}
+	ex(t, e, "undo", nil)
+	if c := e.Project().Tracks[0].Clips[0]; c.TuneStart != 0 || c.TuneEnd != 0 {
+		t.Fatal("undo did not clear tuning bounds")
+	}
 	after, err := os.ReadFile(assetPath)
 	if err != nil || !bytes.Equal(original, after) {
 		t.Fatal("correction changed the stored source asset")

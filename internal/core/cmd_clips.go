@@ -135,18 +135,18 @@ func init() {
 			return moved, nil
 		}})
 	Register(&Command{Name: "clip.set", Summary: "Edit clip properties (length, loop, gain, fades, transpose, swing, reverse, pitch)", Mutates: true,
-		UI: []string{"clip:rename", "clip:length-drag", "clip:loop", "clip:gain", "clip:fade-handles", "clip:transpose", "clip:swing", "clip:reverse", "clip:pitch", "clip:pitch-target", "clip:pitch-mode", "clip:pitch-amount", "clip:mute", "clip:color"},
+		UI: []string{"clip:rename", "clip:length-drag", "clip:loop", "clip:gain", "clip:fade-handles", "clip:transpose", "clip:swing", "clip:reverse", "clip:pitch", "clip:pitch-target", "clip:pitch-mode", "clip:pitch-amount", "clip:tune-start", "clip:tune-end", "clip:mute", "clip:color"},
 		Params: []Param{req(pID("clip", "Clip id")), pStr("name", "Name"), pBeats("length", "Length"), pBeats("loopLength", "Loop the first N beats (0 = off)"),
 			pInt("transpose", "Semitones (MIDI)", -48, 48), pNum("swing", "Clip swing (-1 = project)", -1, 0.75), pNum("gain", "Clip gain dB (audio)", -48, 24),
 			pNum("fadeIn", "Fade in seconds", 0, 600), pNum("fadeOut", "Fade out seconds", 0, 600), pBool("reverse", "Play reversed (audio)"),
-			pNum("pitch", "Varispeed semitones (audio)", -24, 24), pEnum("pitchMode", "Tune toward a fixed note or the project scale", "note", "scale"), pInt("pitchTarget", "Sustained-note correction target MIDI (36–84)", 36, 84), pNum("pitchAmount", "Pitch correction strength (0 = bypass)", 0, 1), pNum("offset", "Seconds into the asset (audio)", 0, 36000), pBool("muted", "Mute clip"), pStr("color", "#rrggbb")},
+			pNum("pitch", "Varispeed semitones (audio)", -24, 24), pEnum("pitchMode", "Tune toward a fixed note or the project scale", "note", "scale"), pInt("pitchTarget", "Sustained-note correction target MIDI (36–84)", 36, 84), pNum("pitchAmount", "Pitch correction strength (0 = bypass)", 0, 1), pNum("tuneStart", "Tune region start in seconds from the clip start", 0, 36000), pNum("tuneEnd", "Tune region end in seconds from the clip start (0 = end)", 0, 36000), pNum("offset", "Seconds into the asset (audio)", 0, 36000), pBool("muted", "Mute clip"), pStr("color", "#rrggbb")},
 		Run: func(c *Ctx) (any, error) {
 			cl, _, err := clipArg(c, "clip")
 			if err != nil {
 				return nil, err
 			}
 			a := c.Args
-			audioOnly := []string{"gain", "fadeIn", "fadeOut", "reverse", "pitch", "pitchMode", "pitchTarget", "pitchAmount", "offset"}
+			audioOnly := []string{"gain", "fadeIn", "fadeOut", "reverse", "pitch", "pitchMode", "pitchTarget", "pitchAmount", "tuneStart", "tuneEnd", "offset"}
 			midiOnly := []string{"transpose", "swing"}
 			for _, k := range audioOnly {
 				if a.Has(k) && cl.Kind != "audio" {
@@ -202,6 +202,12 @@ func init() {
 				if cl.PitchAmount > 0 && cl.PitchMode != "scale" && cl.PitchTarget == 0 {
 					return nil, Errf("invalid", "choose a target note before enabling correction").WithParam("pitchTarget")
 				}
+			}
+			if a.Has("tuneStart") {
+				cl.TuneStart = a.Float("tuneStart")
+			}
+			if a.Has("tuneEnd") {
+				cl.TuneEnd = a.Float("tuneEnd")
 			}
 			if a.Has("offset") {
 				cl.Offset = r6(a.Float("offset"))

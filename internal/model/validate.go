@@ -419,6 +419,9 @@ func validateClip(t *Track, c *Clip, assets map[string]bool, bad func(string, ..
 		if len(c.Notes) > 0 {
 			bad("audio clip %s cannot hold notes", c.ID)
 		}
+		if !finite(c.TuneStart, c.TuneEnd) || c.TuneStart < 0 || c.TuneStart > 36000 || c.TuneEnd < 0 || c.TuneEnd > 36000 || (c.TuneEnd != 0 && c.TuneEnd <= c.TuneStart) {
+			bad("clip %s: tune region end must follow start (or use 0 for clip end)", c.ID)
+		}
 		if c.PitchMode != "" && c.PitchMode != "note" && c.PitchMode != "scale" {
 			bad("clip %s: unsupported pitch correction mode", c.ID)
 		}

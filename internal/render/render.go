@@ -86,15 +86,18 @@ type event struct {
 }
 
 type region struct {
-	startF, endF int
-	buf          *audio.Buffer
-	offsetF      float64
-	rate         float64
-	gain         float64
-	fadeIn       int
-	fadeOut      int
-	reverse      bool
-	loopF        int
+	tuned                    *audio.Buffer
+	tunedFrom                int
+	tuneLo, tuneHi, tuneFade int
+	startF, endF             int
+	buf                      *audio.Buffer
+	offsetF                  float64
+	rate                     float64
+	gain                     float64
+	fadeIn                   int
+	fadeOut                  int
+	reverse                  bool
+	loopF                    int
 }
 
 type insert struct {
@@ -895,13 +898,25 @@ func buildRegions(ctx context.Context, p *model.Project, t *model.Track, toFrame
 			r.loopF = toFrame(c.Start+c.LoopLength) - r.startF
 		}
 		if c.PitchAmount > 0 {
-			first := int(math.Max(0, math.Min(r.offsetF, float64(b.Frames()))))
-			n := min(r.endF-r.startF+1, b.Frames()-first)
+			limit := min(r.offsetF+float64(r.endF-r.startF), float64(b.Frames()))
+			if c.TuneEnd > 0 {
+				limit = min(limit, r.offsetF+c.TuneEnd*fs)
+			}
+			first := int(math.Ceil(min(limit, r.offsetF+c.TuneStart*fs)))
+			n := int(math.Floor(limit)) - first
 			if n > int(10*fs)+1 || n > *budget {
 				return nil, fmt.Errorf("clip %s: tuning is limited to 10 seconds per clip and 60 seconds per render", c.ID)
 			}
 			changed := 0
 			if n > 1 {
+				r.tuneLo, r.tuneHi, r.tuneFade = first, first+n, max(1, int(.01*fs))
+				pad := int(.25 * fs)
+				last := min(b.Frames(), first+n+pad)
+				first = max(0, first-pad)
+				n = last - first
+				if n > *budget {
+					return nil, fmt.Errorf("clip %s: tuning exceeds the 60 second render analysis budget", c.ID)
+				}
 				*budget -= n
 				window := &audio.Buffer{SampleRate: b.SampleRate}
 				for _, ch := range b.Channels {
@@ -925,7 +940,7 @@ func buildRegions(ctx context.Context, p *model.Project, t *model.Track, toFrame
 				}
 				changed = count
 				if count > 0 {
-					r.buf, r.offsetF = tuned, r.offsetF-float64(first)
+					r.tuned, r.tunedFrom = tuned, first
 				}
 			}
 			if changed == 0 {
@@ -979,6 +994,14 @@ func mixRegion(rg region, l, r []float32, f0, n int) {
 			xl, xr = float64(bl[int(pos)]), float64(br[int(pos)])
 		} else {
 			xl, xr = cubicAt(bl, pos), cubicAt(br, pos)
+		}
+		if rg.tuned != nil && pos >= float64(rg.tuneLo) && pos < float64(rg.tuneHi) {
+			p := pos - float64(rg.tunedFrom)
+			if p >= 1 && p < float64(rg.tuned.Frames()-2) {
+				mix := min(1, min(pos-float64(rg.tuneLo), float64(rg.tuneHi)-pos)/float64(rg.tuneFade))
+				xl += mix * (cubicAt(rg.tuned.Channels[0], p) - xl)
+				xr += mix * (cubicAt(rg.tuned.Channels[1], p) - xr)
+			}
 		}
 		l[i] += float32(xl * g)
 		r[i] += float32(xr * g)

@@ -152,6 +152,8 @@ type Clip struct {
 	PitchMode   string  `json:"pitchMode,omitempty"`   // omitted or note = fixed note, scale = project key and scale
 	PitchTarget int     `json:"pitchTarget,omitempty"` // one MIDI target for sustained-note correction
 	PitchAmount float64 `json:"pitchAmount,omitempty"` // 0 = bypass, 1 = full cents correction
+	TuneStart   float64 `json:"tuneStart,omitempty"`   // seconds from clip start
+	TuneEnd     float64 `json:"tuneEnd,omitempty"`     // seconds from clip start; 0 = clip end
 	TakeGroup   string  `json:"takeGroup,omitempty"`
 	LatencyMs   float64 `json:"latencyMs"` // recording latency already compensated in Offset
 }
