@@ -419,6 +419,13 @@ func validateClip(t *Track, c *Clip, assets map[string]bool, bad func(string, ..
 		if len(c.Notes) > 0 {
 			bad("audio clip %s cannot hold notes", c.ID)
 		}
+		if c.PitchMode != "" && c.PitchMode != "note" && c.PitchMode != "scale" {
+			bad("clip %s: unsupported pitch correction mode", c.ID)
+		}
+		if !finite(c.PitchAmount) || c.PitchAmount < 0 || c.PitchAmount > 1 ||
+			(c.PitchAmount > 0 && ((c.PitchMode != "scale" && (c.PitchTarget < 36 || c.PitchTarget > 84)) || c.Pitch != 0 || c.Reverse || c.LoopLength > 0)) {
+			bad("clip %s: pitch correction needs project scale or MIDI target 36–84 and an unlooped, forward, non-varispeed clip", c.ID)
+		}
 		if !finite(c.Offset, c.Gain, c.FadeIn, c.FadeOut, c.Pitch, c.LatencyMs) || c.Offset < 0 || c.Gain < -70 || c.Gain > 24 || c.FadeIn < 0 || c.FadeOut < 0 || c.FadeIn > 600 || c.FadeOut > 600 || math.Abs(c.Pitch) > 24 {
 			bad("clip %s audio settings out of range", c.ID)
 		}

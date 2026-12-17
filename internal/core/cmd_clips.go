@@ -135,18 +135,18 @@ func init() {
 			return moved, nil
 		}})
 	Register(&Command{Name: "clip.set", Summary: "Edit clip properties (length, loop, gain, fades, transpose, swing, reverse, pitch)", Mutates: true,
-		UI: []string{"clip:rename", "clip:length-drag", "clip:loop", "clip:gain", "clip:fade-handles", "clip:transpose", "clip:swing", "clip:reverse", "clip:pitch", "clip:mute", "clip:color"},
+		UI: []string{"clip:rename", "clip:length-drag", "clip:loop", "clip:gain", "clip:fade-handles", "clip:transpose", "clip:swing", "clip:reverse", "clip:pitch", "clip:pitch-target", "clip:pitch-mode", "clip:pitch-amount", "clip:mute", "clip:color"},
 		Params: []Param{req(pID("clip", "Clip id")), pStr("name", "Name"), pBeats("length", "Length"), pBeats("loopLength", "Loop the first N beats (0 = off)"),
 			pInt("transpose", "Semitones (MIDI)", -48, 48), pNum("swing", "Clip swing (-1 = project)", -1, 0.75), pNum("gain", "Clip gain dB (audio)", -48, 24),
 			pNum("fadeIn", "Fade in seconds", 0, 600), pNum("fadeOut", "Fade out seconds", 0, 600), pBool("reverse", "Play reversed (audio)"),
-			pNum("pitch", "Varispeed semitones (audio)", -24, 24), pNum("offset", "Seconds into the asset (audio)", 0, 36000), pBool("muted", "Mute clip"), pStr("color", "#rrggbb")},
+			pNum("pitch", "Varispeed semitones (audio)", -24, 24), pEnum("pitchMode", "Tune toward a fixed note or the project scale", "note", "scale"), pInt("pitchTarget", "Sustained-note correction target MIDI (36–84)", 36, 84), pNum("pitchAmount", "Pitch correction strength (0 = bypass)", 0, 1), pNum("offset", "Seconds into the asset (audio)", 0, 36000), pBool("muted", "Mute clip"), pStr("color", "#rrggbb")},
 		Run: func(c *Ctx) (any, error) {
 			cl, _, err := clipArg(c, "clip")
 			if err != nil {
 				return nil, err
 			}
 			a := c.Args
-			audioOnly := []string{"gain", "fadeIn", "fadeOut", "reverse", "pitch", "offset"}
+			audioOnly := []string{"gain", "fadeIn", "fadeOut", "reverse", "pitch", "pitchMode", "pitchTarget", "pitchAmount", "offset"}
 			midiOnly := []string{"transpose", "swing"}
 			for _, k := range audioOnly {
 				if a.Has(k) && cl.Kind != "audio" {
@@ -190,6 +190,18 @@ func init() {
 			}
 			if a.Has("pitch") {
 				cl.Pitch = a.Float("pitch")
+			}
+			if a.Has("pitchMode") {
+				cl.PitchMode = a.String("pitchMode")
+			}
+			if a.Has("pitchTarget") {
+				cl.PitchTarget = a.Int("pitchTarget")
+			}
+			if a.Has("pitchAmount") {
+				cl.PitchAmount = a.Float("pitchAmount")
+				if cl.PitchAmount > 0 && cl.PitchMode != "scale" && cl.PitchTarget == 0 {
+					return nil, Errf("invalid", "choose a target note before enabling correction").WithParam("pitchTarget")
+				}
 			}
 			if a.Has("offset") {
 				cl.Offset = r6(a.Float("offset"))
@@ -268,34 +280,47 @@ func init() {
 			}
 			return out, nil
 		}})
-	Register(&Command{Name: "clip.trim", Summary: "Trim a clip's start and/or end (content stays put in time)", Mutates: true, UI: []string{"timeline:trim-handles"},
+	Register(&Command{Name: "clip.trim", Summary: "Trim a clip's start and/or end (content stays put in time)", Mutates: true, UI: []string{"timeline:trim-handles", "clip:trim-start", "clip:trim-end"},
 		Params: []Param{req(pID("clip", "Clip id")), pBeats("start", "New start beat"), pBeats("end", "New end beat")},
 		Run: func(c *Ctx) (any, error) {
 			cl, _, err := clipArg(c, "clip")
 			if err != nil {
 				return nil, err
 			}
-			end := cl.End()
+			start, end := cl.Start, cl.End()
+			if c.Args.Has("start") {
+				start = r6(c.Args.Float("start"))
+			}
 			if c.Args.Has("end") {
 				end = r6(c.Args.Float("end"))
 			}
-			if c.Args.Has("start") {
-				ns := r6(c.Args.Float("start"))
-				d := ns - cl.Start
-				if cl.Kind == "audio" {
-					cl.Offset = r6(cl.Offset + (c.P.Seconds(ns) - c.P.Seconds(cl.Start)))
-					if cl.Offset < 0 {
-						return nil, Errf("invalid", "cannot extend before the start of the recording").WithParam("start")
-					}
-				} else {
-					shiftNotes(c.P, cl, -d)
-				}
-				cl.Start = ns
-			}
-			if end <= cl.Start {
+			length := r6(end - start)
+			if length <= 0 {
 				return nil, Errf("invalid", "end must be after start").WithParam("end")
 			}
-			cl.Length = r6(end - cl.Start)
+			if cl.Kind == "audio" {
+				// Forward clips anchor to their left edge; reversed clips anchor to
+				// their right edge. Offsets measure source seconds, not song seconds.
+				delta := c.P.Seconds(start) - c.P.Seconds(cl.Start)
+				if cl.Reverse {
+					delta = c.P.Seconds(cl.End()) - c.P.Seconds(end)
+				}
+				loopsBefore := cl.LoopLength > 0 && cl.LoopLength < cl.Length
+				loopsAfter := cl.LoopLength > 0 && cl.LoopLength < length
+				if (loopsBefore || loopsAfter) && (start != cl.Start || (cl.Reverse && loopsBefore != loopsAfter)) {
+					return nil, Errf("invalid", "turn off looping before trimming this edge to preserve the source position")
+				}
+				if cl.Reverse && loopsBefore && loopsAfter {
+					delta = 0 // the right edge does not anchor an active loop
+				}
+				cl.Offset = r6(cl.Offset + delta*math.Pow(2, cl.Pitch/12))
+				if cl.Offset < 0 {
+					return nil, Errf("invalid", "cannot extend before the start of the recording")
+				}
+			} else if start != cl.Start {
+				shiftNotes(c.P, cl, cl.Start-start)
+			}
+			cl.Start, cl.Length = start, length
 			return cl, nil
 		}})
 	Register(&Command{Name: "clip.quantize", Summary: "Quantize note starts (and optionally ends)", Mutates: true, UI: []string{"pianoroll:quantize", "key:q"},

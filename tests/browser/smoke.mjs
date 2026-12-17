@@ -66,6 +66,19 @@ try {
   const views = [];
   for (const k of ['2', '3', '4', '5', '6', '1']) { await page.keyboard.press(k); await sleep(80); views.push(await page.evaluate(() => window.nm.S.view)); }
   check('number keys switch views', views.join(',') === 'editor,capture,mixer,export,library,arrange', views);
+  await view(page, 'capture');
+  await page.select('#cap-form [name=quant]', '0.5');
+  await page.click('#cap-form [name=keysnap]');
+  await page.click('#cap-form [name=droplow]');
+  await page.select('#cap-form [name=preset]', 'lead/saw-lead');
+  await view(page, 'arrange');
+  await view(page, 'capture');
+  const draft = await page.$eval('#cap-form', f => {
+    const { quant, keysnap, droplow, preset } = f.elements;
+    return [quant.value, keysnap.checked, droplow.checked, preset.value];
+  });
+  check('Capture settings survive a redraw', JSON.stringify(draft) === JSON.stringify(['0.5', true, true, 'lead/saw-lead']), draft);
+  await view(page, 'arrange');
   await page.keyboard.press('?'); await sleep(100);
   check('? opens the shortcut help', await page.$eval('#help', d => d.open));
   await page.keyboard.press('Escape'); await sleep(100);

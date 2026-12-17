@@ -207,6 +207,35 @@ try {
     const x = hb.x + hb.width / 2, y = hb.y + hb.height / 2;
     await step(page, 'trim', async () => { await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + z / 2, y, { steps: 3 }); await page.mouse.move(x + z, y, { steps: 3 }); await page.mouse.up(); });
   }, async () => ['clip', 'trim', '--clip', 'c3', '--start', String(await clipStart('c3'))]);
+  await selectInspector(page, 'clip', 'c3');
+  const currentAudio = (await ui()).tracks.flatMap(t => t.clips).find(c => c.id === 'c3');
+  const exactStart = +(currentAudio.start + 0.0625).toFixed(6);
+  const exactEnd = +(currentAudio.start + currentAudio.length - 0.0625).toFixed(6);
+  await op('trim exact audio start', 'clip:trim-start', 'clip.trim',
+    async () => stepType(page, 'trim start', await field(page, 'Trim start (beat)'), exactStart),
+    ['clip', 'trim', '--clip', 'c3', '--start', String(exactStart)]);
+  await selectInspector(page, 'clip', 'c3');
+  await op('trim exact audio end', 'clip:trim-end', 'clip.trim',
+    async () => stepType(page, 'trim end', await field(page, 'Trim end (beat)'), exactEnd),
+    ['clip', 'trim', '--clip', 'c3', '--end', String(exactEnd)]);
+  await selectInspector(page, 'clip', 'c3');
+  if ((await ui()).tracks.flatMap(t => t.clips).find(c => c.id === 'c3').reverse) {
+    await op('return audio clip forward', 'clip:reverse', 'clip.set',
+      async () => step(page, 'forward', async () => (await field(page, 'Reverse')).click()),
+      ['clip', 'set', '--clip', 'c3', '--reverse=false']);
+    await selectInspector(page, 'clip', 'c3');
+  }
+  await op('set tuning target A4', 'clip:pitch-target', 'clip.set',
+    async () => stepType(page, 'tune target', await field(page, 'Tune target (MIDI)'), 69),
+    ['clip', 'set', '--clip', 'c3', '--pitchTarget', '69']);
+  await selectInspector(page, 'clip', 'c3');
+  await op('set tuning strength', 'clip:pitch-amount', 'clip.set',
+    async () => stepType(page, 'tune strength', await field(page, 'Tune strength'), 0.5),
+    ['clip', 'set', '--clip', 'c3', '--pitchAmount', '0.5']);
+  await selectInspector(page, 'clip', 'c3');
+  await op('tune to project scale', 'clip:pitch-mode', 'clip.set',
+    () => step(page, 'tune mode', async () => choose(await field(page, 'Tune mode'), 'scale')),
+    ['clip', 'set', '--clip', 'c3', '--pitchMode', 'scale']);
   await op('instrument type: pad', 'instrument:type', 'instrument.set', async () => { await selectInspector(page, 'track', 't1'); await step(page, 'type', async () => choose(await aria(page, 'Instrument type', '#inspector'), 'pad')); }, ['instrument', 'set', '--track', 't1', '--type', 'pad']);
   const presetName = await page.evaluate(() => [...document.querySelector('#inspector [aria-label="Preset"]').options].map(o => o.value).find(v => v && v.startsWith('pad/')));
   await op('instrument preset ' + presetName, 'instrument:preset', 'instrument.set', async () => step(page, 'preset', async () => choose(await aria(page, 'Preset', '#inspector'), presetName)), ['instrument', 'set', '--track', 't1', '--preset', presetName]);

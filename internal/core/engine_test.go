@@ -161,7 +161,7 @@ func TestTwoClientsRacingOnOneRevision(t *testing.T) {
 		wg.Add(1)
 		go func(i int) {
 			defer wg.Done()
-			r := e.Exec(context.Background(), Request{Command: "track.set", Args: map[string]any{"track": "t1", "gain": float64(-i)}, ExpectRevision: rev(at), Client: "c"})
+			r := e.Exec(context.Background(), Request{Command: "track.set", Args: map[string]any{"track": "t1", "gain": float64(-i - 1)}, ExpectRevision: rev(at), Client: "c"})
 			mu.Lock()
 			defer mu.Unlock()
 			if r.OK {

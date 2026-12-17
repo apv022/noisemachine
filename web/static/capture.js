@@ -10,6 +10,7 @@ const C = {
   rec: null, open: false, label: '', deviceId: localStorage.getItem('nm-mic') || '',
   devices: [], error: '', recording: false, armedAt: 0, downbeat: 0, mode: 'hum',
   track: '', playAlong: false, monitor: false, startBeat: 0, timer: null, meterRaf: 0,
+  quant: 0, keysnap: false, droplow: false, preset: '',
   lastTake: null, lastResult: null, measuring: false, measured: null,
 };
 
@@ -234,12 +235,12 @@ export function renderCapture(pane) {
         [0, 1, 2, 4].map(n => h('option', { value: n, selected: n === p.metronome.countInBars }, n + (n === 1 ? ' bar' : ' bars'))))),
       h('label.nm-inline', null, h('input', { type: 'checkbox', checked: C.playAlong, onchange: e => { C.playAlong = e.target.checked; } }), ' Play the song while recording')),
     C.mode === 'hum' ? h('div.nm-row', null,
-      h('label.nm-inline', null, 'Quantize ', h('select.ui-select', { name: 'quant' }, [['Off', 0], ['1/8', 0.5], ['1/16', 0.25]].map(([l, v]) => h('option', { value: v }, l)))),
-      h('label.nm-inline', null, h('input', { type: 'checkbox', name: 'keysnap' }), ` Snap to ${p.scale}`),
+      h('label.nm-inline', null, 'Quantize ', h('select.ui-select', { name: 'quant', onchange: e => { C.quant = Number(e.target.value); } }, [['Off', 0], ['1/8', 0.5], ['1/16', 0.25]].map(([l, v]) => h('option', { value: v, selected: v === C.quant }, l)))),
+      h('label.nm-inline', null, h('input', { type: 'checkbox', name: 'keysnap', checked: C.keysnap, onchange: e => { C.keysnap = e.target.checked; } }), ` Snap to ${p.scale}`),
       h('label.nm-inline', { title: 'Skip the silence before the first note, and move the take with the notes' }, h('input', { type: 'checkbox', name: 'align', checked: C.align !== false, onchange: e => { C.align = e.target.checked; } }), ' Start at first note'),
-      h('label.nm-inline', null, h('input', { type: 'checkbox', name: 'droplow' }), ' Drop unsure notes'),
-      h('label.nm-inline', null, 'Sound ', h('select.ui-select', { name: 'preset' }, h('option', { value: '' }, 'default lead'),
-        ['lead/liquid-sine', 'lead/saw-lead', 'lead/square-whistle'].map(x => h('option', { value: x }, x.split('/')[1]))))) : null,
+      h('label.nm-inline', null, h('input', { type: 'checkbox', name: 'droplow', checked: C.droplow, onchange: e => { C.droplow = e.target.checked; } }), ' Drop unsure notes'),
+      h('label.nm-inline', null, 'Sound ', h('select.ui-select', { name: 'preset', onchange: e => { C.preset = e.target.value; } }, h('option', { value: '', selected: !C.preset }, 'default lead'),
+        ['lead/liquid-sine', 'lead/saw-lead', 'lead/square-whistle'].map(x => h('option', { value: x, selected: x === C.preset }, x.split('/')[1]))))) : null,
     h('div.nm-row.nm-recrow', null,
       C.recording ?
         [h('button.ui-button', { type: 'button', 'data-variant': 'primary', onclick: () => stopRecording(true) }, '■ Stop and keep'),

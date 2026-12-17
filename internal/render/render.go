@@ -12,6 +12,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/apv022/noisemachine/internal/analysis"
 	"github.com/apv022/noisemachine/internal/audio"
 	"github.com/apv022/noisemachine/internal/catalog"
 	"github.com/apv022/noisemachine/internal/dsp"
@@ -244,6 +245,7 @@ func Render(ctx context.Context, p *model.Project, load AssetLoader, opt Options
 
 	states := map[string]*trackState{}
 	var order []*trackState
+	tuneBudget := opt.SampleRate * 60
 	for i, t := range p.AllTracks() {
 		st := &trackState{t: t, isBus: t.Kind == "bus" || t.Kind == "master", gain: t.Gain, pan: t.Pan, order: i, engineStart: engineStart}
 		st.l, st.r = make([]float32, chunk), make([]float32, chunk)
@@ -289,7 +291,11 @@ func Render(ctx context.Context, p *model.Project, load AssetLoader, opt Options
 			st.events = buildEvents(p, t, toFrame, 0)
 		}
 		if t.Kind == "audio" {
-			st.regions = buildRegions(p, t, toFrame, getAsset, fs, opt.SampleRate)
+			var err error
+			st.regions, err = buildRegions(ctx, p, t, toFrame, getAsset, fs, &tuneBudget, res)
+			if err != nil {
+				return nil, err
+			}
 		}
 		for _, e := range t.Inserts {
 			fx, err := dsp.NewEffect(e.Type, fs, dsp.Hash(seed, hashString(e.ID)))
@@ -873,7 +879,7 @@ func buildEvents(p *model.Project, t *model.Track, toFrame func(float64) int, _ 
 	return evs
 }
 
-func buildRegions(p *model.Project, t *model.Track, toFrame func(float64) int, getAsset func(string) *audio.Buffer, fs float64, rate int) []region {
+func buildRegions(ctx context.Context, p *model.Project, t *model.Track, toFrame func(float64) int, getAsset func(string) *audio.Buffer, fs float64, budget *int, res *Result) ([]region, error) {
 	var out []region
 	for _, c := range t.Clips {
 		if c.Kind != "audio" || c.Muted {
@@ -888,9 +894,47 @@ func buildRegions(p *model.Project, t *model.Track, toFrame func(float64) int, g
 		if c.LoopLength > 0 && c.LoopLength < c.Length {
 			r.loopF = toFrame(c.Start+c.LoopLength) - r.startF
 		}
+		if c.PitchAmount > 0 {
+			first := int(math.Max(0, math.Min(r.offsetF, float64(b.Frames()))))
+			n := min(r.endF-r.startF+1, b.Frames()-first)
+			if n > int(10*fs)+1 || n > *budget {
+				return nil, fmt.Errorf("clip %s: tuning is limited to 10 seconds per clip and 60 seconds per render", c.ID)
+			}
+			changed := 0
+			if n > 1 {
+				*budget -= n
+				window := &audio.Buffer{SampleRate: b.SampleRate}
+				for _, ch := range b.Channels {
+					window.Channels = append(window.Channels, ch[first:first+n])
+				}
+				targets := []int{c.PitchTarget}
+				if c.PitchMode == "scale" {
+					targets = nil
+					for note := 36; note <= 84; note++ {
+						for _, interval := range model.Scales[p.Scale] {
+							if (p.KeyRoot+interval)%12 == note%12 {
+								targets = append(targets, note)
+								break
+							}
+						}
+					}
+				}
+				tuned, count, err := analysis.CorrectSustained(ctx, window, targets, c.PitchAmount)
+				if err != nil {
+					return nil, err
+				}
+				changed = count
+				if count > 0 {
+					r.buf, r.offsetF = tuned, r.offsetF-float64(first)
+				}
+			}
+			if changed == 0 {
+				res.Warnings = append(res.Warnings, fmt.Sprintf("clip %s: no sustained note within one semitone of an allowed note; tuning bypassed", c.ID))
+			}
+		}
 		out = append(out, r)
 	}
-	return out
+	return out, nil
 }
 
 func mixRegion(rg region, l, r []float32, f0, n int) {

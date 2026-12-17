@@ -10,7 +10,14 @@
 8. **Drive the rest of the UI controls in browser tests.** These have CLI coverage, but no browser test presses their control yet: asset analyze and remove, automation drawing (`automation.set`), the device list, job cancel, the playback client list, the device record button, measure latency, A/B, the audition preview and take select. See docs/coverage.md.
 9. **Comping and better stretch.** Take selection works, but there is no comping of parts of takes. Time stretch and pitch shift are basic (resampling and granular); add a phase-vocoder or WSOLA quality mode.
 10. **Deeper sound design.** More sampler zone options (velocity layers, round robin), a modulation matrix, and more presets in the psychedelic direction.
-11. **Small UI fixes.** Capture form values reset when the view redraws (Start at first note is kept). The header wraps below about 1400 px width.
+11. **Small UI fixes.** The header wraps below about 1400 px width.
 12. **Import of absolute paths.** `asset import` accepts an absolute WAV path from anyone holding the token. That is fine for a loopback CLI user; restrict it to a chosen folder when `--allow-remote` is on.
 13. **Virtual capture timing.** Through a PulseAudio null sink, `record --device --seconds N` takes longer than N seconds of wall time (1 s took 1.95 s). The audio is correct; check this on a real device.
 14. **Turn on the website.** `site/` is the project website (muhssg; screenshots in `site/assets/screens/`, also used by README.md) and `.github/workflows/pages.yml` deploys it to https://apv022.github.io/noisemachine/. The owner turns on Settings > Pages > Source: GitHub Actions, then re-runs the Pages workflow. Retake the screenshots when the UI changes.
+
+## Studio editing milestones
+
+- First slice: exact audio start/end trim controls, using the same edit as the CLI and preserving audio placement for forward, reversed and varispeed clips. Loop phase changes need a separate editing model.
+- Sustained tuning first slice: select one MIDI target (36–84) or tune each region to the nearest note in the project key and scale. Strength is off by default. YIN-guided overlap-add corrects confident sustained solo notes within one semitone, leaves the original asset intact, and preserves the clip timeline. Synthetic exported audio measured −39.80 cents before, −20.29 at half strength, −0.77 at full strength. Forward unlooped clips only; no varispeed together with tuning; at most ten seconds per clip and sixty seconds per render. No physical vocal quality claim.
+- Next: editable note-by-note pitch and per-clip scale overrides, robust pitch marking for drift and transitions, longer takes, and vocal quality evaluation against [Logic Flex Pitch](https://support.apple.com/en-il/guide/logicpro/lgcpc53e6bef/mac). Keep timed edits separate from pitch changes.
+- Then: tempo-aware warp markers for beat alignment, following the user workflow in [Ableton Live’s warping guide](https://www.ableton.com/en/manual/audio-clips-tempo-and-warping/). Test independent timing/pitch, transient quality and identical UI/CLI exports before broadening to comping and live monitoring.
