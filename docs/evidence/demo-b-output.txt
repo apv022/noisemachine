@@ -1,0 +1,33 @@
+== 1. blank project, tempo, key
+created project "Demo B" in /tmp/nm-fin3-b
+next: noisemachine serve -C /tmp/nm-fin3-b   (or run commands with -C /tmp/nm-fin3-b)
+== 2. hum a hook (stdin) and transcribe it
+== 3. fix one note by ear: move the 4th note down a semitone
+== 4. change the instrument
+== 5. drums and bass
+== 6. arrange two contrasting sections
+== 7b. record an overdub on a new audio track (latency compensated)
+== 8. effects, sends, automation
+== 9. mix: levels, pan, master limiter
+== 10. preview (headless render, plays locally if an output helper exists)
+preview: renders/preview.wav 14.715 s, peak -1 dBFS, rendered in 0.495720018 s
+== 11. save, reopen (fresh process) and check the revision survives
+reopened at revision 35
+== 12. undo/redo round trip
+== 13. export mix, stems (processed + dry) and MIDI
+export folder: /tmp/nm-fin3-b/renders/final
+  mix   renders/final/mix.wav                                      peak   -1.00 dBFS  true    0.21  LUFS   -9.28  clipped 0
+  dry   renders/final/stems-dry/02-Hook-t2.wav                     peak  -11.02 dBFS  true  -10.93  LUFS  -18.38  clipped 0
+  dry   renders/final/stems-dry/03-Drums-t3.wav                    peak   -1.80 dBFS  true   -0.91  LUFS  -13.47  clipped 0
+  dry   renders/final/stems-dry/04-Bass-t4.wav                     peak  -14.99 dBFS  true  -14.98  LUFS  -23.00  clipped 0
+  dry   renders/final/stems-dry/05-Audio-overdub-t5.wav            peak  -13.40 dBFS  true  -13.39  LUFS  -15.96  clipped 0
+  dry   renders/final/stems-dry/06-Space-t6.wav                    peak  -14.75 dBFS  true  -14.75  LUFS  -23.09  clipped 0
+  stem  renders/final/stems/02-Hook-t2.wav                         peak   -6.83 dBFS  true   -6.83  LUFS  -15.06  clipped 0
+  stem  renders/final/stems/03-Drums-t3.wav                        peak   -0.76 dBFS  true   -0.02  LUFS  -13.66  clipped 0
+  stem  renders/final/stems/04-Bass-t4.wav                         peak  -14.77 dBFS  true  -14.77  LUFS  -22.98  clipped 0
+  stem  renders/final/stems/05-Audio-overdub-t5.wav                peak  -13.40 dBFS  true  -13.39  LUFS  -15.96  clipped 0
+  stem  renders/final/stems/06-Space-t6.wav                        peak   -9.86 dBFS  true   -9.86  LUFS  -20.94  clipped 0
+  midi: renders/final/song.mid 118 notes
+  alignment: {'mixFrames': 706320, 'note': 'the master bus has processing, so stems are pre-master and do not sum exactly to the mix', 'sameLength': True, 'stemSumResidualDb': None}
+  tail: 5.655583 s; render took 0.67023565 s
+done: project in /tmp/nm-fin3-b

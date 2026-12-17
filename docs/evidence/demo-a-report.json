@@ -1,0 +1,1034 @@
+{
+ "steps": [],
+ "measurements": {
+  "humStopToNotesMs": 214,
+  "humStatus": "7 notes from the take (0 flagged unsure) \u00b7 analysis 92.71 ms, end to end 104 ms",
+  "playClickToSoundMs": 987,
+  "playbackDriftMsOver3s": -13.8,
+  "exportClickToResultMs": 1517
+ },
+ "uiActs": [
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "app:catalog",
+   "catalog.list",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "transport:tempo",
+   "project.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "transport:key",
+   "project.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "transport:scale",
+   "project.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "capture:count-in",
+   "metronome.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "capture:upload-take",
+   "asset.import",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "capture:keep-take",
+   "record.add-take",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "capture:transcribe",
+   "transcribe.run",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "mixer:mute",
+   "track.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "key:arrows-notes",
+   "note.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "instrument:preset",
+   "preset.list",
+   true
+  ],
+  [
+   "tracks:rename",
+   "track.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "tracks:rename",
+   "track.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "clip:length-drag",
+   "clip.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "tracks:add",
+   "track.add",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "instrument:preset",
+   "preset.list",
+   true
+  ],
+  [
+   "timeline:new-clip",
+   "clip.add",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "clip:length-drag",
+   "clip.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "clip:rename",
+   "clip.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "steps:generate",
+   "pattern.generate",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "tracks:add",
+   "track.add",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "instrument:preset",
+   "preset.list",
+   true
+  ],
+  [
+   "timeline:new-clip",
+   "clip.add",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "clip:length-drag",
+   "clip.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "clip:rename",
+   "clip.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "pianoroll:generate",
+   "pattern.generate",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "arrange:add-section",
+   "section.add",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "arrange:edit-section",
+   "section.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "arrange:duplicate-section",
+   "section.duplicate",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "arrange:edit-section",
+   "section.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "steps:generate",
+   "pattern.generate",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "pianoroll:generate",
+   "pattern.generate",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "pianoroll:transpose",
+   "clip.transpose",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "pianoroll:snap-key",
+   "clip.transpose",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "pianoroll:vary",
+   "clip.vary",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "timeline:ruler-click",
+   "playback.seek",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "timeline:add-marker",
+   "marker.add",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "timeline:edit-marker",
+   "marker.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "settings:latency",
+   "project.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "timeline:ruler-click",
+   "playback.seek",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "app:catalog",
+   "catalog.list",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "capture:upload-take",
+   "asset.import",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "capture:keep-take",
+   "record.add-take",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "tracks:rename",
+   "track.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "instrument:preset",
+   "preset.list",
+   true
+  ],
+  [
+   "fx:add",
+   "fx.add",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "fx:preset",
+   "preset.list",
+   true
+  ],
+  [
+   "fx:preset",
+   "fx.param",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "tracks:add",
+   "track.add",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "tracks:rename",
+   "track.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "fx:add",
+   "fx.add",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "fx:preset",
+   "preset.list",
+   true
+  ],
+  [
+   "mixer:add-send",
+   "send.add",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "mixer:send-level",
+   "send.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "mixer:add-send",
+   "send.add",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "mixer:send-level",
+   "send.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "instrument:preset",
+   "preset.list",
+   true
+  ],
+  [
+   "fx:add",
+   "fx.add",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "fx:preset",
+   "preset.list",
+   true
+  ],
+  [
+   "automation:point-form",
+   "automation.add-point",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "automation:point-form",
+   "automation.add-point",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "instrument:preset",
+   "preset.list",
+   true
+  ],
+  [
+   "fx:add",
+   "fx.add",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "fx:preset",
+   "preset.list",
+   true
+  ],
+  [
+   "fx:preset",
+   "fx.param",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "mixer:gain",
+   "track.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "mixer:pan",
+   "track.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "mixer:gain",
+   "track.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "mixer:gain",
+   "track.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "mixer:gain",
+   "track.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "mixer:pan",
+   "track.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "fx:add",
+   "fx.add",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "fx:preset",
+   "preset.list",
+   true
+  ],
+  [
+   "transport:play-button",
+   "playback.play",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "app:catalog",
+   "catalog.list",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "edit:undo",
+   "undo",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "edit:redo",
+   "redo",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "export:list",
+   "render.list",
+   true
+  ],
+  [
+   "export:render",
+   "render.export",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "export:list",
+   "render.list",
+   true
+  ]
+ ],
+ "reopenedAtRevision": 58,
+ "export": {
+  "absFolder": "/tmp/nm-fin3-a/renders/final",
+  "alignment": {
+   "mixFrames": 706320,
+   "note": "the master bus has processing, so stems are pre-master and do not sum exactly to the mix",
+   "sameLength": true,
+   "stemSumResidualDb": null
+  },
+  "bits": 24,
+  "durationSec": 14.715,
+  "files": [
+   {
+    "kind": "mix",
+    "path": "renders/final/mix.wav",
+    "stats": {
+     "peakDbfs": -0.9999997091320568,
+     "truePeakDbfs": 0.023281435954953633,
+     "rmsDbfs": -13.478856652980314,
+     "lufsIntegrated": -9.4,
+     "clippedFrames": 0,
+     "channels": 2,
+     "frames": 706320,
+     "durationSec": 14.715
+    }
+   },
+   {
+    "kind": "dry",
+    "track": "t2",
+    "path": "renders/final/stems-dry/02-Hook-t2.wav",
+    "stats": {
+     "peakDbfs": -10.932027950689642,
+     "truePeakDbfs": -10.932027950689642,
+     "rmsDbfs": -23.913736315241504,
+     "lufsIntegrated": -18.39,
+     "clippedFrames": 0,
+     "channels": 2,
+     "frames": 706320,
+     "durationSec": 14.715
+    }
+   },
+   {
+    "kind": "dry",
+    "track": "t3",
+    "path": "renders/final/stems-dry/03-Drums-t3.wav",
+    "stats": {
+     "peakDbfs": -1.7964690088079611,
+     "truePeakDbfs": -0.9091744215496532,
+     "rmsDbfs": -17.031303862237845,
+     "lufsIntegrated": -13.47,
+     "clippedFrames": 0,
+     "channels": 2,
+     "frames": 706320,
+     "durationSec": 14.715
+    }
+   },
+   {
+    "kind": "dry",
+    "track": "t4",
+    "path": "renders/final/stems-dry/04-Bass-t4.wav",
+    "stats": {
+     "peakDbfs": -14.985698934211511,
+     "truePeakDbfs": -14.978866230878934,
+     "rmsDbfs": -22.865930591912203,
+     "lufsIntegrated": -23,
+     "clippedFrames": 0,
+     "channels": 2,
+     "frames": 706320,
+     "durationSec": 14.715
+    }
+   },
+   {
+    "kind": "dry",
+    "track": "t5",
+    "path": "renders/final/stems-dry/05-Audio-overdub-t5.wav",
+    "stats": {
+     "peakDbfs": -13.40086496826869,
+     "truePeakDbfs": -13.393273914728528,
+     "rmsDbfs": -20.87560303785938,
+     "lufsIntegrated": -16.05,
+     "clippedFrames": 0,
+     "channels": 2,
+     "frames": 706320,
+     "durationSec": 14.715
+    }
+   },
+   {
+    "kind": "dry",
+    "track": "t6",
+    "path": "renders/final/stems-dry/06-Space-t6.wav",
+    "stats": {
+     "peakDbfs": -14.694576210230117,
+     "truePeakDbfs": -14.694576210230117,
+     "rmsDbfs": -28.083367180271274,
+     "lufsIntegrated": -23.06,
+     "clippedFrames": 0,
+     "channels": 2,
+     "frames": 706320,
+     "durationSec": 14.715
+    }
+   },
+   {
+    "kind": "stem",
+    "track": "t2",
+    "path": "renders/final/stems/02-Hook-t2.wav",
+    "stats": {
+     "peakDbfs": -6.994240501881732,
+     "truePeakDbfs": -6.98888084878628,
+     "rmsDbfs": -20.266416682196766,
+     "lufsIntegrated": -15.06,
+     "clippedFrames": 0,
+     "channels": 2,
+     "frames": 706320,
+     "durationSec": 14.715
+    }
+   },
+   {
+    "kind": "stem",
+    "track": "t3",
+    "path": "renders/final/stems/03-Drums-t3.wav",
+    "stats": {
+     "peakDbfs": -0.7570797343812762,
+     "truePeakDbfs": -0.021190709142218603,
+     "rmsDbfs": -17.324754800302163,
+     "lufsIntegrated": -13.66,
+     "clippedFrames": 0,
+     "channels": 2,
+     "frames": 706320,
+     "durationSec": 14.715
+    }
+   },
+   {
+    "kind": "stem",
+    "track": "t4",
+    "path": "renders/final/stems/04-Bass-t4.wav",
+    "stats": {
+     "peakDbfs": -14.773165269380783,
+     "truePeakDbfs": -14.76957508073099,
+     "rmsDbfs": -22.852708177383136,
+     "lufsIntegrated": -22.98,
+     "clippedFrames": 0,
+     "channels": 2,
+     "frames": 706320,
+     "durationSec": 14.715
+    }
+   },
+   {
+    "kind": "stem",
+    "track": "t5",
+    "path": "renders/final/stems/05-Audio-overdub-t5.wav",
+    "stats": {
+     "peakDbfs": -13.40086496826869,
+     "truePeakDbfs": -13.393273914728528,
+     "rmsDbfs": -20.87560303785938,
+     "lufsIntegrated": -16.05,
+     "clippedFrames": 0,
+     "channels": 2,
+     "frames": 706320,
+     "durationSec": 14.715
+    }
+   },
+   {
+    "kind": "stem",
+    "track": "t6",
+    "path": "renders/final/stems/06-Space-t6.wav",
+    "stats": {
+     "peakDbfs": -11.000117419415192,
+     "truePeakDbfs": -10.991640200510346,
+     "rmsDbfs": -25.812230850970458,
+     "lufsIntegrated": -21.01,
+     "clippedFrames": 0,
+     "channels": 2,
+     "frames": 706320,
+     "durationSec": 14.715
+    }
+   }
+  ],
+  "folder": "renders/final",
+  "gainReductionDb": {
+   "fx4": 3.4,
+   "fx5": 4.22
+  },
+  "latencyFrames": 240,
+  "midi": {
+   "notes": 118,
+   "path": "renders/final/song.mid"
+  },
+  "musicSec": 11.033583,
+  "renderSec": 0.936048071,
+  "report": "renders/final/report.json",
+  "sampleRate": 48000,
+  "skippedStems": [
+   "t1"
+  ],
+  "tailSec": 3.681417,
+  "wallMs": 1488
+ }
+}

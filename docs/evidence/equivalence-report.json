@@ -1,0 +1,1330 @@
+{
+ "ok": true,
+ "failed": 0,
+ "rows": [
+  {
+   "op": "tempo 100",
+   "ui": "transport:tempo",
+   "command": "project.set",
+   "ok": true
+  },
+  {
+   "op": "swing 0.2",
+   "ui": "transport:swing",
+   "command": "project.set",
+   "ok": true
+  },
+  {
+   "op": "key E",
+   "ui": "transport:key",
+   "command": "project.set",
+   "ok": true
+  },
+  {
+   "op": "loop on (L)",
+   "ui": "transport:loop",
+   "command": "loop.set",
+   "ok": true
+  },
+  {
+   "op": "metronome on",
+   "ui": "transport:metronome",
+   "command": "metronome.set",
+   "ok": true
+  },
+  {
+   "op": "note up a semitone (↑)",
+   "ui": "key:arrows-notes",
+   "command": "note.set",
+   "ok": true
+  },
+  {
+   "op": "velocity 0.5",
+   "ui": "pianoroll:velocity",
+   "command": "note.set",
+   "ok": true
+  },
+  {
+   "op": "octave up",
+   "ui": "pianoroll:octave",
+   "command": "note.set",
+   "ok": true
+  },
+  {
+   "op": "split note at playhead",
+   "ui": "pianoroll:split",
+   "command": "note.split",
+   "ok": true
+  },
+  {
+   "op": "merge two notes",
+   "ui": "pianoroll:merge",
+   "command": "note.merge",
+   "ok": true
+  },
+  {
+   "op": "draw a note (double-click)",
+   "ui": "pianoroll:draw-note",
+   "command": "note.add",
+   "ok": true
+  },
+  {
+   "op": "nudge note right (→, 1/32 grid)",
+   "ui": "key:arrows-notes",
+   "command": "note.set",
+   "ok": true
+  },
+  {
+   "op": "quantize selection (Q)",
+   "ui": "key:q",
+   "command": "clip.quantize",
+   "ok": true
+  },
+  {
+   "op": "delete note (Delete)",
+   "ui": "key:delete",
+   "command": "note.remove",
+   "ok": true
+  },
+  {
+   "op": "transpose clip +1",
+   "ui": "pianoroll:transpose",
+   "command": "clip.transpose",
+   "ok": true
+  },
+  {
+   "op": "toggle kick step 5",
+   "ui": "steps:toggle",
+   "command": "note.add",
+   "ok": true
+  },
+  {
+   "op": "euclid hats",
+   "ui": "steps:euclid",
+   "command": "pattern.euclid",
+   "ok": true
+  },
+  {
+   "op": "duplicate clip (Ctrl+D)",
+   "ui": "key:ctrl+d",
+   "command": "clip.duplicate",
+   "ok": true
+  },
+  {
+   "op": "split clip at playhead (S)",
+   "ui": "key:s",
+   "command": "clip.split",
+   "ok": true
+  },
+  {
+   "op": "marker at playhead (M)",
+   "ui": "key:m",
+   "command": "marker.add",
+   "ok": true
+  },
+  {
+   "op": "delete clip (Delete)",
+   "ui": "key:delete",
+   "command": "clip.remove",
+   "ok": true
+  },
+  {
+   "op": "audio clip gain −3 dB",
+   "ui": "clip:gain",
+   "command": "clip.set",
+   "ok": true
+  },
+  {
+   "op": "audio clip fade in 0.05 s",
+   "ui": "clip:fade-handles",
+   "command": "clip.set",
+   "ok": true
+  },
+  {
+   "op": "audio clip reverse",
+   "ui": "clip:reverse",
+   "command": "clip.set",
+   "ok": true
+  },
+  {
+   "op": "mute Drums",
+   "ui": "mixer:mute",
+   "command": "track.set",
+   "ok": true
+  },
+  {
+   "op": "solo Keys",
+   "ui": "mixer:solo",
+   "command": "track.set",
+   "ok": true
+  },
+  {
+   "op": "duplicate track",
+   "ui": "tracks:duplicate",
+   "command": "track.duplicate",
+   "ok": true
+  },
+  {
+   "op": "move track down",
+   "ui": "tracks:drag-reorder",
+   "command": "track.move",
+   "ok": true
+  },
+  {
+   "op": "instrument cutoff 1200 Hz",
+   "ui": "instrument:knob",
+   "command": "instrument.param",
+   "ok": true
+  },
+  {
+   "op": "save preset (prompt)",
+   "ui": "instrument:save-preset",
+   "command": "preset.save",
+   "ok": true
+  },
+  {
+   "op": "add delay",
+   "ui": "fx:add",
+   "command": "fx.add",
+   "ok": true
+  },
+  {
+   "op": "add filter",
+   "ui": "fx:add",
+   "command": "fx.add",
+   "ok": true
+  },
+  {
+   "op": "move filter before delay",
+   "ui": "fx:drag-reorder",
+   "command": "fx.move",
+   "ok": true
+  },
+  {
+   "op": "delay dry/wet 0.4",
+   "ui": "fx:mix",
+   "command": "fx.set",
+   "ok": true
+  },
+  {
+   "op": "bypass delay",
+   "ui": "fx:bypass",
+   "command": "fx.set",
+   "ok": true
+  },
+  {
+   "op": "remove filter",
+   "ui": "fx:remove",
+   "command": "fx.remove",
+   "ok": true
+  },
+  {
+   "op": "add sampler track",
+   "ui": "tracks:add",
+   "command": "track.add",
+   "ok": true
+  },
+  {
+   "op": "sampler zone from project audio",
+   "ui": "sampler:add-zone",
+   "command": "zone.add",
+   "ok": true
+  },
+  {
+   "op": "tempo change at bar 3",
+   "ui": "timeline:tempo-point",
+   "command": "tempo.set-point",
+   "ok": true
+  },
+  {
+   "op": "add section",
+   "ui": "arrange:add-section",
+   "command": "section.add",
+   "ok": true
+  },
+  {
+   "op": "undo",
+   "ui": "edit:undo",
+   "command": "undo",
+   "ok": true
+  },
+  {
+   "op": "redo",
+   "ui": "edit:redo",
+   "command": "redo",
+   "ok": true
+  },
+  {
+   "op": "undo (Ctrl+Z)",
+   "ui": "key:ctrl+z",
+   "command": "undo",
+   "ok": true
+  },
+  {
+   "op": "remove track (confirm)",
+   "ui": "tracks:remove",
+   "command": "track.remove",
+   "ok": true
+  },
+  {
+   "op": "nudge clip right (→)",
+   "ui": "key:arrows",
+   "command": "clip.move",
+   "ok": true
+  },
+  {
+   "op": "drag clip along the timeline",
+   "ui": "timeline:drag-clip",
+   "command": "clip.move",
+   "ok": true
+  },
+  {
+   "op": "trim audio clip start (handle)",
+   "ui": "timeline:trim-handles",
+   "command": "clip.trim",
+   "ok": true
+  },
+  {
+   "op": "instrument type: pad",
+   "ui": "instrument:type",
+   "command": "instrument.set",
+   "ok": true
+  },
+  {
+   "op": "instrument preset pad/dark-drone",
+   "ui": "instrument:preset",
+   "command": "instrument.set",
+   "ok": true
+  },
+  {
+   "op": "delete automation point (right-click)",
+   "ui": "automation:delete-point",
+   "command": "automation.remove-point",
+   "ok": true
+  },
+  {
+   "op": "clear automation lane",
+   "ui": "automation:clear",
+   "command": "automation.clear",
+   "ok": true
+  },
+  {
+   "op": "remove section",
+   "ui": "arrange:remove-section",
+   "command": "section.remove",
+   "ok": true
+  },
+  {
+   "op": "remove marker",
+   "ui": "timeline:remove-marker",
+   "command": "marker.remove",
+   "ok": true
+  },
+  {
+   "op": "remove tempo change",
+   "ui": "timeline:tempo-point-remove",
+   "command": "tempo.remove-point",
+   "ok": true
+  },
+  {
+   "op": "remove send (mixer ×)",
+   "ui": "mixer:remove-send",
+   "command": "send.remove",
+   "ok": true
+  },
+  {
+   "op": "sampler zone gain −4 dB",
+   "ui": "sampler:zone-edit",
+   "command": "zone.set",
+   "ok": true
+  },
+  {
+   "op": "remove sampler zone",
+   "ui": "sampler:zone-remove",
+   "command": "zone.remove",
+   "ok": true
+  },
+  {
+   "op": "recording latency 25 ms",
+   "ui": "capture:latency",
+   "command": "record.set-latency",
+   "ok": true
+  },
+  {
+   "op": "delete user preset",
+   "ui": "instrument:delete-preset",
+   "command": "preset.delete",
+   "ok": true
+  },
+  {
+   "op": "type a snare row (prompt)",
+   "ui": "steps:row",
+   "command": "pattern.steps",
+   "ok": true
+  },
+  {
+   "op": "drop WAV on a lane",
+   "ui": "timeline:drop-asset",
+   "command": "asset.import + clip.add",
+   "ok": true
+  },
+  {
+   "op": "export MIDI",
+   "ui": "export:midi",
+   "command": "midi.export",
+   "ok": true,
+   "note": "263 bytes, byte-identical: true"
+  },
+  {
+   "op": "import MIDI file",
+   "ui": "library:import-midi",
+   "command": "midi.import",
+   "ok": true
+  },
+  {
+   "op": "render export mix",
+   "ui": "export:render",
+   "command": "render.export",
+   "ok": true,
+   "note": "frames 913408 vs 913408, byte-identical: true"
+  }
+ ],
+ "uiActs": [
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "app:catalog",
+   "catalog.list",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "transport:tempo",
+   "project.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "transport:swing",
+   "project.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "transport:key",
+   "project.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "transport:loop",
+   "loop.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "transport:metronome",
+   "metronome.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "key:arrows-notes",
+   "note.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "pianoroll:velocity",
+   "note.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "pianoroll:octave",
+   "note.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "timeline:ruler-click",
+   "playback.seek",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "pianoroll:split",
+   "note.split",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "pianoroll:merge",
+   "note.merge",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "pianoroll:draw-note",
+   "note.add",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "key:arrows-notes",
+   "note.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "key:q",
+   "clip.quantize",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "key:delete",
+   "note.remove",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "pianoroll:transpose",
+   "clip.transpose",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "steps:toggle",
+   "note.add",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "steps:euclid",
+   "pattern.euclid",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "key:ctrl+d",
+   "clip.duplicate",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "timeline:ruler-click",
+   "playback.seek",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "key:s",
+   "clip.split",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "key:m",
+   "marker.add",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "key:delete",
+   "clip.remove",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "clip:gain",
+   "clip.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "clip:fade-handles",
+   "clip.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "clip:reverse",
+   "clip.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "mixer:mute",
+   "track.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "mixer:solo",
+   "track.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "instrument:preset",
+   "preset.list",
+   true
+  ],
+  [
+   "tracks:duplicate",
+   "track.duplicate",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "tracks:drag-reorder",
+   "track.move",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "instrument:knob",
+   "instrument.param",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "instrument:save-preset",
+   "preset.save",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "instrument:preset",
+   "preset.list",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "fx:add",
+   "fx.add",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "fx:preset",
+   "preset.list",
+   true
+  ],
+  [
+   "fx:add",
+   "fx.add",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "fx:preset",
+   "preset.list",
+   true
+  ],
+  [
+   "fx:drag-reorder",
+   "fx.move",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "fx:mix",
+   "fx.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "fx:bypass",
+   "fx.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "fx:remove",
+   "fx.remove",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "tracks:add",
+   "track.add",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "instrument:preset",
+   "preset.list",
+   true
+  ],
+  [
+   "sampler:add-zone",
+   "zone.add",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "timeline:tempo-point",
+   "tempo.set-point",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "timeline:ruler-click",
+   "playback.seek",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "arrange:add-section",
+   "section.add",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "edit:undo",
+   "undo",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "edit:redo",
+   "redo",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "key:ctrl+z",
+   "undo",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "tracks:remove",
+   "track.remove",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "key:arrows",
+   "clip.move",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "timeline:drag-clip",
+   "clip.move",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "timeline:trim-handles",
+   "clip.trim",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "instrument:type",
+   "instrument.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "instrument:preset",
+   "preset.list",
+   true
+  ],
+  [
+   "instrument:preset",
+   "instrument.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "automation:delete-point",
+   "automation.remove-point",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "automation:clear",
+   "automation.clear",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "arrange:remove-section",
+   "section.remove",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "timeline:remove-marker",
+   "marker.remove",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "timeline:tempo-point-remove",
+   "tempo.remove-point",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "mixer:remove-send",
+   "send.remove",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "sampler:zone-edit",
+   "zone.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "sampler:zone-remove",
+   "zone.remove",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "capture:latency",
+   "record.set-latency",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "library:assets",
+   "asset.list",
+   true
+  ],
+  [
+   "instrument:delete-preset",
+   "preset.delete",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "library:assets",
+   "asset.list",
+   true
+  ],
+  [
+   "steps:row",
+   "pattern.steps",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "timeline:drop-asset",
+   "asset.import",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "timeline:drop-asset",
+   "clip.add",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "export:list",
+   "render.list",
+   true
+  ],
+  [
+   "export:midi",
+   "midi.export",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "library:assets",
+   "asset.list",
+   true
+  ],
+  [
+   "library:import-midi",
+   "midi.import",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "library:assets",
+   "asset.list",
+   true
+  ],
+  [
+   "export:render",
+   "render.export",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "export:list",
+   "render.list",
+   true
+  ]
+ ],
+ "errors": []
+}

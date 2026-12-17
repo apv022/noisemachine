@@ -1,17 +1,20 @@
 # Working on Noise Machine
 
-Instructions for people and coding agents changing this repo.
+Instructions for people and coding agents changing this repo. Remaining work is in TASKS.md, ranked.
 
 ## Rules
 
-- Go standard library only, no cgo. The web UI is vanilla HTML/CSS/JS embedded with `go:embed`: no Node, npm, bundler, CDN or framework.
+- Go standard library only, no cgo. The web UI is vanilla HTML/CSS/JS embedded with `go:embed`: no Node, npm, bundler, CDN or framework in the app. Node appears only in `tests/browser`, as a test-only harness.
 - One render path: `internal/render` is the authoritative engine. Never add a second DSP implementation in the browser; the UI plays buffers the server renders.
-- One command layer: every user-facing operation is a command in `internal/core` (`Register(&Command{...})`). The UI, CLI and HTTP API all call `Engine.Exec`. A new UI control must name its command's `UI` id, and the coverage test fails if a UI control has no command.
-- Commands validate their arguments, mutate a cloned project, and the engine validates the whole project, diffs, saves atomically and records undo. Return real results (ids, paths, measured stats), never just "ok".
-- Source audio is immutable: imported/recorded assets are stored content-addressed under `assets/` and made read-only. Edits are non-destructive (clip offsets, fades, reverse, pitch).
+- One command layer: every user-facing operation is a command in `internal/core` (`Register(&Command{...})`). The UI, CLI and HTTP API all call `Engine.Exec`. A new UI control must call `act('<ui-id>', '<command>', …)`, and the command must list that id in `UI`. `go test ./web` fails if either side is missing.
+- Commands validate their arguments and change a cloned project. The engine then validates the whole project, diffs, saves atomically and records undo. Return real results (ids, paths, measured stats), never just "ok".
+- Source audio is immutable. Imported and recorded assets are stored content-addressed under `assets/` and made read-only. Edits are non-destructive: clip offsets, fades, reverse, pitch.
 - Randomness that affects sound or patterns takes an explicit seed.
-- Security: loopback by default, token on every API call, Host/Origin checks, JSON-only mutations, bounded uploads, paths confined to the project folder, no shell execution. Capture/playback helpers are a fixed whitelist started without a shell.
-- Commit as the repo owner; no co-author trailers.
+- Security:
+  - Loopback by default, a token on every API call, Host/Origin checks and JSON-only mutations.
+  - Bounded uploads, paths confined to the project folder, and no shell execution.
+  - Capture and playback helpers are a fixed whitelist, started without a shell.
+- Commit as the repo owner, with no co-author trailers.
 
 ## Layout
 
@@ -20,7 +23,8 @@ Instructions for people and coding agents changing this repo.
 | `cmd/noisemachine` | main |
 | `internal/model` | project format (versioned JSON), validation, tempo map |
 | `internal/store` | project folder, atomic saves, assets, undo snapshots |
-| `internal/core` | command layer, manifest, jobs, batches, undo/redo |
+| `internal/core` | command layer, manifest, jobs, batches, undo/redo, diff |
+| `internal/catalog` | instrument and effect definitions, built-in presets |
 | `internal/render` | offline renderer, stems, sinks |
 | `internal/dsp` | synths, drums, sampler/granular, effects |
 | `internal/analysis` | monophonic pitch tracking and note segmentation |
@@ -28,13 +32,41 @@ Instructions for people and coding agents changing this repo.
 | `internal/capture` | local capture/playback through whitelisted helpers |
 | `internal/server` | loopback HTTP API, SSE events, playback client registry |
 | `internal/cli` | command line |
-| `web/` | browser UI |
-| `testdata/` | synthetic takes (CC0), regenerate with `go run ./tools/mkfixture testdata` |
-| `scripts/` | acceptance demos and test helpers |
+| `internal/uicov` | scans the UI for command calls (used by tests and covmatrix) |
+| `web/` | browser UI (`web/static`) and its coverage test |
+| `tools/mkfixture` | regenerates `testdata/` (synthetic CC0 takes) |
+| `tools/covmatrix` | generates `docs/coverage.md` |
+| `scripts/` | demo B and the capture check |
+| `tests/browser/` | test-only headless Chromium: demo A, demo comparison, UI↔CLI equivalence, smoke |
 
 ## Checks
 
+Run these before pushing:
+
 ```sh
-go vet ./... && go test ./...
-NM=$(pwd)/noisemachine scripts/demo-b.sh /tmp/demo-b
+go vet ./... && gofmt -l . && go test ./...
+go build -o /tmp/nm ./cmd/noisemachine
+NM=/tmp/nm scripts/demo-b.sh /tmp/demo-b
+NM=/tmp/nm scripts/capture-check.sh            # needs PulseAudio (pulseaudio, paplay, pactl)
 ```
+
+Browser checks (see tests/browser/README.md for setup):
+
+```sh
+cd tests/browser
+NM=/tmp/nm node equivalence.mjs                 # every op through the UI and the CLI, compared
+NM=/tmp/nm node smoke.mjs                       # shortcuts, stale revisions, touch layout, medium project
+NM=/tmp/nm node demo-a.mjs /tmp/nm-demo-a       # acceptance demo A, browser only
+NM=/tmp/nm node compare.mjs /tmp/nm-demo-a /tmp/nm-demo-b
+```
+
+Regenerate the coverage matrix after changing commands or UI controls:
+
+```sh
+NM_TRACE=/tmp/demo-b-trace.jsonl NM=/tmp/nm scripts/demo-b.sh /tmp/nm-demo-b
+go run ./tools/covmatrix -equiv /tmp/nm-equiv/equivalence-report.json \
+  -demoa /tmp/nm-demo-a/demo-a-report.json -smoke /tmp/nm-smoke/smoke-report.json \
+  -trace /tmp/demo-b-trace.jsonl > docs/coverage.md
+```
+
+Offline check: run the build, tests and demo B in a network namespace with only loopback up (for example `unshare -rn` plus `ip link set lo up`).

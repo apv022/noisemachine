@@ -1,108 +1,161 @@
 # Noise Machine
 
-An experimental, open-source music-making environment for creating beats, psychedelic textures, electronic music and unusual sounds with or without AI.
+An experimental, open-source music workstation for beats, psychedelic textures, electronic music and unusual sounds. Hum an idea, get editable notes, swap instruments, record over it, build a beat, arrange a song, mix it and export it, all in one offline app.
 
-**Status:** Work in progress. The Go engine, command layer, CLI and headless renderer run today; the web UI is being built. See [What runs today](#what-runs-today) and [TASKS.md](TASKS.md).
+**Status:** runnable. One Go binary (standard library only, no cgo) holds the audio engine, the command layer, the CLI, a loopback HTTP server and the embedded web UI. Everything below was run on the build in this repo; what is still missing or untested is in [TASKS.md](TASKS.md).
 
-## What runs today
-
-One Go binary (stdlib only, no cgo) holds the audio engine, a versioned command layer, the CLI and a loopback HTTP server. The Go renderer is the only render path: exports, stems, previews and the browser's playback buffers all come from it.
+## Quick start
 
 ```sh
-go build -o noisemachine ./cmd/noisemachine      # Go 1.22+
+go build -o noisemachine ./cmd/noisemachine     # Go 1.22 or newer; ~13.6 MB binary
 ./noisemachine init mysong
-cd mysong
-../noisemachine record --stdin --name hook --transcribe < ../testdata/hum-hook.wav   # hum -> editable notes
-../noisemachine capabilities                      # every command, grouped
-../noisemachine help note set                     # parameters for one command
-../noisemachine export --name first --stems both  # mix + stems + MIDI under renders/first/
-../noisemachine serve                             # web UI on http://127.0.0.1:7777 (in progress)
+./noisemachine serve -C mysong                  # opens http://127.0.0.1:7777 in your browser
 ```
 
-`scripts/demo-b.sh` builds a whole song from a blank project with the CLI only (hum, transcribe, fix a note, swap the instrument, drums, bass, overdub, two sections, automation, mix, preview, reopen, export).
+The same project from the terminal, with no browser:
 
+```sh
+./noisemachine -C mysong record --stdin --name hook --transcribe --align-start < testdata/hum-hook.wav
+./noisemachine -C mysong capabilities           # every command, grouped
+./noisemachine -C mysong help note set          # parameters, example and UI controls for one command
+./noisemachine -C mysong preview                # headless render to renders/preview.wav
+./noisemachine -C mysong export --name first --stems both   # mix, dry + processed stems, MIDI
+```
 
-## Vision
+While `serve` is running, CLI commands go through it and the open browser tab updates live. Add `--local` to work on the folder directly.
 
-Make music creation accessible to people without formal production experience while keeping the underlying tools powerful enough for experimentation. AI should help generate and manipulate editable musical ideas, not replace the musician or require a proprietary service.
+### Acceptance demos
 
-## Development ethos
+```sh
+NM=$PWD/noisemachine scripts/demo-b.sh /tmp/demo-b         # demo B: a whole song, CLI only (~3–5 s)
+NM=$PWD/noisemachine scripts/capture-check.sh               # CLI device capture through a PulseAudio null sink
+```
 
-- Local-first, offline-capable, privacy-preserving and free/open-source.
-- Minimize dependencies. Prefer standard libraries, browser-native APIs and small, audited, vendored dependencies where necessary.
-- Prefer Go for a portable backend and tooling, with vanilla HTML, CSS and JavaScript for the interface. No Node.js runtime, npm dependency tree, Electron or mandatory build framework.
-- Use the Web Audio API for initial playback, synthesis and effects; evaluate native audio or DSP code only where measurable limitations justify it.
-- Keep the audio engine, project format, UI and AI integrations modular. Avoid vendor lock-in.
-- The application must remain useful without AI, API keys, accounts or internet access.
-- Keep the interface intuitive, responsive and visually restrained. Desktop first, with touch-friendly controls and a path to mobile.
-- Never sacrifice audio timing, safety or correctness merely to avoid a small necessary dependency.
+Demo B starts from a blank project and a fixture take. It transcribes the take, fixes a note, swaps the instrument, builds drums and bass, records an overdub, arranges two contrasting sections, automates a filter, mixes, renders a preview, reopens the project and exports WAV, dry and processed stems and MIDI. The same song made only through the web UI (demo A), the UI↔CLI equivalence run and the UI smoke tests live in [tests/browser](tests/browser/README.md). They need a test-only headless Chromium that the app itself never uses.
 
-## Agent-first capability contract
+## What you can do
 
-Every meaningful music-production operation available in the UI must also be available to an external agent through a documented, machine-readable interface. Treat the UI and agents as equal clients of the same application core, not as separate implementations.
+**Capture and hum-to-notes.**
+- Browser microphone with device selection, an input meter, permission and error states, count-in, monitoring off by default, and start, stop and cancel.
+- WAV import by file picker or drag and drop.
+- From the CLI, `record --stdin` takes WAV or raw PCM, and `record --device X --seconds N` records through a whitelisted local helper (`parec`, `pw-record`, `arecord` or `rec`).
+- The original take is always kept.
+- Monophonic pitch tracking (YIN) with onset and note segmentation. It ignores silence and breath, and flags low-confidence notes instead of inventing them.
+- Candidate notes land on a piano roll. There you can audition them against the raw take, fix octaves, split and merge, change timing and velocity, and quantize to a grid or key.
+- "Start at first note" (`--align-start`) moves the notes and the take together past leading silence.
+- It is monophonic: chords are not transcribed.
 
-- Define a versioned command/query API and capability manifest from day one. Commands cover project creation, track/instrument management, sequencing, effects, automation, arrangement, transport, sample import, saving, exporting and undo/redo. Queries expose project state, available instruments and effects, parameter ranges, playback status and render results.
-- Use a small local HTTP/JSON API (with a CLI or optional MCP adapter over the same API). Raygent and other agents should be able to discover and invoke capabilities without browser automation, a particular LLM provider or a built-in chat UI.
-- UI actions must use the same validation, state transitions and undo history as agent commands. No hidden UI-only editing functionality. Keep presentation-only details such as panel layout separate.
-- Support typed inputs, structured errors, stable IDs, bounded batch operations, revision checks, previews/diffs and explicit undo. Return actual results rather than claiming success before execution.
-- Expose audio preview and export to agents. Browser-only playback may require a connected playback client and an initial human gesture due to browser autoplay rules; report that constraint explicitly. Provide a headless rendering path if needed for unattended audio export, without pretending that a browser-local audio graph is remotely controllable when it is not.
-- Default to loopback-only access for the local server. Require explicit authentication and authorization for remote access; constrain sample imports to authorized files and never expose arbitrary shell execution or unrestricted filesystem access.
-- Test capability parity: for each user-facing musical action, demonstrate an equivalent agent call and compare the resulting state. An agent should be able to create a complete track from an empty project, render it, inspect the result, and revise it without touching the UI.
+**Write and play.**
+- Piano roll, and a drum step sequencer with Euclidean and typed rows.
+- Tempo map, time signature, metronome, swing, velocity, loop and transpose.
+- Instruments: drum kit, keys (FM), bass, lead, pad, and a sampler with zones, reverse, loop and a granular mode. Each has envelopes, oscillators, a resonant filter, two LFOs, drift and tuning.
+- 25 original presets.
+- Seeded pattern generation and variation (humanize, thin, fill, ratchet, reverse, invert).
+- MIDI file import and export, and MIDI keyboard step input in the browser through Web MIDI.
 
-## Web-first UI and dependency policy
+**Record and arrange.**
+- Multitrack timeline with audio and MIDI clips: loop, duplicate, move, trim, split, fades, snapping, markers, sections and section duplicate.
+- Overdubs land in take groups, so you can pick a take without deleting the others.
+- Edits never touch source audio. Assets are stored by content hash and made read-only.
+- Recording latency is explicit. Measure it with a click loopback (`record measure-latency`) or set it by hand; it is applied to each new take.
 
-- Ship a lightweight web app that runs in modern browsers on Linux, Windows, macOS, Android and iOS, subject to device/browser audio support. Prefer a portable Go binary serving embedded static assets; no separate frontend build pipeline. Keep the web client usable on another device with explicitly authorized access.
-- Reuse the existing [UI kit](https://github.com/apv022/ui-kit) as the design reference; verify its current interface before implementation. Prefer vanilla JavaScript and CSS. A small, pinned, locally vendored Alpine.js build is acceptable only if it materially simplifies the interface. No npm install, CDN dependency, Node runtime, Electron or mandatory framework.
-- Keep the initial UI deliberately simple: transport, tracks, step grid, instrument/effect controls, save and export. Use progressive disclosure for advanced sound design. Ensure responsive layouts, touch scrolling and accessible controls; do not clone a traditional DAW's complexity.
-- Keep the dependency tree shallow and document every exception, version, license and justification. Do not create a separate dependency-heavy agent stack.
+**Mix and finish.**
+- Gain, pan, mute, solo, meters, insert reorder and bypass, dry/wet, sends to buses and a master bus.
+- Automation of any instrument or effect parameter.
+- Effects: EQ, filter, compressor, limiter, saturation, tape delay, reverb, chorus/flanger, phaser, bitcrusher and utility.
+- Gain-matched A/B of any insert (`render ab`).
+- Export renders the mix, dry and processed stems and MIDI at an explicit sample rate. It includes effect tails and reports peak, loudness and clipped-sample counts.
 
-## Creative direction
+**Polish.**
+- Responsive layout down to a 390 px phone width, with touch targets of at least 36 px.
+- Keyboard shortcuts (`?` lists them) and labelled controls.
+- Visible save, capture and render state, and recovery after a reload.
+- Common controls come first; advanced ones sit behind disclosure.
 
-- Drum machines, basslines, synths, sampling, looping and arrangement.
-- Psychedelic and experimental sounds: evolving pads, granular textures, resonant filters, tape-style delay, reverb, modulation, reverse samples, polyrhythms and unexpected rhythmic variations.
-- A beginner should be able to make a playable beat within minutes, then explore and change every parameter.
-- Treat genres and moods as starting points, not constraints.
+## One command layer for the UI, CLI and agents
 
-## MVP
+Every user-facing operation is a command in `internal/core`: 86 commands, 82 of them with UI controls. The UI, the CLI and the HTTP API all call the same `Engine.Exec`. Each call validates its arguments, applies them to a copy of the project, validates the whole project, diffs it, records undo and saves atomically.
 
-1. Transport controls: play, pause, BPM and loop.
-2. A 16-step sequencer with kick, snare, hi-hat and synth/bass tracks.
-3. Built-in synthesized sounds and local sample import.
-4. Per-track volume, pan, mute and solo; basic filter, delay and reverb.
-5. Editable patterns with velocity, swing and deterministic seeded variation.
-6. Save and reopen projects locally using a documented, versioned JSON format.
-7. Export audio to WAV; investigate MIDI interchange as the next milestone.
-8. Public command/query API with full UI capability parity; optional external agent integration for natural-language generation of editable patterns and parameters, with preview and undo.
+- **Discovery:** `capabilities --json` prints the manifest. `schema <command>` prints its JSON Schema. `help <command>` lists parameters, an example and the UI controls that call it. The manifest is also served at `GET /api/v1/capabilities`.
+- **Safety:**
+  - `--dry-run` shows the diff without saving.
+  - `--expect-revision N` refuses a stale write (exit code 3).
+  - `batch` applies several commands atomically as one undo step, with `$N.field` references between them.
+  - `undo` and `redo` step through history; `history list` shows the steps.
+- **Long work:** exports, previews and analysis run as jobs with progress and cancel (`--async`, `job status`, `job cancel`).
+- **Results:** responses carry real outputs: ids, absolute paths, durations, peak, loudness and clipped-sample counts. Errors name the parameter and say how to fix it.
+- **Playback:**
+  - `playback play`, `stop` and `seek` control attached browser tabs.
+  - `playback clients` reports whether each tab's audio is unlocked; a browser needs one click first.
+  - With no tab attached, `play` plays the render through a local helper (`paplay`, `pw-play`, `aplay`, `afplay` or `play`). If none is available, it says so.
+  - `preview` renders an audible WAV headlessly either way.
 
-Example prompt: "Create a hypnotic 105 BPM beat with a rolling bassline, syncopated percussion, washed-out pads and slowly evolving stereo delay."
+Raygent or any other agent can drive it from the CLI or the HTTP API. There is no built-in chatbot, and nothing is sent to a model.
 
-## Tentative architecture
+The [UI ↔ CLI coverage matrix](docs/coverage.md) is generated from the manifest and the test reports (see [AGENTS.md](AGENTS.md)). `go test ./web` fails if a UI control calls a command that doesn't exist, or if a command names a UI control that isn't there.
 
-- Go: optional local HTTP server, project management, provider adapters and CLI; aim for a self-contained binary with embedded UI assets.
-- Browser: sequencer, arrangement interface, Web Audio scheduling, synthesis and effects. Use AudioWorklet where needed for custom processing; keep heavy work off the UI thread.
-- Project schema: tracks, patterns, instruments, automation, effects, tempo and sample references. Validate changes, use stable IDs, version the schema and support reproducible playback.
-- AI: provider-neutral structured commands, validated against the project schema. Start with symbolic music generation (notes, steps, parameters) rather than expensive waveform generation. Support a local model endpoint and optional remote providers. No automatic upload of projects or samples.
-- Export: offline rendering where supported; check WAV output, timing and gain staging. Avoid clipping and provide a master gain control.
+## Security
 
-## Roadmap
+- The server binds to loopback by default.
+- Every API call needs the per-run token, which is stored in `.nm/server.json`.
+- Host and Origin headers are checked, mutations must be JSON, and the content security policy is `default-src 'self'`.
+- Listening beyond loopback needs an explicit `--allow-remote`, and the token is still required.
+- Uploads and decoding are size-bounded, paths are confined to the project folder, and imported projects are validated.
+- No shell is ever run. Capture and playback helpers come from a fixed list and are started directly.
+- Saves are atomic. Temp files left by an interrupted save are cleaned up when the project opens.
 
-- Phase 0: Research existing FOSS tools (LMMS, Ardour, Hydrogen, Surge XT, SuperCollider, Strudel and the Web Audio ecosystem). Compare licenses, architectures and workflows before adopting code.
-- Phase 1: Build the shared command/query core, web sequencer and sound engine together; ship a usable local prototype with agent parity.
-- Phase 2: Add external agent integration, pattern generation, variation, editing, undo and reproducible seeds.
-- Phase 3: Add timeline/arrangement, automation, sample manipulation and richer psychedelic effects.
-- Phase 4: Explore optional local open-weight music/audio models, MIDI, native audio and collaboration if justified by user needs.
+## Project format
 
-## Acceptance criteria
+A project is a portable folder:
 
-- Create, play, edit, save, reopen and export a short original beat without an internet connection.
-- Playback remains stable under normal UI activity; test timing, CPU usage and browser compatibility.
-- AI outputs are editable, validated, reversible and never required for manual workflows.
-- Every musical UI operation has an equivalent discoverable agent operation, tested against the same state and validation rules.
-- Include clear setup instructions, tests for project serialization and generated commands, and an audio smoke test.
-- Track third-party code, model, and sample licenses separately. Use original or appropriately licensed bundled sounds. Choose a project license before claiming an open-source release.
+```
+mysong/
+  project.json   versioned JSON (format version 1): tracks, clips, notes, instruments, effects,
+                 sends, automation, tempo map, sections, markers, takes and presets, with stable ids
+  assets/        imported and recorded audio: content-addressed, read-only, referenced by relative path
+  renders/       preview.wav and exports (renders/<name>/mix.wav, song.mid, stems/, stems-dry/, report.json)
+  .nm/           undo history, upload staging and the server lock
+```
 
-## Non-goals for the first release
+All randomness that affects sound or patterns takes a seed, so renders are reproducible. Sol is not required; the folder is meant to sync as is.
 
-A full DAW replacement, training a foundation model, plugin marketplace, cloud accounts, automatic mastering or mobile-native audio infrastructure.
+## Measured on this build
 
-Architecture and licensing choices are provisional until the research and prototype phases are complete.
+Hardware: a 4-core Intel Xeon at 2.1 GHz with 15 GB of RAM (cloud container, no sound card), Go 1.27.5 and headless Chromium 158.
+
+| What | Result |
+|---|---|
+| Hum to editable notes in the browser (stop to notes on the piano roll) | 214 ms (analysis: 93 ms); 214–245 ms over three runs |
+| Play click to sound in the browser | 0.89–0.99 s (the whole song is rendered first) |
+| Playback drift over 3 s in the browser | −14 to −34 ms |
+| Export click to result in the browser (mix, 10 stems, MIDI) | 1.5–1.9 s |
+| Demo B, a whole song from blank, CLI | ~3 s; 4.9 s from a clean checkout with the network disabled |
+| Render speed, 20 tracks / 480 clips / 7,680 notes | 96 s of music in 14–19 s (5–7× realtime) |
+| That project in the UI: load / one edit round trip (median) | 0.32–0.52 s / 0.35–0.50 s |
+| Clean build | 3.6 s |
+| Demo A (browser) vs demo B (CLI) | Drums and bass stems bit-identical; mix within 0.12 LU; 118 = 118 MIDI notes; worst hook onset 8.8 ms (28 ms in an earlier run; tolerance 40 ms) |
+| UI ↔ CLI equivalence | 64 operations with no state differences; MIDI and mix byte-identical |
+| Exported mix peaks | −1.00 dBFS sample peak, 0 clipped samples; true peak +0.02 dBTP (the limiter is sample-peak, see TASKS.md) |
+| CLI device capture vs the same file | the same 7 notes, onsets within 0.1 ms (virtual PulseAudio device) |
+
+The reports behind these numbers, from the final run on this build, are in [docs/evidence](docs/evidence).
+
+**Not verified:** a real microphone, MIDI hardware, Firefox, Safari and phones were not available here.
+- Browser capture ran through Chromium's file-backed fake capture device.
+- MIDI input was tested with a simulated Web MIDI device.
+- CLI capture was tested through a PulseAudio null sink.
+
+## Licenses
+
+- **Code:** no license has been chosen yet (see TASKS.md). Until one is added, the code is not open source in the legal sense.
+- **Runtime dependencies:** none beyond the Go standard library.
+- **Test-only tools:** the browser tests use puppeteer-core (Apache-2.0) and @sparticuz/chromium (MIT, bundling Chromium under BSD-3-Clause and other licenses). They are installed only for tests and never shipped.
+- **Sounds and presets:** all instruments are synthesized in code. The presets are original. No samples are bundled.
+- **Test audio:** `testdata/*.wav` are synthetic takes generated by `tools/mkfixture` and dedicated to the public domain (CC0).
+- **Models:** none. Pitch tracking is classic signal processing, so there is nothing to download.
+
+## Direction
+
+Local-first, offline, private and free. A beginner should get a playable beat in minutes, then be able to open up every parameter. The sound leans experimental: evolving pads, granular textures, resonant filters, tape delay, reverse samples, polyrhythms and seeded variation. Genres are starting points, not rules. AI is optional and external: agents use the same commands as people, and the app stays fully useful without them.
+
+Non-goals for now: a plugin host, a big sample library, cloud accounts and polyphonic transcription.

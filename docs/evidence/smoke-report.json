@@ -1,0 +1,481 @@
+{
+ "ok": true,
+ "failed": 0,
+ "checks": [
+  {
+   "name": "UI shows a CLI edit without reload",
+   "ok": true,
+   "detail": {
+    "ms": 32
+   }
+  },
+  {
+   "name": "stale revision is refused with a plain message",
+   "ok": true,
+   "detail": {
+    "toasts": [
+     "The project changed in another window or the CLI; showing the latest version. Try again."
+    ]
+   }
+  },
+  {
+   "name": "retry after the conflict lands",
+   "ok": true
+  },
+  {
+   "name": "tempo 5000 is refused with a reason",
+   "ok": true,
+   "detail": {
+    "toast": [
+     "5000 is above the maximum 400 (Tempo in BPM)"
+    ]
+   }
+  },
+  {
+   "name": "the field shows the real tempo again",
+   "ok": true,
+   "detail": "97"
+  },
+  {
+   "name": "number keys switch views",
+   "ok": true,
+   "detail": [
+    "editor",
+    "capture",
+    "mixer",
+    "export",
+    "library",
+    "arrange"
+   ]
+  },
+  {
+   "name": "? opens the shortcut help",
+   "ok": true
+  },
+  {
+   "name": "Space plays and stops",
+   "ok": true,
+   "detail": [
+    [
+     "shortcut:space",
+     "playback.play",
+     true
+    ],
+    [
+     "app:load",
+     "state.get",
+     true
+    ],
+    [
+     "shortcut:space",
+     "playback.stop",
+     true
+    ],
+    [
+     "app:load",
+     "state.get",
+     true
+    ]
+   ]
+  },
+  {
+   "name": "no unexpected page errors",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "MIDI step input: chord then a note land at the playhead (simulated device)",
+   "ok": true,
+   "detail": {
+    "notes": [
+     [
+      60,
+      0,
+      0.5,
+      0.787
+     ],
+     [
+      64,
+      0,
+      0.5,
+      0.709
+     ],
+     [
+      67,
+      0,
+      0.5,
+      0.63
+     ],
+     [
+      62,
+      0.5,
+      0.5,
+      1
+     ]
+    ],
+    "acts": [
+     [
+      "midi:step-input",
+      "note.add",
+      true
+     ],
+     [
+      "midi:step-input",
+      "note.add",
+      true
+     ]
+    ]
+   }
+  },
+  {
+   "name": "narrow: no sideways page scroll",
+   "ok": true,
+   "detail": {
+    "sw": 390,
+    "w": 390
+   }
+  },
+  {
+   "name": "narrow: visible controls are at least 32 px",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "narrow: Inspect opens the inspector as a sheet",
+   "ok": true,
+   "detail": {
+    "show": true,
+    "top": 397,
+    "h": 415,
+    "vis": true
+   }
+  },
+  {
+   "name": "narrow: tapping a step toggles it",
+   "ok": true,
+   "detail": "Snare step 1"
+  },
+  {
+   "name": "medium project loads and stays responsive",
+   "ok": true,
+   "detail": {
+    "tracks": 20,
+    "clips": 480,
+    "notes": 7680,
+    "buildMs": 461,
+    "projectBytes": 1569705,
+    "loadToTimelineMs": 318,
+    "clipsDrawn": 480,
+    "editRoundTripMs": {
+     "median": 345,
+     "all": [
+      311,
+      344,
+      345,
+      380,
+      685
+     ]
+    },
+    "openEditorMs": 69,
+    "openMixerMs": 27,
+    "jsHeapMB": 8.5,
+    "renderSec": 13.955437898,
+    "musicSec": 96,
+    "renderWallMs": 14430,
+    "renderSpeedX": 6.9
+   }
+  },
+  {
+   "name": "medium project renders",
+   "ok": true,
+   "detail": {
+    "renderSec": 13.955437898,
+    "musicSec": 96,
+    "x": 6.9
+   }
+  }
+ ],
+ "medium": {
+  "tracks": 20,
+  "clips": 480,
+  "notes": 7680,
+  "buildMs": 461,
+  "projectBytes": 1569705,
+  "loadToTimelineMs": 318,
+  "clipsDrawn": 480,
+  "editRoundTripMs": {
+   "median": 345,
+   "all": [
+    311,
+    344,
+    345,
+    380,
+    685
+   ]
+  },
+  "openEditorMs": 69,
+  "openMixerMs": 27,
+  "jsHeapMB": 8.5,
+  "renderSec": 13.955437898,
+  "musicSec": 96,
+  "renderWallMs": 14430,
+  "renderSpeedX": 6.9
+ },
+ "uiActs": [
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "app:catalog",
+   "catalog.list",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "mixer:mute",
+   "track.set",
+   false
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "mixer:mute",
+   "track.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "transport:tempo",
+   "project.set",
+   false
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "export:list",
+   "render.list",
+   true
+  ],
+  [
+   "library:assets",
+   "asset.list",
+   true
+  ],
+  [
+   "shortcut:space",
+   "playback.play",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "shortcut:space",
+   "playback.stop",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "app:catalog",
+   "catalog.list",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "midi:step-input",
+   "note.add",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "midi:step-input",
+   "note.add",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "app:catalog",
+   "catalog.list",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "steps:toggle",
+   "note.add",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "app:catalog",
+   "catalog.list",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "mixer:mute",
+   "track.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "mixer:mute",
+   "track.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "mixer:mute",
+   "track.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "mixer:mute",
+   "track.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ],
+  [
+   "mixer:mute",
+   "track.set",
+   true
+  ],
+  [
+   "app:load",
+   "state.get",
+   true
+  ],
+  [
+   "edit:history",
+   "history.list",
+   true
+  ]
+ ]
+}
