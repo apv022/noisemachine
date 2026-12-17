@@ -4,6 +4,22 @@ An experimental, open-source music workstation for beats, psychedelic textures, 
 
 **Status:** runnable. One Go binary (standard library only, no cgo) holds the audio engine, the command layer, the CLI, a loopback HTTP server and the embedded web UI. Everything below was run on the build in this repo; what is still missing or untested is in [TASKS.md](TASKS.md).
 
+## Screenshots
+
+The website is [apv022.github.io/noisemachine](https://apv022.github.io/noisemachine/), built
+from [`site/`](site/) with [muhssg](https://github.com/apv022/muhssg). The screenshots show an
+original demo song made for them.
+
+<p><img src="site/assets/screens/arrange.png" alt="The arrange view with tracks, clips and the transport"></p>
+<p><img src="site/assets/screens/notes.png" alt="The note editor" width="49%">
+<img src="site/assets/screens/mixer.png" alt="The mixer" width="49%"></p>
+<p><img src="site/assets/screens/phone-arrange.png" alt="Arrange on a phone" width="24%">
+<img src="site/assets/screens/phone-notes.png" alt="Notes on a phone" width="24%">
+<img src="site/assets/screens/phone-mixer.png" alt="The mixer on a phone" width="24%"></p>
+
+More: [capture](site/assets/screens/capture.png), [export](site/assets/screens/export.png),
+[library](site/assets/screens/library.png).
+
 ## Quick start
 
 ```sh

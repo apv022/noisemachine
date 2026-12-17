@@ -1,0 +1,24 @@
+<section class="sec" id="toy">
+  <div class="wrap">
+    <div class="sec-head rv"><span class="kicker">Try a beat</span><h2>Poke at a pattern.</h2>
+      <p>A tiny step sequencer, right here in the page, so you get the feel. Tap squares, press play, turn the knobs. Press <b>Vary</b> to mutate the pattern from a seed, the way Noise Machine's pattern tools do.</p></div>
+    <div class="toy rv" data-seq>
+      <div class="seq-top">
+        <button type="button" class="btn btn-primary seq-play" data-seq-play aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5-13-7.5Z"/></svg><span>Play</span></button>
+        <label class="knob"><span>Tempo <output data-out="bpm">112</output></span><input type="range" min="70" max="160" value="112" data-knob="bpm"></label>
+        <label class="knob"><span>Swing <output data-out="swing">12</output>%</span><input type="range" min="0" max="45" value="12" data-knob="swing"></label>
+        <label class="knob"><span>Filter <output data-out="cut">60</output></span><input type="range" min="5" max="100" value="60" data-knob="cut"></label>
+        <label class="knob"><span>Space <output data-out="space">35</output></span><input type="range" min="0" max="85" value="35" data-knob="space"></label>
+        <div class="seq-btns">
+          <button type="button" class="btn btn-sm" data-seq-vary>{{ template "partials/icon.html" "wave" }}<span>Vary</span></button>
+          <button type="button" class="btn btn-sm btn-ghost" data-seq-clear>Clear</button>
+        </div>
+      </div>
+      <div class="seq-main">
+        <div class="seq-grid" data-seq-grid aria-label="Step sequencer: 5 instruments by 16 steps"></div>
+        <canvas class="seq-scope" data-seq-scope aria-hidden="true"></canvas>
+      </div>
+      <p class="toy-note">Seed <code data-seq-seed>1</code>. This toy is a few lines of Web Audio written for this page. Noise Machine itself is the full workstation above, and it runs on your machine, not in a web page. <noscript>The toy needs JavaScript.</noscript></p>
+    </div>
+  </div>
+</section>

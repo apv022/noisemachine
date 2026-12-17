@@ -1,0 +1,173 @@
+name: Noise Machine
+short: hum it, build it, mix it
+mark: mark.svg
+footer: An offline music workstation for beats, psychedelic textures and unusual sounds. One Go binary.
+
+nav:
+  - {id: features, label: Features}
+  - {id: screens, label: Screens}
+  - {id: toy, label: Try a beat}
+  - {id: start, label: Quick start}
+  - {id: status, label: Status}
+
+hero:
+  tag: Runnable
+  eyebrow: One Go binary, standard library only
+  pre: Hum an idea.
+  grad: Get a song.
+  lede: "Noise Machine is an **offline music workstation**. Hum into the mic and get editable notes, swap the instrument, build a beat, record over it, arrange, mix and export. No cloud, no accounts, no samples to download."
+  cta:
+    - {label: Quick start, href: "#start", primary: true, icon: terminal}
+    - {label: Source on GitHub, href: "https://github.com/apv022/noisemachine", icon: github}
+  meta:
+    - {icon: offline, text: Works with no network}
+    - {icon: sliders, text: "86 commands for UI, CLI and agents"}
+    - {icon: undo, text: Undo for every change}
+  url: 127.0.0.1:7777
+  shot: screens/arrange.png
+  alt: The Arrange view of Noise Machine with audio, drum, bass and hook tracks
+  phone: screens/phone-notes.png
+
+marquee:
+  - Hum to notes in 214 ms
+  - Piano roll
+  - Euclidean drums
+  - FM keys
+  - Granular sampler
+  - Tape delay
+  - Bitcrusher
+  - Take groups
+  - Seeded variation
+  - Stems and MIDI export
+  - Web MIDI input
+  - 25 original presets
+
+stats:
+  kicker: Measured on this build
+  title: Fast enough to stay in the idea.
+  lead: "Numbers from the last full run on a 4-core cloud machine with no sound card. The reports behind them are in [docs/evidence](https://github.com/apv022/noisemachine/tree/master/docs/evidence)."
+  items:
+    - {n: 214, suffix: ms, label: "From stopping a hummed take to notes on the piano roll"}
+    - {n: 86, label: "Commands, the same ones for the UI, the CLI and the HTTP API"}
+    - {n: 13.6, dec: 1, suffix: MB, label: "The whole app: engine, CLI, server and web UI"}
+    - {n: 3, prefix: "~", suffix: s, label: "Demo B: a whole song from a blank project, CLI only"}
+
+features:
+  kicker: What you can do
+  title: A whole studio in one folder.
+  lead: Start rough, then open up every parameter. The sound leans experimental on purpose.
+  items:
+    - icon: mic
+      title: Capture and hum-to-notes
+      text: "Record from the browser mic or import a WAV. Pitch tracking (YIN) turns a hummed take into notes you can fix, and the original take is always kept."
+      list: ["Count-in, input meter, monitoring off by default", "Flags shaky notes instead of inventing them", "`--align-start` trims leading silence"]
+    - icon: piano
+      title: Write and play
+      text: "Piano roll, a drum step sequencer with Euclidean rows, tempo map, swing and transpose. Seeded pattern generation and variation."
+      list: ["Drum kit, FM keys, bass, lead, pad", "Sampler with zones, reverse and a granular mode", "MIDI import, export and Web MIDI step input"]
+    - icon: grid
+      title: Record and arrange
+      text: "A multitrack timeline for audio and MIDI clips. Loop, split, fade, snap, add markers and sections. Overdubs land in take groups."
+      list: ["Edits never touch source audio", "Assets stored by content hash", "Explicit, measurable recording latency"]
+    - icon: sliders
+      title: Mix and finish
+      text: "Gain, pan, mute, solo, meters, sends, buses and a master. Automate any instrument or effect parameter."
+      list: ["EQ, compressor, limiter, saturation", "Tape delay, reverb, chorus, phaser, bitcrusher", "Gain-matched A/B of any insert"]
+    - icon: export
+      title: Export that tells the truth
+      text: "Renders the mix, dry and processed stems and MIDI at an explicit sample rate, with effect tails. Each export reports peak, loudness and clipped samples."
+    - icon: robot
+      title: One command layer
+      text: "Every operation is a command with a JSON schema. The UI, the CLI and agents like Raygent all call the same engine, with dry runs, stale-write checks and atomic batches. Nothing is sent to a model."
+    - icon: shield
+      title: Private by default
+      text: "The server binds to loopback with a per-run token, checks Host and Origin, and never runs a shell. Projects are plain folders you can sync anywhere."
+      wide: true
+
+gallery:
+  kicker: Screens
+  title: Real screens, real song.
+  lead: "Every screenshot is the app running Demo B: a song built from a blank project, a hummed fixture take and nothing else. Click one to see it full size."
+  url: "127.0.0.1:7777"
+  theme: dark
+  items:
+    - {file: screens/arrange.png, title: Arrange, text: "Hook, drums, bass, an audio overdub and a space pad over two sections, with take groups and a tempo map.", path: "/#arrange"}
+    - {file: screens/notes.png, title: Notes, text: "The hummed hook as editable notes on the piano roll, checked against the raw take.", path: "/#notes"}
+    - {file: screens/mixer.png, title: Mixer, text: "Gain, pan, meters, inserts and sends for every track, plus an effect bus and the master.", path: "/#mixer"}
+    - {file: screens/capture.png, title: Capture, text: "Pick an input, check the level, count in and record. Takes can be transcribed straight to notes.", path: "/#capture"}
+    - {file: screens/export.png, title: Export, text: "Mix, dry and processed stems and MIDI, with peak and loudness in the report.", path: "/#export"}
+    - {file: screens/library.png, title: Library, text: "Every take and import, stored once by content hash, with its analysis.", path: "/#library"}
+    - {file: screens/phone-notes.png, form: phone, title: Notes on a phone, text: "The same piano roll at 390 px wide, with touch targets of at least 36 px."}
+    - {file: screens/phone-arrange.png, form: phone, title: Arrange on a phone, text: "Transport, song settings and the timeline tools fit a phone screen."}
+    - {file: screens/phone-mixer.png, form: phone, title: Mixer on a phone, text: "Channel strips scroll sideways; meters move while the song plays."}
+
+toy: true
+
+flow:
+  kicker: How a song happens
+  title: From a hum to stems in five steps.
+  lead: "This is Demo B, which runs the whole path from the CLI in about three seconds. The web UI does the same with buttons."
+  steps:
+    - {title: Hum, text: "`record --transcribe` takes a WAV or the mic and turns the melody into notes."}
+    - {title: Fix, text: "Nudge an octave, split a note, quantize to the key. The take stays as it was."}
+    - {title: Build, text: "Swap the instrument, add a Euclidean beat and a bass line, record an overdub."}
+    - {title: Arrange, text: "Lay out two contrasting sections and automate a filter sweep across them."}
+    - {title: Export, text: "Mix, stems and MIDI land in `renders/`, with a report of peak and loudness."}
+
+quick:
+  kicker: Quick start
+  title: Three commands to a running studio.
+  lead: "You need Go 1.22 or newer. That's all: no Node, no cgo, no sample packs."
+  file: ~/noisemachine
+  copy: |-
+    go build -o noisemachine ./cmd/noisemachine
+    ./noisemachine init mysong
+    ./noisemachine serve -C mysong
+  lines:
+    - {k: cmd, t: "go build -o noisemachine ./cmd/noisemachine"}
+    - {k: cmd, t: "./noisemachine init mysong"}
+    - {k: ok, t: 'created project "mysong" in ./mysong'}
+    - {k: cmd, t: "./noisemachine serve -C mysong"}
+    - {k: out, t: 'Noise Machine 0.2.0 serving "mysong"'}
+    - {k: out, t: "  open: http://127.0.0.1:7777/"}
+    - {k: cmt, t: "the same project from the terminal, no browser"}
+    - {k: cmd, t: "./noisemachine -C mysong export --name first --stems both"}
+    - {k: ok, t: "ok render.export (revision 0)"}
+    - {k: out, t: "  absFolder: ./mysong/renders/first"}
+  checks:
+    - {b: Browser tab updates live.,t: "While `serve` runs, CLI commands go through it."}
+    - {b: Every command explains itself.,t: "`capabilities`, `schema` and `help` list parameters and examples."}
+    - {b: Nothing is lost.,t: "Saves are atomic, and `undo` steps back through history."}
+
+measured:
+  kicker: Evidence
+  title: What was actually measured.
+  lead: "A 4-core Intel Xeon at 2.1 GHz, 15 GB of RAM, no sound card, headless Chromium."
+  head: [What, Result]
+  rows:
+    - ["Hum to editable notes in the browser", "214 ms (214–245 ms over three runs)"]
+    - ["Play click to sound in the browser", "0.89–0.99 s"]
+    - ["Export click to result (mix, 10 stems, MIDI)", "1.5–1.9 s"]
+    - ["Render speed, 20 tracks / 480 clips / 7,680 notes", "5–7× realtime"]
+    - ["UI ↔ CLI equivalence", "64 operations, no state differences"]
+    - ["Exported mix peak", "−1.00 dBFS, 0 clipped samples"]
+  note: "Not verified yet: a real microphone, MIDI hardware, Firefox, Safari and phones. Browser capture ran through Chromium's fake capture device."
+
+status:
+  kicker: Status
+  title: Honest about where it stands.
+  lead: "Noise Machine runs today. Here is what works and what is next, taken from [TASKS.md](https://github.com/apv022/noisemachine/blob/master/TASKS.md)."
+  done:
+    - {b: The whole song loop., t: "Capture, notes, beats, arrange, mix and export, in the UI and the CLI."}
+    - {b: UI ↔ CLI parity., t: "82 of 86 commands have UI controls; a test fails if they drift."}
+    - {b: Reproducible renders., t: "Every random choice takes a seed."}
+    - {b: Phone layout., t: "Down to 390 px wide."}
+  todo:
+    - {b: A license., t: "The code has none yet, so it is not open source in the legal sense."}
+    - {b: Real hardware., t: "A real mic, a MIDI keyboard, Firefox, Safari and phones."}
+    - {b: Faster playback start., t: "Play renders the whole song before sound starts."}
+    - {b: Live MIDI and true-peak limiting., t: "Step input only for now; the limiter is sample-peak."}
+
+cta:
+  title: Make something strange.
+  text: "Evolving pads, granular textures, tape delay and polyrhythms, all on your own machine. AI is optional and outside: the app is fully useful without it."

@@ -13,3 +13,4 @@
 11. **Small UI fixes.** Capture form values reset when the view redraws (Start at first note is kept). The header wraps below about 1400 px width.
 12. **Import of absolute paths.** `asset import` accepts an absolute WAV path from anyone holding the token. That is fine for a loopback CLI user; restrict it to a chosen folder when `--allow-remote` is on.
 13. **Virtual capture timing.** Through a PulseAudio null sink, `record --device --seconds N` takes longer than N seconds of wall time (1 s took 1.95 s). The audio is correct; check this on a real device.
+14. **Turn on the website.** `site/` is the project website (muhssg; screenshots in `site/assets/screens/`, also used by README.md) and `.github/workflows/pages.yml` deploys it to https://apv022.github.io/noisemachine/. The owner turns on Settings > Pages > Source: GitHub Actions, then re-runs the Pages workflow. Retake the screenshots when the UI changes.

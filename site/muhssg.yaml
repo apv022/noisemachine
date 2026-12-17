@@ -1,0 +1,20 @@
+# The Noise Machine website, built with muhssg (https://github.com/apv022/muhssg).
+# Build: muhssg build --root site     Preview: muhssg serve --root site
+title: Noise Machine
+baseURL: https://apv022.github.io/noisemachine/
+language: en
+description: An experimental, offline music workstation. Hum an idea, get editable notes, build a beat, arrange, mix and export. One Go binary, no cloud, no accounts.
+output: dist
+
+favicon:
+  source: favicon.png
+  svg: favicon.svg
+  background: "#291d33"
+  themeColor: "#0d0b11"
+
+images:
+  widths: [480, 800, 1200, 1600]
+
+params:
+  repo: https://github.com/apv022/noisemachine
+  branch: master
