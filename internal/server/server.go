@@ -20,6 +20,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"html"
 	"io"
 	"io/fs"
 	"mime"
@@ -45,6 +46,8 @@ type Options struct {
 	Token       string // default: random
 	Static      fs.FS  // web UI files (index.html at the root)
 	Log         io.Writer
+	Projects    http.HandlerFunc // local launcher only, without a project engine
+	ProjectsURL string
 }
 
 // Server is a running HTTP front end.
@@ -93,7 +96,13 @@ func New(e *core.Engine, s *store.Store, opt Options) (*Server, error) {
 		opt.Token = hex.EncodeToString(b)
 	}
 	sv := &Server{E: e, S: s, Token: opt.Token, opt: opt, clients: newHub(e)}
-	e.Playback = sv.clients
+	if opt.Projects != nil {
+		if !loop || opt.AllowRemote || e != nil || s != nil {
+			return nil, errors.New("projects requires a dedicated loopback server")
+		}
+	} else {
+		e.Playback = sv.clients
+	}
 	return sv, nil
 }
 
@@ -118,6 +127,10 @@ func (sv *Server) Start() error {
 		sv.hosts = nil
 	}
 	sv.srv = &http.Server{Handler: sv.routes(), ReadHeaderTimeout: 10 * time.Second}
+	if sv.opt.Projects != nil {
+		go sv.srv.Serve(ln)
+		return nil
+	}
 	lock := LockFile{PID: os.Getpid(), URL: sv.URL, Token: sv.Token, Started: time.Now().UTC().Format(time.RFC3339), Version: core.Version}
 	b, _ := json.MarshalIndent(lock, "", "  ")
 	lp := LockPath(sv.S.Dir)
@@ -133,7 +146,9 @@ func (sv *Server) Start() error {
 
 // Close stops the server and removes the lock.
 func (sv *Server) Close() error {
-	os.Remove(LockPath(sv.S.Dir))
+	if sv.S != nil {
+		os.Remove(LockPath(sv.S.Dir))
+	}
 	sv.clients.closeAll()
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
@@ -142,6 +157,11 @@ func (sv *Server) Close() error {
 
 func (sv *Server) routes() http.Handler {
 	mux := http.NewServeMux()
+	if sv.opt.Projects != nil {
+		mux.HandleFunc("/api/v1/projects", sv.api(true, sv.opt.Projects))
+		mux.HandleFunc("/", sv.handleStatic)
+		return mux
+	}
 	mux.HandleFunc("/api/v1/capabilities", sv.api(false, sv.handleCaps))
 	mux.HandleFunc("/api/v1/schema/", sv.api(false, sv.handleSchema))
 	mux.HandleFunc("/api/v1/exec", sv.api(true, sv.handleExec))
@@ -480,13 +500,20 @@ func (sv *Server) handleStatic(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Permissions-Policy", "microphone=(self), midi=(self)")
 	p := strings.TrimPrefix(r.URL.Path, "/")
 	if p == "" || p == "index.html" {
-		b, err := fs.ReadFile(sv.opt.Static, "index.html")
+		index := "index.html"
+		if sv.opt.Projects != nil {
+			index = "static/projects.html"
+		}
+		b, err := fs.ReadFile(sv.opt.Static, index)
 		if err != nil {
 			http.Error(w, "missing index.html", 500)
 			return
 		}
 		// the token is placed in the page for same-origin scripts only
 		s := strings.Replace(string(b), "{{TOKEN}}", sv.Token, 1)
+		if sv.opt.ProjectsURL != "" {
+			s = strings.Replace(s, "<!--projects-->", `<a class="ui-button" href="`+html.EscapeString(sv.opt.ProjectsURL)+`">Projects</a>`, 1)
+		}
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.Header().Set("Cache-Control", "no-store")
 		io.WriteString(w, s)

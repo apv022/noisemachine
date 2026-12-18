@@ -15,6 +15,17 @@
 13. **Virtual capture timing.** Through a PulseAudio null sink, `record --device --seconds N` takes longer than N seconds of wall time (1 s took 1.95 s). The audio is correct; check this on a real device.
 14. **Turn on the website.** `site/` is the project website (muhssg; screenshots in `site/assets/screens/`, also used by README.md) and `.github/workflows/pages.yml` deploys it to https://apv022.github.io/noisemachine/. The owner turns on Settings > Pages > Source: GitHub Actions, then re-runs the Pages workflow. Retake the screenshots when the UI changes.
 
+## Local projects
+
+- Added the [Projects launcher](README.md#projects) and CLI for creating, listing, opening, inspecting and renaming songs. The browser accepts approved roots and explicitly added songs. Existing folders stay in place.
+- The disposable restart and export check is in `tests/browser/projects.mjs`. Browser preferences remain scoped to each editor origin.
+
+## Guided songwriting
+
+- Implemented the optional Guided workflow from hook capture or WAV import through isolated playback, gap repair, synthesized sounds, drum backing, local lyrics, vocal recording, correction, levels, reopening and WAV export. The full editor uses the same project. See the [walkthrough](README.md#a-first-song-in-guided-mode).
+- Track settings are labelled, the mixer expands on wide screens, the arrangement has Fit song, and pointer and keyboard note selection preserve piano roll scroll and focus. Standalone uses port 7788 by default.
+- Remaining field checks include microphone permission and device routing, sung-note detection in room noise, backing alignment with wired and wireless headphones, and tuning quality on real voices. Synthetic checks cannot establish these.
+
 ## Studio editing milestones
 
 - First slice: exact audio start/end trim controls, using the same edit as the CLI and preserving audio placement for forward, reversed and varispeed clips. Loop phase changes need a separate editing model.

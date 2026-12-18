@@ -44,6 +44,7 @@
 </header>
 
 <nav class="nm-tabs" role="tablist" aria-label="Views">
+  <button role="tab" data-view="guided" aria-selected="false">Guided</button>
   <button role="tab" data-view="arrange" aria-selected="true">Arrange</button>
   <button role="tab" data-view="editor" aria-selected="false">Notes</button>
   <button role="tab" data-view="capture" aria-selected="false">Capture</button>
@@ -51,10 +52,12 @@
   <button role="tab" data-view="export" aria-selected="false">Export</button>
   <button role="tab" data-view="library" aria-selected="false">Library</button>
   <button role="tab" data-view="inspector" class="nm-narrow-only" aria-selected="false">Inspect</button>
+  <!--projects-->
 </nav>
 
 <div class="nm-body">
   <main id="view" class="nm-view" tabindex="-1">
+    <section id="v-guided" class="nm-pane" data-pane="guided" aria-label="Guided songwriting" hidden></section>
     <section id="v-arrange" class="nm-pane" data-pane="arrange" aria-label="Arrangement"></section>
     <section id="v-editor" class="nm-pane" data-pane="editor" aria-label="Note editor" hidden></section>
     <section id="v-capture" class="nm-pane" data-pane="capture" aria-label="Capture" hidden></section>

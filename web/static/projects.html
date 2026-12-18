@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en" data-ui-theme="dark" data-ui-accent="plum">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="nm-token" content="{{TOKEN}}">
+<title>Projects · Noise Machine</title>
+<link rel="icon" href="/static/favicon.svg">
+<link rel="stylesheet" href="/vendor/ui-kit/ui.css">
+<link rel="stylesheet" href="/static/projects.css">
+<script type="module" src="/static/projects.js"></script>
+</head>
+<body class="ui">
+<main>
+<strong>NOISE MACHINE</strong>
+<h1>Projects</h1>
+<label>Project folder <select id="root" class="ui-select"></select></label>
+<p id="path"></p>
+<form id="create">
+<input class="ui-input" id="name" aria-label="New project name" placeholder="Name your new song" required maxlength="100">
+<button class="ui-button" data-variant="primary">Create project</button>
+</form>
+<details><summary>Change folder or open a project elsewhere</summary>
+<p>For privacy, approve a folder in the terminal first, then refresh this page.</p>
+<p>To set a new home for songs, use <code>noisemachine projects root "/path/to/folder"</code>.</p>
+<p>To open one existing song in place, use <code>noisemachine projects add "/path/to/song"</code>. It will appear in Recent.</p>
+</details>
+<p id="error" role="alert"></p>
+<div id="books"></div>
+</main>
+</body></html>

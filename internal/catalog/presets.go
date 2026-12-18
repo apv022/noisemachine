@@ -60,6 +60,10 @@ func init() {
 		"osc1.wave": 6, "fm.ratio": 3.5, "fm.index": 5, "fm.decay": 1.8, "osc1.level": 0.7,
 		"amp.attack": 0.001, "amp.decay": 3, "amp.sustain": 0, "amp.release": 2.5, "filter.type": 0, "drift": 0.15,
 	}})
+	addPreset(&Preset{Name: "keys/guitar-pluck", Label: "Guitar-like pluck", Kind: "keys", Tags: []string{"pluck"}, Params: map[string]float64{
+		"osc1.wave": 2, "osc1.level": .65, "osc2.wave": 0, "osc2.level": .25, "osc2.octave": 1,
+		"amp.attack": .002, "amp.decay": .32, "amp.sustain": .06, "amp.release": .14, "filter.type": 1, "filter.cutoff": 2600, "velocity.amount": .8,
+	}})
 	// Bass
 	addPreset(&Preset{Name: "bass/round-sub", Label: "Round sub", Kind: "bass", Tags: []string{"sub"}, Params: map[string]float64{
 		"osc1.wave": 1, "osc1.octave": -1, "osc1.level": 0.9, "sub.level": 0.4,

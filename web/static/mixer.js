@@ -3,7 +3,7 @@
 // master meter reads the live Web Audio output.
 import { act } from './api.js';
 import { S, h, clear, findTrack } from './state.js';
-import { run, select } from './app.js';
+import { run, select, trackSettings } from './app.js';
 
 const meters = new Map(); // track id -> element
 
@@ -38,7 +38,7 @@ function strip(t, buses, isMaster) {
     ondblclick: () => run(() => act('mixer:pan', 'track.set', { track: t.id, pan: 0 })),
   });
   const s = h('div.nm-strip', { role: 'listitem', dataset: { id: t.id, kind: t.kind }, style: { '--tc': t.color || '' } },
-    h('button.nm-stripname', { onclick: () => select('track', t.id, t.id), title: 'Show instrument and effects' }, t.name),
+    h('button.nm-stripname', { onclick: () => trackSettings(t.id), title: 'Show instrument and effects' }, t.name),
     h('div.nm-inserts', null,
       (t.inserts || []).map(fx => h('div.nm-ins', { dataset: { bypass: String(fx.bypass), id: fx.id } },
         h('button.nm-insname', { onclick: () => select('effect', fx.id, t.id), title: 'Edit effect' }, fx.type),

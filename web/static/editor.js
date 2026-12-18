@@ -15,6 +15,10 @@ const xOf = b => KEYW + b * S.ezoom;
 const yOf = p => (HI - p) * RH;
 
 export function renderEditor(pane) {
+  const old = pane.querySelector('.nm-roll-scroll');
+  const focus = document.activeElement.closest('.nm-note')?.dataset.id;
+  const position = old && !pane.hidden && curClip?.id === S.editClip
+    ? [old.scrollLeft, old.scrollTop] : null;
   clear(pane);
   let { clip, track } = findClip(S.editClip);
   if (!clip || clip.kind !== 'midi') {
@@ -70,7 +74,14 @@ export function renderEditor(pane) {
 
   pane.append(head, selBar, more(clip, track, sel, isDrums));
   if (m === 'steps') pane.append(steps(clip, track));
-  else pane.append(roll(clip, track, sel));
+  else {
+    pane.append(roll(clip, track, sel));
+    if (position) {
+      const sc = pane.querySelector('.nm-roll-scroll');
+      [sc.scrollLeft, sc.scrollTop] = position;
+      if (focus) [...sc.querySelectorAll('.nm-note')].find(n => n.dataset.id === focus)?.focus({ preventScroll: true });
+    }
+  }
 }
 
 function more(clip, track, sel, isDrums) {
@@ -151,7 +162,18 @@ function roll(clip, track, sel) {
       role: 'button', tabindex: 0, 'aria-label': `${noteName(n.pitch)} at beat ${r3(n.start)}${n.flag ? ', low confidence' : ''}`,
     }, n.length * S.ezoom > 28 ? noteName(n.pitch) : '');
     el.append(h('div.nm-nh'));
-    el.addEventListener('pointerdown', e => noteDown(e, n, el, clip));
+    el.addEventListener('pointerdown', e => {
+      el.focus({ preventScroll: true });
+      noteDown(e, n, el, clip);
+    });
+    el.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (!e.shiftKey) S.selNotes.clear();
+      if (S.selNotes.has(n.id)) S.selNotes.delete(n.id); else S.selNotes.add(n.id);
+      renderEditor(document.getElementById('v-editor'));
+    });
     el.addEventListener('dblclick', e => { e.stopPropagation(); S.selNotes.delete(n.id); run(() => act('pianoroll:delete', 'note.remove', { clip: clip.id, notes: n.id })); });
     grid.append(el);
     notesEl.push(el);
@@ -208,7 +230,7 @@ function roll(clip, track, sel) {
   // centre on the notes the first time
   // centre on the notes whenever a different clip is opened; keep the view while editing the same one
   requestAnimationFrame(() => {
-    if (S.rollFor === clip.id) return;
+    if (!scroll.isConnected || S.rollFor === clip.id) return;
     S.rollFor = clip.id;
     const ps = (clip.notes || []).map(n => n.pitch);
     const mid = ps.length ? (Math.max(...ps) + Math.min(...ps)) / 2 : 60;

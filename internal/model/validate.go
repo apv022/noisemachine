@@ -122,6 +122,9 @@ func finite(xs ...float64) bool {
 func (p *Project) Validate() error {
 	var errs []string
 	bad := func(f string, a ...any) { errs = append(errs, fmt.Sprintf(f, a...)) }
+	if len(p.Lyrics) > 4096 {
+		bad("lyrics exceed 4096 bytes")
+	}
 	if len(p.Name) > MaxNameLen {
 		bad("name too long")
 	}

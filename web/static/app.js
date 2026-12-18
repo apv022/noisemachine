@@ -4,6 +4,7 @@ import { Audio } from './audio.js';
 import { S, h, clear, fmtPos, secToBeat, beatToSec, NOTE_NAMES, bus, emit, findClip } from './state.js';
 import { renderArrange, arrangeKey } from './arrange.js';
 import { renderEditor, editorKey } from './editor.js';
+import { renderGuided, recording } from './guided.js';
 import { renderCapture } from './capture.js';
 import { renderMixer, tickMeters } from './mixer.js';
 import { renderInspector } from './inspector.js';
@@ -74,6 +75,7 @@ export function renderView() {
   const keep = pane.querySelector('.nm-scroll');
   const sx = keep ? keep.scrollLeft : 0, sy = keep ? keep.scrollTop : 0;
   switch (S.view) {
+    case 'guided': renderGuided(pane); break;
     case 'arrange': renderArrange(pane); break;
     case 'editor': renderEditor(pane); break;
     case 'capture': renderCapture(pane); break;
@@ -108,9 +110,18 @@ export function select(kind, id, track) {
   if (id) document.querySelectorAll(`[data-id="${CSS.escape(id)}"]`).forEach(e => e.setAttribute('data-selected', ''));
 }
 
+export function trackSettings(id) {
+  select('track', id, id);
+  if (matchMedia('(max-width:960px)').matches) document.body.classList.add('nm-show-inspector');
+  $('inspector').scrollTop = 0;
+}
+
 export function setView(v) {
   if (v === 'inspector') { document.body.classList.toggle('nm-show-inspector'); return; }
   document.body.classList.remove('nm-show-inspector');
+  if (recording() && v !== 'guided') { toast('Finish or cancel the take first.'); return; }
+  if (S.view !== 'guided') S.fullView = S.view;
+  document.body.classList.toggle('guided', v === 'guided');
   S.view = v;
   document.querySelectorAll('.nm-tabs [role=tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === v)));
   document.querySelectorAll('.nm-pane').forEach(p => { p.hidden = p.dataset.pane !== v; });
@@ -120,13 +131,13 @@ export function setView(v) {
 
 function savePrefs() {
   try {
-    localStorage.setItem('nm-prefs', JSON.stringify({ view: S.view, zoom: S.zoom, ezoom: S.ezoom, grid: S.grid, editClip: S.editClip, cursor: S.cursor, autoLane: S.autoLane }));
+    localStorage.setItem('nm-prefs', JSON.stringify({ view: S.view, fullView: S.fullView, guideStep: S.guideStep, zoom: S.zoom, ezoom: S.ezoom, grid: S.grid, editClip: S.editClip, cursor: S.cursor, autoLane: S.autoLane }));
   } catch (_) { /* private mode */ }
 }
 function loadPrefs() {
   try {
     const p = JSON.parse(localStorage.getItem('nm-prefs') || '{}');
-    Object.assign(S, { view: p.view || 'arrange', zoom: p.zoom || 28, ezoom: p.ezoom || 96, grid: p.grid || 0.25, editClip: p.editClip || null, cursor: p.cursor || 0, autoLane: p.autoLane || {} });
+    Object.assign(S, { view: p.view || 'arrange', fullView: p.fullView, guideStep: p.guideStep || 0, zoom: p.zoom || S.zoom, ezoom: p.ezoom || 96, grid: p.grid || 0.25, editClip: p.editClip || null, cursor: p.cursor || 0, autoLane: p.autoLane || {} });
   } catch (_) { /* ignore */ }
 }
 
@@ -217,6 +228,9 @@ function wireTop() {
   };
   $('btn-help').onclick = () => $('help').showModal();
   $('help-close').onclick = () => $('help').close();
+  document.querySelector('.nm-tabs a')?.addEventListener('click', e => {
+    if (recording()) { e.preventDefault(); toast('Finish or cancel the take first.'); }
+  });
   document.querySelectorAll('.nm-tabs [role=tab]').forEach(b => { b.onclick = () => setView(b.dataset.view); });
   for (const k of enumOf('project.set', 'key')) $('key').append(h('option', null, k));
   for (const s of enumOf('project.set', 'scale')) $('scale').append(h('option', null, s));
@@ -232,7 +246,7 @@ function typing(e) {
   return t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
 }
 function onKey(e) {
-  if (typing(e)) return;
+  if (typing(e) || recording()) return;
   if (document.querySelector('dialog[open]')) return;
   const mod = e.ctrlKey || e.metaKey;
   if (e.key === ' ') {

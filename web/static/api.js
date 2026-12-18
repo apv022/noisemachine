@@ -168,3 +168,10 @@ export function enumOf(command, param) {
   const p = c && (c.params || []).find(x => x.name === param);
   return (p && p.enum) || [];
 }
+
+// Project discovery runs before there is an editor or a project revision.
+export async function projectRequest(action, folder, name) {
+  const result = await post('/api/v1/projects', {action, folder, name});
+  if (result.error) throw Error(result.error.message || result.error);
+  return result;
+}

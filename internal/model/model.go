@@ -25,6 +25,7 @@ type Project struct {
 	Format         string         `json:"format"`
 	Version        int            `json:"version"`
 	Name           string         `json:"name"`
+	Lyrics         string         `json:"lyrics,omitempty"`
 	Revision       int64          `json:"revision"`
 	SampleRate     int            `json:"sampleRate"`
 	Tempo          float64        `json:"tempo"`

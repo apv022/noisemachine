@@ -30,8 +30,8 @@ func init() {
 				"sections": p.Sections, "markers": p.Markers, "dir": c.E.Store.Dir, "missingAssets": c.E.Store.MissingAssets(p)}, nil
 		}})
 	Register(&Command{Name: "project.set", Summary: "Set song-wide settings", Mutates: true,
-		UI: []string{"transport:tempo", "transport:timesig", "transport:swing", "transport:key", "transport:scale", "project:name", "settings:latency"},
-		Params: []Param{pStr("name", "Project name"), pNum("tempo", "Tempo in BPM", 20, 400), pInt("timeSigNum", "Beats per bar", 1, 16),
+		UI: []string{"transport:tempo", "transport:timesig", "transport:swing", "transport:key", "transport:scale", "project:name", "settings:latency", "guide:lyrics"},
+		Params: []Param{pStr("name", "Project name"), pStr("lyrics", "Song lyrics (up to 4096 UTF-8 bytes)"), pNum("tempo", "Tempo in BPM", 20, 400), pInt("timeSigNum", "Beats per bar", 1, 16),
 			pEnum("timeSigDen", "Beat unit", "2", "4", "8", "16"), pNum("swing", "Swing amount for off-beat 16ths", 0, 0.75),
 			pEnum("key", "Key root", model.NoteNames...), pEnum("scale", "Scale for snapping and generators", scaleNames()...),
 			pInt("sampleRate", "Project sample rate", 8000, 192000), pInt("seed", "Random seed for reproducible variations and textures", 0, 1e9),
@@ -40,6 +40,9 @@ func init() {
 			a, p := c.Args, c.P
 			if a.Has("name") {
 				p.Name = strings.TrimSpace(a.String("name"))
+			}
+			if a.Has("lyrics") {
+				p.Lyrics = a.String("lyrics")
 			}
 			if a.Has("tempo") {
 				p.Tempo = a.Float("tempo")
@@ -149,7 +152,7 @@ func init() {
 	Register(&Command{Name: "redo", Summary: "Redo the last undone change", Mutates: true, NoUndo: true, UI: []string{"edit:redo", "key:ctrl+shift+z"}})
 	Register(&Command{Name: "history.list", Summary: "List undo and redo steps", UI: []string{"edit:history"},
 		Run: func(c *Ctx) (any, error) { return c.E.HistoryList(), nil }})
-	Register(&Command{Name: "batch", Summary: "Apply several changes atomically as one undo step", Mutates: true,
+	Register(&Command{Name: "batch", UI: []string{"guide:beat"}, Summary: "Apply several changes atomically as one undo step", Mutates: true,
 		Params:  []Param{req(pJSON("ops", `List of {"command":..., "args":{...}}. Later steps can use "$N.field" to refer to step N's result.`)), pStr("label", "Undo label")},
 		Example: `noisemachine batch --ops '[{"command":"track.add","args":{"kind":"instrument","instrument":"bass"}},{"command":"clip.add","args":{"track":"$0.id","start":0,"length":4}}]'`,
 		Run:     runBatch})

@@ -81,6 +81,8 @@ func Run(args []string, static fs.FS) int {
 	case "version", "--version":
 		fmt.Fprintf(g.stdout, "noisemachine %s (api %s, project format %d)\n", core.Version, core.APIVersion, 1)
 		return ExitOK
+	case "projects":
+		return g.projects(rest[1:])
 	case "init":
 		return g.cmdInit(rest[1:])
 	case "serve":
@@ -867,8 +869,9 @@ func usage(w io.Writer) {
 	fmt.Fprint(w, `noisemachine — offline music workstation (web UI + CLI on one command layer)
 
 usage:
+  noisemachine projects [list|create NAME|root DIR|add DIR|open DIR|inspect DIR|rename DIR NAME]
   noisemachine init DIR [--name NAME]          create a project folder
-  noisemachine serve [-C DIR] [--addr 127.0.0.1:7777] [--no-open]
+  noisemachine serve [-C DIR] [--addr 127.0.0.1:7788] [--no-open]
                                                start the web UI for a project
   noisemachine <group> <action> [--param value ...]
                                                run any command (see capabilities)
@@ -1019,18 +1022,24 @@ func (g *globals) cmdInit(args []string) int {
 }
 
 func (g *globals) cmdServe(args []string) int {
-	addr := "127.0.0.1:7777"
+	launcher := false
+	addr := "127.0.0.1:7788"
+	explicitAddr := false
 	allowRemote, open := false, true
 	for i := 0; i < len(args); i++ {
 		a := args[i]
 		switch {
 		case a == "--addr" && i+1 < len(args):
+			explicitAddr = true
 			i++
 			addr = args[i]
 		case strings.HasPrefix(a, "--addr="):
+			explicitAddr = true
 			addr = strings.TrimPrefix(a, "--addr=")
 		case a == "--allow-remote":
 			allowRemote = true
+		case a == "--projects":
+			launcher = true
 		case a == "--no-open":
 			open = false
 		case (a == "-C" || a == "--project") && i+1 < len(args):
@@ -1046,6 +1055,13 @@ func (g *globals) cmdServe(args []string) int {
 		}
 	}
 	dir, err := g.projectDir()
+	if launcher || (err != nil && g.project == "") {
+		if allowRemote {
+			fmt.Fprintln(g.stderr, "Projects is loopback only")
+			return ExitUsage
+		}
+		return g.launchProjects(addr, explicitAddr, open)
+	}
 	if err != nil {
 		fmt.Fprintln(g.stderr, "error:", err)
 		return ExitUsage
@@ -1071,7 +1087,7 @@ func (g *globals) cmdServe(args []string) int {
 	}
 	if err := sv.Start(); err != nil {
 		// port busy: fall back to any free loopback port
-		if strings.Contains(err.Error(), "address already in use") && addr == "127.0.0.1:7777" {
+		if strings.Contains(err.Error(), "address already in use") && !explicitAddr {
 			sv, _ = server.New(e, s, server.Options{Addr: "127.0.0.1:0", Static: g.staticFS})
 			err = sv.Start()
 		}

@@ -44,6 +44,7 @@ func readJSON(path string, v any) bool {
 func main() {
 	equiv := flag.String("equiv", "", "equivalence-report.json")
 	demoA := flag.String("demoa", "", "demo-a-report.json")
+	guided := flag.String("guided", "", "guided-report.json (optional)")
 	smoke := flag.String("smoke", "", "smoke-report.json (optional)")
 	trace := flag.String("trace", "", "NM_TRACE file from demo B")
 	flag.Parse()
@@ -105,6 +106,10 @@ func main() {
 	if readJSON(*smoke, &sm) {
 		addActs(sm.UIActs)
 	}
+	var guide struct{ UIActs []act }
+	if readJSON(*guided, &guide) {
+		addActs(guide.UIActs)
+	}
 	cliSeen := map[string]bool{}
 	if *trace != "" {
 		if f, err := os.Open(*trace); err == nil {
@@ -132,7 +137,7 @@ func main() {
 	b.WriteString("Columns:\n\n")
 	b.WriteString("- **UI controls**: UI ids that call this command (`web/static/*.js`). `go test ./web` fails if a UI call has no command or a declared id has no control.\n")
 	b.WriteString("- **Same result via UI and CLI**: operations in `tests/browser/equivalence.mjs` that ran through the real UI control and through the CLI from the same starting project, with normalized project state compared after each.\n")
-	b.WriteString("- **Ran in a browser test**: UI ids seen succeeding in demo A, the equivalence run or the smoke tests.\n")
+	b.WriteString("- **Ran in a browser test**: UI ids seen succeeding in demo A, Guided mode, the equivalence run or the smoke tests.\n")
 	b.WriteString("- **Ran in demo B (CLI)**: the command succeeded in `scripts/demo-b.sh` (batches count each step).\n\n")
 	b.WriteString("| Command | UI controls | Same result via UI and CLI | Ran in a browser test | Ran in demo B (CLI) |\n|---|---|---|---|---|\n")
 	keys := func(m map[string]bool) []string {

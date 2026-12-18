@@ -8,7 +8,7 @@ export const S = {
   selNotes: new Set(),
   editClip: null,          // clip open in the note editor
   cursor: 0,               // playhead beat when stopped
-  zoom: 28,                // arrange px per beat
+  zoom: innerWidth >= 1200 ? Math.round((innerWidth - 560) / 18) : 28,                // arrange px per beat
   ezoom: 96,               // editor px per beat
   grid: 0.25,              // beats
   autoLane: {},            // track id -> automation param shown

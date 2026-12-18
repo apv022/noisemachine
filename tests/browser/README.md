@@ -63,3 +63,14 @@ Run `NM=/tmp/nm node move-hit.mjs` from this directory with the browser setup ab
 The 480–780 ms selection overlaps its destination in both moves. Both channels outside the affected span must match exactly. Inside it, the shifted samples and vacated silence may differ by up to two 24-bit steps because dither follows output time. The later move must survive reopening and produce byte-identical UI and CLI mix and stem WAVs. Moving through either surrounding tone or past an edge must fail without a revision change.
 
 `go test ./internal/render -run TestHitMove` also checks a nonzero source offset, tempo change and disjoint moves. At 44.1 kHz a 101 ms shift rounds to 4454 frames (0.0023 ms short). These tests measure isolated events with quiet cuts. They do not assess clicks on continuous recordings, phase coherence of overlapping sources or general time stretching.
+
+
+### Guided mode and screen sizes
+
+Run `NM=/tmp/nm node guided.mjs` here. The test prints its temporary folder and saves screenshots, the local project, render files and the UI command log. The first microphone uses the generated hum fixture. A second browser uses a 430 Hz synthetic tone to measure pitch correction in exported preview PCM. It also checks a WAV import, note repair and undo, uninterrupted playback across modes, lyrics, mix, reload and playback of a 24-bit stereo WAV. See the [walkthrough](../../README.md#a-first-song-in-guided-mode).
+
+Run `NM=/tmp/nm node layout.mjs` for 1440, 1920 and 390 pixel viewports, touch access to track settings and pointer and keyboard piano roll focus and scroll regression tests. On a disposable host with ports 7777 and 7788 initially free, run `NM=/tmp/nm python3 ../../scripts/port-check.py` to test coexistence, fallback, explicit addresses and unchanged saved settings.
+
+Pass `-guided /tmp/songwriting-…/guided-report.json` from the successful run to `go run ./tools/covmatrix` along with the usual reports.
+
+Run `NM=/path/to/noisemachine node projects.mjs` for Projects. It sets a disposable home and config directory, creates a project through the launcher, imports the synthetic hook, renames it, restarts, exports and checks the displayed mix path. It checks an existing external project, removal from Recent, root changes and the equivalent CLI operations. The printed temporary folder holds desktop and phone screenshots.

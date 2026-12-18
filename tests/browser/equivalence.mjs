@@ -320,6 +320,9 @@ try {
   await op('drop WAV on a lane', 'timeline:drop-asset', 'asset.import + clip.add', async () => {
     const lane = (await page.evaluateHandle(() => document.querySelector('.nm-thead[data-id="t3"]').parentElement.querySelector('.nm-lane'))).asElement();
     const bb = await lane.boundingBox();
+    // The timeline can extend beyond the viewport at desktop zoom.
+    const right = await page.$eval('#v-arrange .nm-scroll', el => el.getBoundingClientRect().right);
+    const dropX = Math.min(bb.x + bb.width * 0.6, right - 80);
     await step(page, 'drop', () => page.evaluate((b64, x, y) => {
       const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
       const dt = new DataTransfer();
@@ -327,7 +330,7 @@ try {
       const el = document.elementFromPoint(x, y).closest('.nm-lane');
       el.dispatchEvent(new DragEvent('dragover', { dataTransfer: dt, bubbles: true, clientX: x, clientY: y }));
       el.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, clientX: x, clientY: y }));
-    }, wavB64, bb.x + bb.width * 0.6, bb.y + bb.height / 2));
+    }, wavB64, dropX, bb.y + bb.height / 2));
     await sleep(300);
   }, async () => {
     const st = await ui();

@@ -2,10 +2,10 @@
 // takes and automation lanes.
 import { act, upload } from './api.js';
 import { S, h, clear, barBeats, snap, songEnd, findTrack, findClip, fmtPos, r3, bus, emit } from './state.js';
-import { run, select, seek, toast, setView, refresh } from './app.js';
+import { run, trackSettings, select, seek, toast, setView, refresh } from './app.js';
 
 const HEAD = 176;     // track header width
-const ROW = 64;       // track row height
+const ROW = 80;       // track row height
 const AUTO_ROW = 56;
 let asnap = 1;        // arrange snap in beats (0 = off)
 let playheadEl = null;
@@ -17,7 +17,7 @@ export function renderArrange(pane) {
   const p = S.p;
   clear(pane);
   const end = songEnd();
-  const width = HEAD + end * S.zoom + 200;
+  const width = Math.max(pane.clientWidth, HEAD + end * S.zoom + 200);
   const bb = barBeats();
 
   // toolbar: the common path first, the rest in a disclosure
@@ -33,6 +33,10 @@ export function renderArrange(pane) {
     h('button.ui-button', { 'data-size': 'sm', title: 'Add a section starting at the playhead', onclick: addSection }, 'Section'),
     h('label.nm-inline', null, 'Snap ', h('select.ui-select', { onchange: e => { asnap = parseFloat(e.target.value); } },
       [['Bar', bb], ['Beat', 1], ['1/8', 0.5], ['1/16', 0.25], ['Off', 0]].map(([l, v]) => h('option', { value: v, selected: v === asnap }, l)))),
+    h('button.ui-button', { 'data-size': 'sm', onclick: () => {
+      S.zoom = Math.max(6, Math.min(200, (pane.clientWidth - HEAD - 28) / Math.max(4, end - 4 * bb)));
+      renderArrange(pane);
+    } }, 'Fit song'),
     h('span.nm-zoom', { role: 'group', 'aria-label': 'Zoom' },
       h('button.ui-button', { 'data-size': 'sm', 'data-variant': 'quiet', 'aria-label': 'Zoom out', onclick: () => { S.zoom = Math.max(6, S.zoom / 1.4); renderArrange(pane); } }, '−'),
       h('button.ui-button', { 'data-size': 'sm', 'data-variant': 'quiet', 'aria-label': 'Zoom in', onclick: () => { S.zoom = Math.min(200, S.zoom * 1.4); renderArrange(pane); } }, '+')),
@@ -120,6 +124,7 @@ function trackRow(t, width) {
   const row = h('div.nm-trow', { dataset: { track: t.id, kind: t.kind }, style: { width: width + 'px', height: ROW + 'px' } });
   const inst = t.instrument ? t.instrument.type : t.kind;
   const head = h('div.nm-thead', { style: { width: HEAD + 'px', '--tc': t.color || '' }, dataset: { id: t.id }, onclick: e => { if (!e.target.closest('button,input')) select('track', t.id, t.id); } },
+    h('button.nm-settings', { title: 'Track settings', 'aria-label': 'Settings for ' + t.name, onclick: () => trackSettings(t.id) }, 'Settings'),
     h('div.nm-tname', { title: 'Double-click to rename', ondblclick: () => rename(t) }, t.name),
     h('div.nm-tsub', null, inst + (t.instrument && t.instrument.preset ? ' · ' + t.instrument.preset.split('/').pop() : '')),
     h('div.nm-tbtns', null,

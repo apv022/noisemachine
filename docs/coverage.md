@@ -8,20 +8,20 @@ Columns:
 
 - **UI controls**: UI ids that call this command (`web/static/*.js`). `go test ./web` fails if a UI call has no command or a declared id has no control.
 - **Same result via UI and CLI**: operations in `tests/browser/equivalence.mjs` that ran through the real UI control and through the CLI from the same starting project, with normalized project state compared after each.
-- **Ran in a browser test**: UI ids seen succeeding in demo A, the equivalence run or the smoke tests.
+- **Ran in a browser test**: UI ids seen succeeding in demo A, Guided mode, the equivalence run or the smoke tests.
 - **Ran in demo B (CLI)**: the command succeeded in `scripts/demo-b.sh` (batches count each step).
 
 | Command | UI controls | Same result via UI and CLI | Ran in a browser test | Ran in demo B (CLI) |
 |---|---|---|---|---|
 | `asset.analyze` | `library:analyze` | — | — | — |
-| `asset.import` | `capture:drop-wav` `capture:import-wav` `capture:upload-take` `sampler:drop-wav` `timeline:drop-asset` | — | `capture:upload-take` `timeline:drop-asset` | yes |
+| `asset.import` | `capture:drop-wav` `capture:import-wav` `capture:upload-take` `sampler:drop-wav` `timeline:drop-asset` | — | `capture:import-wav` `capture:upload-take` `timeline:drop-asset` | yes |
 | `asset.list` | `library:assets` | — | `library:assets` | — |
 | `asset.remove` | `library:remove` | — | — | — |
 | `automation.add-point` | `automation:click-point` `automation:point-form` | — | `automation:point-form` | yes |
 | `automation.clear` | `automation:clear` | yes: clear automation lane | `automation:clear` | — |
 | `automation.remove-point` | `automation:delete-point` | yes: delete automation point (right-click) | `automation:delete-point` | — |
 | `automation.set` | `automation:draw` | — | — | — |
-| `batch` | CLI/API only | — | — | yes |
+| `batch` | `guide:beat` | — | `guide:beat` | yes |
 | `catalog.list` | `app:catalog` | — | `app:catalog` | — |
 | `clip.add` | `timeline:drop-asset` `timeline:new-clip` | — | `timeline:drop-asset` `timeline:new-clip` | yes |
 | `clip.duplicate` | `key:ctrl+d` `timeline:duplicate` | yes: duplicate clip (Ctrl+D) | `key:ctrl+d` | — |
@@ -29,7 +29,7 @@ Columns:
 | `clip.move-hit` | `clip:clear-hit` `clip:move-hit` | yes: move isolated hit and compare exports; clear hit move | `clip:clear-hit` `clip:move-hit` | — |
 | `clip.quantize` | `key:q` `pianoroll:quantize` | yes: quantize selection (Q) | `key:q` | — |
 | `clip.remove` | `key:delete` `timeline:delete-clip` | yes: delete clip (Delete) | `key:delete` | — |
-| `clip.set` | `clip:color` `clip:fade-handles` `clip:gain` `clip:length-drag` `clip:loop` `clip:mute` `clip:pitch-amount` `clip:pitch-markers` `clip:pitch-mode` `clip:pitch-scale` `clip:pitch-target` `clip:pitch` `clip:rename` `clip:reverse` `clip:swing` `clip:transpose` `clip:tune-end` `clip:tune-start` | yes: audio clip gain −3 dB; audio clip fade in 0.05 s; audio clip reverse; return audio clip forward; set tuning target A4; set tuning strength; tune to project scale; override scale on clip; set tuning region start; set tuning region end; mark individual notes; set note targets | `clip:fade-handles` `clip:gain` `clip:length-drag` `clip:pitch-amount` `clip:pitch-markers` `clip:pitch-mode` `clip:pitch-scale` `clip:pitch-target` `clip:rename` `clip:reverse` `clip:tune-end` `clip:tune-start` | yes |
+| `clip.set` | `clip:color` `clip:fade-handles` `clip:gain` `clip:length-drag` `clip:loop` `clip:mute` `clip:pitch-amount` `clip:pitch-markers` `clip:pitch-mode` `clip:pitch-scale` `clip:pitch-target` `clip:pitch` `clip:rename` `clip:reverse` `clip:swing` `clip:transpose` `clip:tune-end` `clip:tune-start` `guide:tune` | yes: audio clip gain −3 dB; audio clip fade in 0.05 s; audio clip reverse; return audio clip forward; set tuning target A4; set tuning strength; tune to project scale; override scale on clip; set tuning region start; set tuning region end; mark individual notes; set note targets | `clip:fade-handles` `clip:gain` `clip:length-drag` `clip:pitch-amount` `clip:pitch-markers` `clip:pitch-mode` `clip:pitch-scale` `clip:pitch-target` `clip:rename` `clip:reverse` `clip:tune-end` `clip:tune-start` `guide:tune` | yes |
 | `clip.split` | `key:s` `timeline:split` | yes: split clip at playhead (S); split audio at playhead | `key:s` | — |
 | `clip.transpose` | `pianoroll:snap-key` `pianoroll:transpose` | yes: transpose clip +1 | `pianoroll:snap-key` `pianoroll:transpose` | yes |
 | `clip.trim` | `clip:trim-end` `clip:trim-start` `timeline:trim-handles` | yes: trim audio clip start (handle); trim exact audio start; trim exact audio end | `clip:trim-end` `clip:trim-start` `timeline:trim-handles` | — |
@@ -69,7 +69,7 @@ Columns:
 | `preset.list` | `fx:preset` `instrument:preset` | — | `fx:preset` `instrument:preset` | — |
 | `preset.save` | `fx:save-preset` `instrument:save-preset` | yes: save preset (prompt) | `instrument:save-preset` | — |
 | `project.info` | CLI/API only | — | — | yes |
-| `project.set` | `project:name` `settings:latency` `transport:key` `transport:scale` `transport:swing` `transport:tempo` `transport:timesig` | yes: tempo 100; swing 0.2; key E | `settings:latency` `transport:key` `transport:scale` `transport:swing` `transport:tempo` | yes |
+| `project.set` | `guide:lyrics` `project:name` `settings:latency` `transport:key` `transport:scale` `transport:swing` `transport:tempo` `transport:timesig` | yes: tempo 100; swing 0.2; key E | `guide:lyrics` `settings:latency` `transport:key` `transport:scale` `transport:swing` `transport:tempo` | yes |
 | `record.add-take` | `capture:keep-take` | — | `capture:keep-take` | yes |
 | `record.capture` | `capture:record` | — | — | — |
 | `record.measure-latency` | `capture:measure-latency` | — | — | — |
@@ -78,7 +78,7 @@ Columns:
 | `render.ab` | `fx:ab` | — | — | — |
 | `render.export` | `export:render` | yes: render export mix | `export:render` | yes |
 | `render.list` | `export:list` | — | `export:list` | — |
-| `render.preview` | `capture:audition` `pianoroll:audition` `transport:play` | — | — | yes |
+| `render.preview` | `capture:audition` `guide:listen` `pianoroll:audition` `transport:play` | — | `guide:listen` `transport:play` | yes |
 | `section.add` | `arrange:add-section` | yes: add section | `arrange:add-section` | yes |
 | `section.duplicate` | `arrange:duplicate-section` | — | `arrange:duplicate-section` | yes |
 | `section.remove` | `arrange:remove-section` | yes: remove section | `arrange:remove-section` | — |
@@ -101,6 +101,6 @@ Columns:
 | `zone.remove` | `sampler:zone-remove` | yes: remove sampler zone | `sampler:zone-remove` | — |
 | `zone.set` | `sampler:zone-edit` | yes: sampler zone gain −4 dB | `sampler:zone-edit` | — |
 
-**Totals:** 87 commands; 83 have UI controls; 72 were run through the UI in a browser test; 50 were checked UI-vs-CLI operation by operation; 28 ran in demo B; 61 were exercised both in the browser and from the CLI.
+**Totals:** 87 commands; 84 have UI controls; 74 were run through the UI in a browser test; 50 were checked UI-vs-CLI operation by operation; 28 ran in demo B; 63 were exercised both in the browser and from the CLI.
 
-**UI controls not yet driven by a browser test:** `asset.analyze`, `asset.remove`, `automation.set`, `device.list`, `job.cancel`, `playback.clients`, `record.capture`, `record.measure-latency`, `render.ab`, `render.preview`, `take.select`.
+**UI controls not yet driven by a browser test:** `asset.analyze`, `asset.remove`, `automation.set`, `device.list`, `job.cancel`, `playback.clients`, `record.capture`, `record.measure-latency`, `render.ab`, `take.select`.

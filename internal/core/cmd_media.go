@@ -303,9 +303,9 @@ func init() {
 		def(pBool("metronome", "Include metronome clicks"), false), def(pBool("bypassFx", "Bypass every insert"), false)}
 
 	Register(&Command{Name: "render.preview", Group: "render", Summary: "Render an audible preview to renders/preview.wav (headless, no browser needed)", Long: true,
-		UI: []string{"transport:play", "pianoroll:audition", "capture:audition"},
+		UI: []string{"transport:play", "pianoroll:audition", "capture:audition", "guide:listen"},
 		Params: append(append([]Param{}, renderParams...),
-			pID("withSource", "MIDI clip whose source take is mixed in for audition against the raw audio"),
+			pID("onlyClip", "Preview just this clip, independent of track mute and solo"), pBool("untuned", "Bypass pitch correction in the isolated preview"), pID("withSource", "MIDI clip whose source take is mixed in for audition against the raw audio"),
 			def(pNum("sourceGain", "Gain (dB) for the audition take", -60, 12), -3.0),
 			def(pBool("play", "Also play it: on the attached browser client(s), else on a local playback helper"), false),
 			pStr("client", "Playback client id (default: all)"), def(pStr("name", "Output file name under renders/"), "preview.wav")),
@@ -314,6 +314,29 @@ func init() {
 			opt, err := renderOptions(c)
 			if err != nil {
 				return nil, err
+			}
+			preview := c.P
+			if id := c.Args.String("onlyClip"); id != "" {
+				if c.Args.Has("withSource") || len(opt.Solo)+len(opt.Mute) > 0 {
+					return nil, Errf("invalid", "isolated preview cannot mix other tracks")
+				}
+				preview = c.P.Clone()
+				cl, t := preview.FindClip(id)
+				if cl == nil {
+					return nil, Errf("not_found", "no clip %q", id)
+				}
+				if c.Args.Bool("untuned") {
+					cl.PitchAmount = 0
+				}
+				cl.Muted = false
+				t.Mute, t.Solo = false, false
+				t.Output = "master"
+				t.Clips = []*model.Clip{cl}
+				t.Sends = nil
+				preview.Tracks = []*model.Track{t}
+				opt.StartBeat, opt.EndBeat = cl.Start, cl.End()
+			} else if c.Args.Bool("untuned") {
+				return nil, Errf("invalid", "untuned requires onlyClip")
 			}
 			if id := c.Args.String("withSource"); id != "" {
 				cl, _ := c.P.FindClip(id)
@@ -337,7 +360,7 @@ func init() {
 				return nil, Errf("unwritable", "cannot write %s: %v", rel(c, path), err)
 			}
 			sink := render.NewFileSink(w, nil)
-			res, err := render.Render(c.Context, c.P, c.loader(), opt, sink)
+			res, err := render.Render(c.Context, preview, c.loader(), opt, sink)
 			if err != nil {
 				sink.Abort()
 				return nil, renderErr(err)

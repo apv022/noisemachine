@@ -25,7 +25,7 @@ More: [capture](site/assets/screens/capture.png), [export](site/assets/screens/e
 ```sh
 go build -o noisemachine ./cmd/noisemachine     # Go 1.22 or newer; ~13.6 MB binary
 ./noisemachine init mysong
-./noisemachine serve -C mysong                  # opens http://127.0.0.1:7777 in your browser
+./noisemachine serve -C mysong                  # opens http://127.0.0.1:7788 in your browser
 ```
 
 The same project from the terminal, with no browser:
@@ -39,6 +39,40 @@ The same project from the terminal, with no browser:
 ```
 
 While `serve` is running, CLI commands go through it and the open browser tab updates live. Add `--local` to work on the folder directly.
+
+### Projects
+
+Run `./noisemachine projects` to open Projects. Plain `serve` does the same outside a project when no folder is selected. Name a song and click **Create project**. Each new folder under `~/Projects/Noise Machine` contains `project.json`, original recordings and imports in `assets/`, exports in `renders/` and private working files in `.nm/`. Nothing is synced by the app.
+
+Select **Projects** in a launched editor to return. **Rename** changes the display name only. **Remove from recent** forgets an entry without touching its files. Songs under the current root still appear under **In this folder**. Cards show the export directory and saved mix paths.
+
+```sh
+./noisemachine projects create "First song"
+./noisemachine projects list
+song="$HOME/Projects/Noise Machine/First song"
+./noisemachine projects inspect "$song"
+./noisemachine projects rename "$song" "Evening"
+./noisemachine projects open "$song"
+```
+
+Approve another root with `./noisemachine projects root "/absolute/folder"`, then refresh and switch between approved roots in the dropdown. To add just one existing project to Recent, run `./noisemachine projects add "/absolute/song"`. Neither operation moves or copies any song. Projects rejects symlinks. The root and recents are saved in the user configuration directory under `noisemachine/projects.json`.
+
+Projects only listens on loopback. It opens editors on separate free loopback ports until you stop the launcher. Browser preferences can start fresh after a restart. For a fixed editor address or an existing explicit folder, continue using `./noisemachine serve -C "$song" --addr 127.0.0.1:7788` on a free port.
+
+### A first song in Guided mode
+
+Start the blank project above and select **Guided**. **Quick tour** can be replayed. The numbered steps can be opened in any order, including from the step menu on a phone.
+
+1. **Hook** – click **Record hook**, allow microphone access, hum a short melody one note at a time and click **Keep take**. **Import WAV** also accepts a solo recording. The original is stored separately and its new track is muted when notes are found.
+2. **Compare** – play **Play original**, then **Play notes only**. A gap might be a rest or a missed note. Click a gap, choose the pitch and adjust its start and length in beats, then **Add note**. Use **Undo** to reverse the edit. **Edit on piano roll** opens detailed editing.
+3. **Sound** – choose **Guitar-like pluck** to change the sound and hear the hook. These are synthesizer presets. Changes apply to the entire instrument track. Try **Full editor** during playback, then select **Guided** to return to the same song.
+4. **Beat** – choose **Add tight drums**. The kit plays on its own first. Select **Hear together** for the combined song. Each click adds a new track. Undo before trying another kit.
+5. **Voice** – type or paste words and click **Save lyrics** (up to 4096 UTF-8 bytes). Put on headphones and click **Record vocal** to sing with the backing. Press **Keep take**. Each recording makes a new track. Use Mix to mute unwanted takes.
+6. **Tune** – check the selected audio clip. Compare **Before** with **Soft** or **Strong** and **After**. **Off** bypasses correction. The engine targets the nearest chromatic pitch within one semitone for sustained solo notes, leaving slides and unvoiced material alone. Guided settings replace existing tuning settings and cover at most the first ten seconds. Use Undo to restore earlier settings. The render-wide analysis limit is 60 seconds including padding.
+7. **Mix** – lower the vocal level and select **Play song from start** to hear the balance. **Settings** opens the full track controls. Edits are saved automatically, except unsubmitted form fields such as a lyrics draft.
+8. **Finish** – click **Reload saved song**, then **Export song WAV**. Use **Play export** to check it and **Download WAV** to keep a copy. The original export is in the project’s `renders/song-…/mix.wav` folder. To reopen after closing the server, run `./noisemachine serve -C mysong` again.
+
+The standalone server defaults to loopback port 7788. If busy, it prints the actual free loopback URL. Explicit `--addr` choices are respected. Browser preferences such as zoom and mic choice belong to the browser origin, so changing port can start with fresh preferences. Project settings, lyrics, audio and edits live in the project folder. There is no account or remote analysis service.
 
 ### Acceptance demos
 

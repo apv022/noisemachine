@@ -135,7 +135,7 @@ func init() {
 			return moved, nil
 		}})
 	Register(&Command{Name: "clip.set", Summary: "Edit clip properties (length, loop, gain, fades, transpose, swing, reverse, pitch)", Mutates: true,
-		UI: []string{"clip:rename", "clip:length-drag", "clip:loop", "clip:gain", "clip:fade-handles", "clip:transpose", "clip:swing", "clip:reverse", "clip:pitch", "clip:pitch-target", "clip:pitch-mode", "clip:pitch-markers", "clip:pitch-scale", "clip:pitch-amount", "clip:tune-start", "clip:tune-end", "clip:mute", "clip:color"},
+		UI: []string{"clip:rename", "clip:length-drag", "clip:loop", "clip:gain", "clip:fade-handles", "clip:transpose", "clip:swing", "clip:reverse", "clip:pitch", "clip:pitch-target", "clip:pitch-mode", "clip:pitch-markers", "clip:pitch-scale", "clip:pitch-amount", "clip:tune-start", "clip:tune-end", "guide:tune", "clip:mute", "clip:color"},
 		Params: []Param{req(pID("clip", "Clip id")), pStr("name", "Name"), pBeats("length", "Length"), pBeats("loopLength", "Loop the first N beats (0 = off)"),
 			pInt("transpose", "Semitones (MIDI)", -48, 48), pNum("swing", "Clip swing (-1 = project)", -1, 0.75), pNum("gain", "Clip gain dB (audio)", -48, 24),
 			pNum("fadeIn", "Fade in seconds", 0, 600), pNum("fadeOut", "Fade out seconds", 0, 600), pBool("reverse", "Play reversed (audio)"),

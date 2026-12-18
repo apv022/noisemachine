@@ -1,0 +1,13 @@
+body.ui { background:var(--ui-bg,#15151b); color:var(--ui-text,#eee); overflow:auto; }
+main { margin:auto; max-width:52rem; padding:clamp(1rem,5vw,4rem) 1.2rem; overflow-wrap:anywhere; }
+strong { color:var(--ui-accent); letter-spacing:.15em; font-size:.8rem; }
+h1 { font-size:2.5rem; margin:.4em 0; }
+h2 { margin-top:2rem; }
+h3 { font-size:1.1rem; margin:0; }
+p { color:var(--ui-muted); margin:.6rem 0; }
+article,details { padding:1rem; border:1px solid var(--ui-border); border-radius:.8rem; margin:1rem 0; background:var(--ui-surface); }
+form,section,label { display:flex; gap:.6rem; align-items:center; flex-wrap:wrap; }
+select,input { min-width:0; flex:1; }
+select.ui-select { max-width:100%; }
+summary { cursor:pointer; }
+#error { color:#ffad99; }
