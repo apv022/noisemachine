@@ -26,12 +26,12 @@ func main() {
 				continue
 			}
 			switch s := strings.TrimSpace(c[3]); s {
-			case "have", "partial", "left", "out":
+			case "have", "partial", "branch", "left", "out":
 				n[s]++
 				total[s]++
 			}
 		}
-		fmt.Printf("%-26s have %3d  partial %3d  left %3d  out %3d\n", filepath.Base(f), n["have"], n["partial"], n["left"], n["out"])
+		fmt.Printf("%-26s have %3d  partial %3d  branch %3d  left %3d  out %3d\n", filepath.Base(f), n["have"], n["partial"], n["branch"], n["left"], n["out"])
 	}
-	fmt.Printf("%-26s have %3d  partial %3d  left %3d  out %3d\n", "total", total["have"], total["partial"], total["left"], total["out"])
+	fmt.Printf("%-26s have %3d  partial %3d  branch %3d  left %3d  out %3d\n", "total", total["have"], total["partial"], total["branch"], total["left"], total["out"])
 }

@@ -3,10 +3,10 @@
 | Feature | Reference | Status | Notes |
 |---|---|---|---|
 | WAV 16, 24 and 32-bit float at any rate | all | have |  |
-| FLAC | all | left |  |
-| MP3, CBR and VBR | all | left |  |
-| Ogg Opus and Ogg Vorbis | all | left |  |
-| AIFF | Ardour | left |  |
+| FLAC | all | branch | wip/export; encoder tested against other tools, not connected to export |
+| MP3, CBR and VBR | all | branch | wip/export; encoder tested against other tools, not connected to export |
+| Ogg Opus and Ogg Vorbis | all | branch | wip/export; encoder tested against other tools, not connected to export |
+| AIFF | Ardour | branch | wip/export; encoder tested against other tools, not connected to export |
 | Stems, dry and processed | Ardour | have |  |
 | Stems in every format | Ardour | left |  |
 | MIDI export | all | have |  |

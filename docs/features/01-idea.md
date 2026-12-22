@@ -9,20 +9,20 @@
 | Tempo and beat detection from audio | Audacity, Ardour | left |  |
 | Tap tempo | Ardour, LMMS, Hydrogen | left |  |
 | Key detection | Audacity (Vamp) | left |  |
-| Tuner | Guitarix, x42 | left |  |
+| Tuner | Guitarix, x42 | left | pitch detector ready on wip/vocal |
 | Live play from a MIDI keyboard with sound | Ardour, LMMS | left | step input only |
 | Live play from the computer keyboard | LMMS, Hydrogen | left |  |
 | Real-time MIDI recording, overdub, replace, count-in | Ardour, LMMS, Hydrogen | left |  |
 | Piano roll: draw, move, resize, split, join, velocity | Ardour, LMMS | have |  |
-| Quantise with strength, swing and note ends | Ardour, LMMS | partial | grid only |
-| Groove templates taken from a clip | Ardour, Hydrogen | left |  |
+| Quantise with strength, swing and note ends | Ardour, LMMS | branch | wip/seq |
+| Groove templates taken from a clip | Ardour, Hydrogen | branch | wip/seq |
 | Humanise timing and velocity | Hydrogen | have |  |
-| Strum, chop, legato, fill gaps, limit length | Ardour, LMMS | left |  |
+| Strum, chop, legato, fill gaps, limit length | Ardour, LMMS | branch | wip/seq |
 | Scale highlight and snap to scale | LMMS | have |  |
-| Chord stamp and chord track | LMMS, Zrythm | left |  |
+| Chord stamp and chord track | LMMS, Zrythm | branch | wip/seq |
 | Ghost notes from other clips | LMMS | left |  |
-| Pitch bend, mod wheel, sustain, aftertouch, CC lanes | Ardour, LMMS | left |  |
-| Per-note chance, micro-timing, slide | Hydrogen, Surge XT | left |  |
+| Pitch bend, mod wheel, sustain, aftertouch, CC lanes | Ardour, LMMS | branch | wip/seq; clip data and commands, no lane editor |
+| Per-note chance, micro-timing, slide | Hydrogen, Surge XT | branch | wip/seq |
 | MIDI file import and export | all | have |  |
 | Score view | MuseScore | left |  |
 | MusicXML and LilyPond export | MuseScore, Hydrogen | left |  |

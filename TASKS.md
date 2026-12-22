@@ -1,4 +1,6 @@
-# Remaining work (ranked)
+# Remaining work
+
+The ranked plan is in [docs/HANDOFF.md](docs/HANDOFF.md#what-is-left). This page keeps the smaller open items from before the studio build. Items 3, 4, 5, 6, 7, 9 and 10 are part of that plan. Phones, Firefox and Safari in item 2 are out of scope now: Linux only.
 
 1. **Choose a license.** The repo has none, so the code is not yet open source in the legal sense. This is the owner's call.
 2. **Test on real hardware and other browsers.** A real microphone (browser and `record --device`), a MIDI keyboard, Firefox, Safari, and Android and iOS phones were not available. Record what works and fix what doesn't.

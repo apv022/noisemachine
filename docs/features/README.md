@@ -2,8 +2,8 @@
 
 What the open-source studio apps do, stage by stage, and where Noise Machine stands. Each stage has its own file so work on different areas stays separate.
 
-Status: **have** = in the app and covered by a test. **partial** = usable, with the gap named. **left** = not built. **out** = deliberately not planned, with the reason.
-`go run ./tools/featcount` prints the totals.
+Status: **have** = in the app and covered by a test. **partial** = usable, with the gap named. **branch** = written and tested on the `wip/` branch named in the notes, not on master yet; the notes say what is missing around it. **left** = not built. **out** = deliberately not planned, with the reason.
+`go run ./tools/featcount` prints the totals. When a branch is merged, move its rows to `have` or `partial`. The plan is in [HANDOFF.md](../HANDOFF.md).
 
 | File | Stage |
 |---|---|

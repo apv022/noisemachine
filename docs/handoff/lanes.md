@@ -1,0 +1,84 @@
+# The seven areas
+
+For each branch: what exists, where it stopped, what is missing, and what the finished area should contain. New files carry the area's prefix. Shared rules for all of them:
+
+- Effects and instruments register a `catalog.Kind` and a `dsp` constructor under one name. Optional interfaces are in `internal/dsp/registry.go`.
+- `Process` gets 1 to 64 frames, and must not allocate, lock or do I/O. Same input and seed, same output.
+- Tests measure sound: response, gain, latency, tail, pitch in cents, timing in ms, silence, no clicks, neutral means untouched, and a random-parameter fuzz that must stay finite and bounded.
+- An effect should cost under about 1% of a core at 48 kHz stereo. Say so where one can't.
+- Commands need a summary, parameter descriptions and an example, because the CLI and UI are generated from them.
+
+## wip/seq: notes, arranging, mixer workflow, projects
+
+**Exists.** `internal/notefx` with 14 note effects plus live versions (`arp`, `chord`, `echo`, `euclid`, `glide`, `humanize`, `length`, `octave`, `randomize`, `ratchet`, `scale`, `strum`, `transpose`, `velocity`, and following the chord track). Commands: `notefx.*`, 15 new or better `note.*` tools, `groove.*`, `control.*`, `chord.*`, `step.set`, `pattern.row-length`, genre styles in `pattern.generate`. Direct deep copy, struct diff and linked undo snapshots (`internal/model/clone.go`, `internal/core/seq_diff.go`): an edit on a 480-clip song takes about 12 ms.
+
+**Stopped** after a clean commit, between note tools and arranging.
+
+**Missing.**
+- Arrange: slip, nudge, align, ripple, cut or insert time across the song, join, crossfade and auto-crossfade, fade shape and clip gain commands, normalise by peak, RMS or loudness, strip and truncate silence, invert, mono, swap and DC, comping from takes, copy and paste across tracks, edit groups, freeze and bounce, generators (tone, noise, chirp, DTMF, click, silence, riser), tempo ramps, tap tempo, time-signature points, lock, hide, folders.
+- Launcher grid commands, writing a launch performance to the timeline, looper takes. `wip/live` plays them.
+- Mixer: groups, scenes, polarity, trim, width, automation curves, LFO shapes, recorded automation (`automation.record`, thinned points, used by `wip/live`), per-piece drum outputs, strip templates.
+- Projects: templates that sound at once, named snapshots, save as, one-file archive with safe extraction, clean-up that moves unused audio to a trash folder, import tracks from another project, timed lyrics and LRC.
+- `internal/score`: measures, ties, beams, keys and lyrics; MusicXML, LilyPond, LRC and SRT export; an SVG score for the app.
+
+## wip/inst: instruments
+
+**Exists.** `wavesynth`: three oscillators (classic, wavetable, FM, string, noise and more), unison, about 40 built-in wavetables, user wavetables through the `table` file slot or a drawn wave, two filters from a set with ladder, diode, K35, comb and formant types, envelopes, four LFOs, two drawn envelopes, two step sequencers, macros and the modulation matrix, with tests for aliasing, tuning, modulation, legato and clicks. `fm6`: six operators and 32 algorithms, and a DX7 `.syx` parser (`inst_syx.go`). `catalog.Preset` gained `Mods` and `Data`, but no command applies them yet. `inst_golden_test.go` pins the sound of the original instruments. One voice costs 0.3 to 0.4% of a core.
+
+**Stopped** right after writing `fm6` and the `.syx` parser. `fm6` passes the shared instrument tests when added to `newInstruments` in `inst_test.go`; that line was not committed. The parser has never been tested.
+
+**Missing.** Tests, presets and `fm.import` for FM. `wavetable.from-asset`. Applying preset `Mods` and `Data`. Organ, electric piano, plucks, modal bells and mallets, string machine, brass, choir, chip, 808 bass, riser and impact generator. `drumkit2` with 808, 909, CR-78, acoustic-style, trap, lo-fi and industrial kits and separate outputs (`dsp.PartsInstrument`). Sampler: velocity layers, round robin, random layers, choke, zone envelopes, loop crossfade, release triggers, better interpolation; the project fields and `dsp.SampleZone` fields exist but the sampler ignores them. Importers: SFZ, SoundFont 2, Hydrogen `.h2drumkit`, Scala tunings. `sampler.slice`. About 250 presets, matched in loudness. Old instruments must stay bit-identical.
+
+## wip/export: formats, export, tags
+
+**Exists.** `internal/codec`: streaming encoders for WAV with RF64, AIFF, FLAC in pure Go, MP3, Opus and Vorbis; decoders for all of them plus an installed ffmpeg as fallback; plain and noise-shaped dither. `internal/audio`: `Decode`, `DecodeFile`, `DecodePath`, a streaming R128 loudness meter with range and true peak checked against ffmpeg, a true-peak limiter for finished audio, and a new resampler. Files were cross-checked with the `flac`, `lame`, `opusdec`, `oggdec`, `sox` and `ffmpeg` programs, and damaged files don't crash the decoders.
+
+**Stopped** after a clean commit. Nothing in `internal/core` imports `internal/codec` yet, so users can't reach any of it.
+
+**Missing.** `asset.import` for every format. `render.export` upgrade: several formats from one render, quality, dither, loudness target, trim and fades, range by loop, section or marker, each section as a file, stems in any format, instrumental and a cappella, naming pattern, checksums, CUE sheet, full report, presets, running on a snapshot so editing goes on. `render.formats`, `album.export`. `internal/tag`: read and write ID3v2.4, 2.3 and 1.1, Vorbis comments with pictures, RIFF INFO, bext and id3 chunks, AIFF ID3, ReplayGain, following Picard's published mapping, keeping unknown data and leaving the audio bytes alone. Commands `tags.get/set/clear/cover/check/read/write/rename`, with tempo, key and timed lyrics filled in from the project. `model.Tags` exists. Cover art generator. `THIRD_PARTY.md`.
+
+## wip/dyn: dynamics, EQ, colour, mastering
+
+**Exists.** 24 effects: `parameq`, `dyneq`, `graphiceq`, `tilteq`, `passiveeq`, `bassenhance`, `matcheq`, `comp2` (five characters, key input, mid/side), `multicomp`, `ott`, `leveler`, `gate`, `transient`, `ducker`, `deesser`, `truepeak`, `maximizer`, `clipper`, `tube`, `console`, `exciter`, `tape`, `waveshaper`, `imager`. A shared oversampler, filters matched to their analogue shape, and the effect chain registry (`internal/catalog/chains.go`).
+
+**Stopped** while adjusting `dyn_comp.go` and `dyn_colour.go`. The saved edit builds and passes.
+
+**Missing.** Tests of time behaviour: attack, release, hold, gate hysteresis, multiband sum, limiter ceiling on real material. Effect presets. `fx.response` for drawing EQ curves. `internal/meter` for the screens: momentary, short-term, integrated, range, true peak, K-meter, VU, correlation, vectorscope, spectrum, spectrogram, no allocation while writing. Build it on the meter from `wip/export`. `master.analyze` with plain-language findings, `master.chain` styles, `master.auto` to a loudness target (streaming -14, loud -9, club -8, CD -10, podcast -16 LUFS), `master.reference` and `master.match`, `mix.auto`, and `chain.apply/list/save/remove`. Register chains for master, drums, bass and buses.
+
+## wip/space: reverb, delay, modulation, creative, guitar
+
+**Exists.** 24 effects: `hall`, `room`, `plate`, `earlyref`, `spring`, `shimmer`, `gatedverb`, `reverseverb`, `freeze`, `convolution` with built-in impulses and an `ir` slot, `multitap`, `revdelay`, `duckdelay`, `dubdelay`, `ensemble`, `dimension`, `univibe`, `tremolo`, `autopan`, `vibrato`, `rotary`, `ringmod`, `freqshift`, `flanger`. All between 0.1 and 1.8% of a core.
+
+**Stopped** while testing the modulation effects.
+
+**Failing.** `TestWideningEffects`: the ensemble comes out 4.4 dB quieter than its input and the test allows 4. Raise its make-up gain.
+
+**Missing.** `pitchshift`, `octaver`, `detune`, `vocoder`, `talkbox` or formant filter, `comb`, `resonator`, `granular`, spectral freeze and blur, `beatrepeat`, `stutter`, `tapestop`, `trancegate`, `stepfilter`, `reverser`, `lofi`, `radio`, `autowah`, `wah`, guitar `amp` models with tone stacks, `cabinet`, `overdrive`, `distortion`, `fuzz`, `booster`, `octavefuzz`, `nam` (Neural Amp Modeler files: WaveNet, LSTM, ConvNet and Linear in Go, checked against the MIT reference code), `tuner`. Effect presets, about 80. Guitar chains.
+
+## wip/vocal: voice, repair, stretch, stems, analysis
+
+**Exists.** `autotune` (project key or own scale, retune speed, humanise, throat, added vibrato, following a key-input track, low-delay mode) and `harmoniser` (four parts in key), both tested on a synthetic singer (`internal/analysis/sing.go`). A live pitch detector and an offline pitch curve with note segmentation (`internal/analysis/detector.go`, `track.go`). `internal/repair`: declip, click mending, hum finder, noise profile learning. RNNoise. Repair effects: `denoise`, `voicedenoise`, `dehum`, `declick`, `dereverb`, `debreath`, `deplosive`.
+
+**Stopped** in the middle of tuning the repair effects against their tests.
+
+**Failing**, all in `internal/dsp/voc_repair_test.go`:
+
+| Test | Result when saved |
+|---|---|
+| `TestDenoiseProfileAndListening` | Noise in gaps falls 16.5 dB with a learned profile, short of the test's limit |
+| `TestVoiceDenoise` | Noise falls only 1 to 3 dB. Look first at the level and format RNNoise is fed (it expects 16-bit scale at 48 kHz) and at how the test noise is made |
+| `TestDehumNotches` | 75 Hz loses 2.9 dB and 220 Hz loses 3.6 dB. The notches are too wide |
+| `TestDereverbShortensTail` | The tail falls 18 dB but the voice loses 8.4 dB |
+| `TestDeplosive` | A pop falls only 5.2 dB |
+
+**Missing.** `internal/clipfx`, wired in through `render.ClipAudio`: stretch, pitch, formants, warps, per-note edits and comps for any clip, cached, with vocal, drum and music modes. Signalsmith Stretch (MIT) may be vendored for music. It replaces the 10 and 60 second tuning limits, and the old `pitchMode` fields must keep working. `vocal.detect/edit/snap/split/merge/reset/curve`, `vocal.harmony`, `vocal.double`, `vocal.align`. Vocal chains: pop, rap, trap, indie, ballad, radio, whisper, robot, choir, telephone, podcast, metal, lo-fi, hyperpop. Commands `repair.run`, `repair.learn`, `repair.auto`. `internal/stems` with `stems.split` and `stems.karaoke`. Analysis commands for tempo, key, transients and chords, beatbox to drums, polyphonic transcription, `clip.fit-tempo`, `clip.quantize-audio`, `clip.split-transients`, `warp.*`.
+
+## wip/live: sound devices, live engine, MIDI, window
+
+**Exists.** `internal/native`: miniaudio with PulseAudio, ALSA, JACK and a null device, lock-free ring buffers between the C callback and Go, clocks for both directions, real-time priority directly or through RealtimeKit, locked memory, denormals off, garbage collector tuning. It builds and its tests pass on the null device. `internal/render/live_api.go`: parameters moved by hand, clip launching, levels, track taps, click-free edits. `internal/live`: the player with transport, loop, count-in, metronome and edit hand-over, live notes, input monitoring and look-back buffer, crash-safe recorder, launcher, looper, audition, automation passes.
+
+**Stopped** before the meters. `internal/live` has never been compiled as a whole or run.
+
+**First step.** Write `meterTap` in `internal/live/live_meter.go`. `live_player.go` uses three methods: `init(fs int)`, `add(p *player, n int)` for the finished block in `p.outL/outR`, and `tapTracks(p *player, m int)` for per-track taps. Then make `go vet ./internal/live` clean and test the player with no device before adding the engine loop.
+
+**Missing.** The loop that owns a `native.Device`, feeds the player and follows `core.Engine` state events. Saving recordings as takes with measured latency. MIDI input through ALSA with hot-plug, and MIDI learn. Commands: `audio.devices/set/status/test`, `transport.*`, `midi.*`, `live.note`, `live.capture-last`, `launcher.launch/stop`, behind an interface on `core.Engine` like `PlaybackHub`, so core does not import C code. A small WebSocket at `/api/v1/live` with the same token, Host and Origin checks as the API, for position, meters, notes and knob moves. `noisemachine doctor`, which reports missing real-time rights, limits, CPU governor, PipeWire settings and dropouts with the Ubuntu fix, and changes nothing itself. `internal/window`: GTK 3 and WebKitGTK 4.1 opened at run time, falling back to a Chromium app window and then the default browser. `noisemachine install` for the menu entry and icon. Tests: loop-back through a PulseAudio null sink, the race detector, and 20 tracks at 256 frames for 60 seconds with an edit every 200 ms.

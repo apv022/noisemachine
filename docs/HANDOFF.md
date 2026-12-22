@@ -1,0 +1,175 @@
+# Handoff: finish the studio build
+
+Written 22 December 2026, when the build moved from Claude to Codex. Everything needed to continue is in this repo. Read this page, then the part of [handoff/lanes.md](handoff/lanes.md) for whatever you work on next.
+
+## Start here
+
+1. `git clone https://github.com/apv022/noisemachine && cd noisemachine`, then do [Set up](#set-up) and run the checks. Everything on `master` passes.
+2. Merge `wip/seq` into `master` (it merges cleanly and all its tests pass), run the checks, update its rows in [features/](features/README.md), push.
+3. Carry on down [What is left](#what-is-left), in order.
+
+## What the owner wants
+
+APV wants one app that covers the whole path: hum something, turn it into notes, build a beat, arrange, record vocals, tune and treat them, mix, master, and export a tagged file. Two moments matter most to them: humming a rough idea and having every sound and effect at hand, and recording a vocal, treating it with autotune and effects, and dropping it into the track.
+
+Decisions they made:
+
+- Take the features of the best open-source studio apps, as many apps as the path needs, and build them into this one. Skip anything that relies on a cloud.
+- Study how those apps do it, including the system settings they use.
+- Linux only, and it must run on Ubuntu. No Windows, macOS or mobile work.
+- It should look good, based on their UI kit, [apv022/ui-kit](https://github.com/apv022/ui-kit). A browser front end is not required; Qt or anything else is allowed.
+- Few dependencies. Vendor them where possible.
+- Effects are built in, not plugins.
+- Test your own work, and install trustworthy software on your own machine to do it.
+- Commit under their identity with no AI co-author lines. No releases or tags unless they ask.
+
+They have not picked a licence. Without one the repo is not legally open source. Ask them; do not choose.
+
+## Why it is built this way
+
+- **Go core and web UI kept.** The app was already a tested single binary with one command layer behind the UI, the CLI and agents. The UI kit is HTML and CSS, so a web UI is the direct way to match it. The plan is to show it in its own desktop window through WebKitGTK rather than rewrite it in Qt.
+- **One engine.** `internal/render.Stream` makes audio block by block. Export and live playback both use it, so what you hear is what you export.
+- **cgo only for vendored audio libraries.** Device access, MP3, Opus, Vorbis and RNNoise are C. Everything else is Go. Building needs `gcc` and `g++` and nothing else.
+- **Everything is a command.** Each operation is a `core.Command`. The CLI, the HTTP API and the UI get it from the same manifest.
+
+## What changed
+
+On `master`:
+
+| Commit | Change |
+|---|---|
+| `f836385` | The feature matrix: 229 features of the reference apps, with status |
+| `a396eb1` | The renderer became a block engine. Edits hand over running voices and effect state, tracks run in dependency order so sidechains work, every path is latency compensated, live notes and live audio input exist. The project format gained the fields the studio features need. New commands: `file.import`, `fx.asset`, `fx.data`, `fx.sidechain`, `instrument.asset`, `instrument.data`, `mod.add/set/remove` |
+
+Old songs render bit-identical to the version before the build. That was checked with `scripts/demo-b.sh` on `master` and on `master` plus all seven branches.
+
+Seven areas were being built side by side, each on its own branch, when the work was stopped. All of it was saved. Nothing was lost.
+
+| Branch | Area | State when saved |
+|---|---|---|
+| `wip/seq` | Note tools, note effects, grooves, chords, patterns, fast edits | Builds, all tests pass. 38 new commands. About half the area is done |
+| `wip/inst` | Wave synth, FM synth | Builds, all tests pass. The wave synth is finished; `fm6` has no tests of its own |
+| `wip/export` | File formats, dither, loudness meter | Builds, all tests pass. Not connected to import or export yet |
+| `wip/dyn` | 24 dynamics, EQ, colour and mastering effects | Builds, all tests pass. Mastering commands and meters not started |
+| `wip/space` | 24 reverb, delay and modulation effects | Builds. One test fails: `TestWideningEffects` |
+| `wip/vocal` | Autotune, harmoniser, repair effects | Builds. Five repair tests fail. Autotune and harmoniser pass |
+| `wip/live` | Sound devices, live player, recording | Does not build: `meterTap` is used in `internal/live/live_player.go` but was never written. The device layer in `internal/native` builds and passes |
+
+[handoff/lanes.md](handoff/lanes.md) says for each branch what exists, what was being edited, what is missing, and the full specification.
+
+## Merging
+
+All seven branches were test-merged together on `a396eb1` with no text conflicts. In the merged tree the app builds except `internal/live`, 68 effects, 8 instruments, 15 note effects and 134 commands show up, and the demo song is unchanged. Merge in this order:
+
+1. `wip/seq`
+2. `wip/inst`
+3. `wip/export`
+4. `wip/dyn`
+5. `wip/space`, once its failing test is fixed. Use `git merge --squash`: a 5 MB test binary was committed and removed in its history.
+6. `wip/vocal`, once its five tests are fixed. Its `rmsDB` test helper clashes with the one in `internal/dsp/dyn_test.go`. Rename it in `voc_repair_test.go`.
+7. `wip/live`, once it builds.
+
+Overlaps to tidy while merging:
+
+- `wip/space` (`spc_fft.go`) and `wip/vocal` (`internal/vfft`) each have an FFT. Keep one.
+- `wip/dyn` and `wip/export` each have true-peak detection. `internal/audio` on `wip/export` was checked against ffmpeg, so build the meters on that one.
+- `internal/catalog/chains.go` is on `wip/dyn` only. Vocal and guitar chains need it, so `wip/dyn` goes in before anyone writes chains.
+- `THIRD_PARTY.md` was not updated on any branch. Fill it in from [Vendored libraries](#vendored-libraries).
+- `wip/live` and `wip/inst` both touch `internal/render`. They merge cleanly, but listen to a slide and a held note across an edit.
+
+## What is left
+
+Ranked. Each item says when it is done. The feature matrix has every single feature; these are the pieces of work that close it. Keep the matrix current in the same commit.
+
+1. **Merge the finished branches.** `wip/seq`, `wip/inst`, `wip/export`, `wip/dyn`. *Done when* all checks pass on `master` after each merge and the demo song is unchanged.
+2. **Make `wip/live` play.** Write `meterTap`, then the engine loop that joins `internal/native` to the player, then commands and the live WebSocket. *Done when* `noisemachine` plays a song through a PulseAudio null sink at 256 frames, edits land while it plays without clicks, and a click played out and recorded back lands within 1 ms of where it should.
+3. **Record vocals live.** Armed tracks, monitoring through effects, count-in, punch, loop takes, MIDI keyboard. *Done when* you can sing through autotune with monitoring and keep the take in time, and a recording survives a killed process.
+4. **Fix and merge `wip/space` and `wip/vocal`.** The failing tests are listed in lanes.md. Fix the sound, not the test limits, unless a limit is plainly wrong. *Done when* both suites pass.
+5. **Vocal editing.** `internal/clipfx`: time stretch, pitch shift, formants, warps, comps and per-note tuning, then `vocal.detect/edit/snap/curve`, harmonies, doubles, alignment and vocal chains. *Done when* a synthetic off-key take tunes to within 5 cents, the 10 second limit on tuning is gone, and existing tuning tests still pass.
+6. **Export and tagging.** Connect the codecs to `render.export` and `asset.import`; write `internal/tag`, the `tags.*` commands, loudness-normalised export, ranges, several formats in one pass, presets, cover art. *Done when* ffprobe reads the right tags from every format and a -14 LUFS export measures -14 ±0.3 with true peak at or under -1 dBTP.
+7. **Mastering and mixing help.** Meters, `master.analyze/chain/auto/match`, `mix.auto`, effect chains and `chain.*`. *Done when* `master.auto` hits its loudness target on the demo songs.
+8. **Arranging and mixer commands.** The rest of the seq area: ripple, join, comp, freeze, crossfades, clip gain, normalise, generators, groups, scenes, launcher, templates, snapshots, archive, score. Many fields already render and only need a command. *Done when* each has a command, a test and an undo step.
+9. **Remaining instruments.** Tests and presets for `fm6`, then organ, electric piano, plucks, bells, strings, brass, choir, chip, 808, a bigger drum machine, sampler layers, SFZ, SF2 and Hydrogen import, tunings, about 250 presets. *Done when* every preset sounds, none clips, and they sit within 3 dB of each other.
+10. **Remaining effects.** Pitch shifter, octaver, vocoder, formant filter, resonators, granular, glitch, lo-fi, wah, guitar amps, cabinets, pedals, amp model files, tuner. *Done when* each passes the shared fuzz, allocation and CPU tests.
+11. **Repair, stems and audio analysis.** Commands for repair, a stem splitter, tempo, key, chord and beatbox detection. *Done when* the stems add up to the original and the detectors pass on synthetic material.
+12. **The screens.** See [The screens](#the-screens). Start this as soon as item 2 is done and grow it with the rest. *Done when* every command has a control or a stated reason not to, and `go test ./web` agrees.
+13. **The desktop app.** Own window, menu entry, icon, `noisemachine doctor`. *Done when* it opens and closes cleanly under Xvfb and on a real Ubuntu desktop.
+14. **The whole path, end to end.** See [The end-to-end test](#the-end-to-end-test). *Done when* it passes from a clean Ubuntu install.
+15. **Real hardware.** A real microphone, sound card and MIDI keyboard on APV's laptop. *Done when* APV has made a song with it. Nothing so far has been tried on real hardware.
+
+Older open items are in [TASKS.md](../TASKS.md).
+
+## The screens
+
+Nothing has been started. No branch touches `web/`. The app vendors an old UI kit (`web/vendor/ui-kit/SOURCE` names the commit). The current kit is 1.1 at `268b87a`, with a new look, player, settings and range components; read its `ui/README.md` and `ui/PATTERNS.md`.
+
+1. Vendor UI kit 1.1 (`ui/dist/ui.css`, the `ui/js` modules used, the icon sprite) and move the existing screens to it.
+2. Shell: transport bar with live position, tempo, key, meters and CPU; browser panel for sounds, effects, chains and files; one main view at a time (Arrange, Notes, Vocal, Mixer, Master, Export); device and inspector panel. Desktop widths first, from 1280 px. Fix the header that wraps under 1400 px.
+3. Live link: connect to the WebSocket from `wip/live`. Drag a knob live, commit on release. Keep browser playback as the fallback with no sound device.
+4. Device panels generated from the catalog, with visible and advanced parameters, and special widgets where a slider is wrong: EQ curve, compressor curve with gain reduction, drawn curves, step patterns, modulation matrix, wavetable view, drum pads, amp face.
+5. Vocal editor: pitch blobs over the waveform, drag to retune, snap, drift and vibrato handles, take lanes for comping.
+6. Mixer with effect slots, sends, groups and meters. Master page with loudness, spectrum, reference compare and the style buttons. Export page with formats, tags, cover and checks.
+7. Extend Guided mode through mastering, tags and export, so a first song never needs the full editor.
+
+Rules: every control calls `act('<ui-id>', '<command>', …)`, and the command lists that id in `UI`. `go test ./web` checks both directions.
+
+## The end-to-end test
+
+Extend `tests/browser/demo-a.mjs` and `scripts/demo-b.sh` into one song made twice, once through the screens and once from the command line:
+
+hum a hook, get notes, fix one, choose a wave synth, add a drum pattern and bass, write a chord track, arrange two sections, record a vocal through the fake microphone, tune it, add a harmony and a vocal chain, set levels and sends, automate one move, master to -14 LUFS, set tags and cover, export WAV, FLAC, MP3 and stems, close, reopen, export again.
+
+Check: the two songs match within 0.2 LU, the reopened export is identical, tags read back with ffprobe, loudness and true peak are on target, no sample is clipped or not a number, and playback at 256 frames for 60 seconds has no dropouts while edits run. Then repeat it on a clean Ubuntu 24.04 container with only Go, gcc and g++ installed.
+
+## Set up
+
+Ubuntu 24.04, Go (go.mod asks for 1.22, only 1.27 was used here), `gcc` and `g++`.
+
+```sh
+go build -o /tmp/nm ./cmd/noisemachine
+/tmp/nm init /tmp/mysong
+/tmp/nm serve -C /tmp/mysong          # opens http://127.0.0.1:7788
+```
+
+Checks, all passing on `master`:
+
+```sh
+go vet ./... && gofmt -l . && go test ./...
+NM=/tmp/nm scripts/demo-b.sh /tmp/demo-b
+cd tests/browser && npm install
+node -e "import('@sparticuz/chromium').then(async m => console.log(await m.default.executablePath()))"
+for t in smoke layout projects guided move-hit; do NM=/tmp/nm node $t.mjs || echo "FAILED $t"; done
+```
+
+For the branches, also install test tools: `sudo apt install pulseaudio pulseaudio-utils flac lame opus-tools vorbis-tools sox ffmpeg xvfb xdotool`. Tests that need a missing tool skip themselves. The codec tests take about a minute.
+
+To check that old songs still sound the same, build `a396eb1` as well, run `scripts/demo-b.sh` with both binaries, and compare the WAV files. They must be identical.
+
+`.github/workflows/pages.yml` publishes the website when `site/` changes on `master`. Nothing releases or deploys on any other push.
+
+## Reference apps and licence limits
+
+The apps and the reason for each are in [features/README.md](features/README.md). Ardour, LMMS, Hydrogen, Audacity, Surge XT, Zrythm, x42, Dragonfly, Guitarix, Picard and MuseScore are GPL or AGPL, LSP is LGPL. Use them for behaviour, ranges and settings. Do not copy or translate their code: it would decide the licence for APV. Safe to vendor: Signalsmith Stretch (MIT), NeuralAmpModelerCore (MIT), miniaudio, RNNoise, sfizz (BSD).
+
+The trained Demucs and Open-Unmix models could not be downloaded in the build environment. The plan is a built-in signal-processing splitter, and an installed `demucs` program as an optional better one.
+
+### Vendored libraries
+
+| Library | Version | Licence | Branch and path |
+|---|---|---|---|
+| miniaudio | 0.11.26 | public domain or MIT-0 | `wip/live` `internal/native/miniaudio` |
+| LAME (libmp3lame) | 3.100 | LGPL | `wip/export` `internal/codec/lame` |
+| libopus | 1.4 | BSD | `wip/export` `internal/codec/opus` |
+| libvorbis 1.3.7 and libogg | see `vorbis.go` | BSD | `wip/export` `internal/codec/vorbis` |
+| dr_mp3 | see its LICENSE | public domain or MIT-0 | `wip/export` `internal/codec/mp3dec` |
+| RNNoise | 0.1.1 (`6cbfd53`) | BSD | `wip/vocal` `internal/rnnoise` |
+
+LAME is LGPL. That is fine for an app whose source is public, and it needs its licence text kept.
+
+## Known problems
+
+- Playback on `master` still renders the song before sound starts, about 1 second. `wip/live` replaces that.
+- `mix < 1` on a latent effect used to comb. It is fixed in the engine and tested.
+- The limiter on `master` is sample-peak, so mixes can pass 0 dBTP slightly. `truepeak` on `wip/dyn` fixes that.
+- Sidechain signals are not latency compensated against the track they key.
+- Project fields such as groups, scenes, tags, punch, launcher and comps are validated and saved on `master`, and some already change the sound, but nothing in the app can set them yet.
