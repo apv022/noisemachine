@@ -288,7 +288,7 @@ func BenchmarkHarmoniser(b *testing.B) { benchVoc(b, "harmoniser", nil) }
 
 // vocFuzz feeds hostile input at random settings to every effect of this area.
 func TestVoiceEffectsFuzz(t *testing.T) {
-	for _, typ := range []string{"autotune", "harmoniser"} {
+	for _, typ := range []string{"autotune", "harmoniser", "denoise", "voicedenoise", "dereverb", "dehum", "declick", "debreath", "deplosive"} {
 		k, _ := catalog.Effect(typ)
 		for seed := uint64(1); seed <= 12; seed++ {
 			r := NewRand(seed * 7919)
