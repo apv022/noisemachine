@@ -35,11 +35,13 @@ Merged into master. The saved state below describes the branch at handoff.
 
 ## wip/export: formats, export, tags
 
+Merged into master. The saved state below describes the branch at handoff.
+
 **Exists.** `internal/codec`: streaming encoders for WAV with RF64, AIFF, FLAC in pure Go, MP3, Opus and Vorbis; decoders for all of them plus an installed ffmpeg as fallback; plain and noise-shaped dither. `internal/audio`: `Decode`, `DecodeFile`, `DecodePath`, a streaming R128 loudness meter with range and true peak checked against ffmpeg, a true-peak limiter for finished audio, and a new resampler. Files were cross-checked with the `flac`, `lame`, `opusdec`, `oggdec`, `sox` and `ffmpeg` programs, and damaged files don't crash the decoders.
 
-**Stopped** after a clean commit. Nothing in `internal/core` imports `internal/codec` yet, so users can't reach any of it.
+**Stopped** after a clean commit. The merge documents vendored licences. Nothing in `internal/core` imports `internal/codec` yet, so users can't reach any of it.
 
-**Missing.** `asset.import` for every format. `render.export` upgrade: several formats from one render, quality, dither, loudness target, trim and fades, range by loop, section or marker, each section as a file, stems in any format, instrumental and a cappella, naming pattern, checksums, CUE sheet, full report, presets, running on a snapshot so editing goes on. `render.formats`, `album.export`. `internal/tag`: read and write ID3v2.4, 2.3 and 1.1, Vorbis comments with pictures, RIFF INFO, bext and id3 chunks, AIFF ID3, ReplayGain, following Picard's published mapping, keeping unknown data and leaving the audio bytes alone. Commands `tags.get/set/clear/cover/check/read/write/rename`, with tempo, key and timed lyrics filled in from the project. `model.Tags` exists. Cover art generator. `THIRD_PARTY.md`.
+**Missing.** `asset.import` for every format. `render.export` upgrade: several formats from one render, quality, dither, loudness target, trim and fades, range by loop, section or marker, each section as a file, stems in any format, instrumental and a cappella, naming pattern, checksums, CUE sheet, full report, presets, running on a snapshot so editing goes on. `render.formats`, `album.export`. `internal/tag`: read and write ID3v2.4, 2.3 and 1.1, Vorbis comments with pictures, RIFF INFO, bext and id3 chunks, AIFF ID3, ReplayGain, following Picard's published mapping, keeping unknown data and leaving the audio bytes alone. Commands `tags.get/set/clear/cover/check/read/write/rename`, with tempo, key and timed lyrics filled in from the project. `model.Tags` exists. Cover art generator.
 
 ## wip/dyn: dynamics, EQ, colour, mastering
 

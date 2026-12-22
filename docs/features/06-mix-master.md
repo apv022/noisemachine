@@ -16,7 +16,7 @@
 | Automation touch, latch, write | Ardour | left | half written on wip/live |
 | Peak and RMS meters with hold | x42, Ardour | partial | peak |
 | K-meter and VU | x42 | left |  |
-| EBU R128: momentary, short-term, integrated, range, true peak | x42, ebumeter | branch | wip/export; meter checked against ffmpeg, nothing shows it yet |
+| EBU R128: momentary, short-term, integrated, range, true peak | x42, ebumeter | partial | meter checked against ffmpeg, nothing shows it yet |
 | Correlation and vectorscope | x42, LSP | left | the imager on wip/dyn reports correlation |
 | Spectrum analyser and spectrogram | LSP, Audacity | left |  |
 | Mix assistant: gain staging and balance | (none open) | left |  |
@@ -25,5 +25,5 @@
 | Match a reference track | Matchering, LSP | left |  |
 | A/B against a reference at equal loudness | LSP A/B tester | left |  |
 | Loudness targets for streaming, club and CD | Ardour export | left |  |
-| Dither with noise shaping | Ardour, x42 | branch | wip/export; not connected to export |
+| Dither with noise shaping | Ardour, x42 | partial | not connected to export |
 | Pre-flight check (clipping, phase, DC, silence, loudness) | Ardour export report | partial | clip count and loudness |

@@ -91,6 +91,8 @@ type Info struct {
 	BitDepth   int    `json:"bitDepth"`
 	Float      bool   `json:"float"`
 	Format     string `json:"format"`
+	Container  string `json:"container,omitempty"` // WAV, FLAC, MP3 ...
+	Lossy      bool   `json:"lossy,omitempty"`
 }
 
 var ErrNotWAV = errors.New("not a RIFF/WAVE file")
@@ -102,10 +104,12 @@ func DecodeWAV(r io.Reader, lim Limits) (*Buffer, Info, error) {
 	if _, err := io.ReadFull(br, hdr[:]); err != nil {
 		return nil, Info{}, ErrNotWAV
 	}
-	if string(hdr[0:4]) != "RIFF" || string(hdr[8:12]) != "WAVE" {
+	magic := string(hdr[0:4])
+	if magic != "RIFF" && magic != "RF64" && magic != "BW64" || string(hdr[8:12]) != "WAVE" {
 		return nil, Info{}, ErrNotWAV
 	}
-	var info Info
+	info := Info{Container: "WAV"}
+	var big int64 // data size from a ds64 chunk
 	var fmtFound bool
 	var format uint16
 	var blockAlign int
@@ -117,6 +121,15 @@ func DecodeWAV(r io.Reader, lim Limits) (*Buffer, Info, error) {
 		id := string(ch[0:4])
 		size := int64(binary.LittleEndian.Uint32(ch[4:8]))
 		switch id {
+		case "ds64":
+			if size < 24 || size > 1<<16 {
+				return nil, info, fmt.Errorf("wav: bad ds64 chunk size %d", size)
+			}
+			buf := make([]byte, size)
+			if _, err := io.ReadFull(br, buf); err != nil {
+				return nil, info, err
+			}
+			big = int64(binary.LittleEndian.Uint64(buf[8:16]))
 		case "fmt ":
 			if size < 16 || size > 1024 {
 				return nil, info, fmt.Errorf("wav: bad fmt chunk size %d", size)
@@ -140,6 +153,9 @@ func DecodeWAV(r io.Reader, lim Limits) (*Buffer, Info, error) {
 		case "data":
 			if !fmtFound {
 				return nil, info, errors.New("wav: data before fmt")
+			}
+			if size == 0xFFFFFFFF && big > 0 {
+				size = big
 			}
 			return decodeData(br, size, format, blockAlign, info, lim)
 		default:
@@ -173,15 +189,16 @@ func decodeData(br *bufio.Reader, size int64, format uint16, blockAlign int, inf
 	}
 	// size may be 0 or 0xFFFFFFFF for streamed files; read to EOF then.
 	frames := -1
-	if size > 0 && size < 0xFFFFFFF0 {
-		frames = int(size / int64(blockAlign))
-		if frames > lim.MaxFrames {
-			return nil, info, fmt.Errorf("wav: too long (%d frames, limit %d)", frames, lim.MaxFrames)
+	if size > 0 && (size < 0xFFFFFFF0 || size > 0xFFFFFFFF) {
+		if n := size / int64(blockAlign); n > int64(lim.MaxFrames) {
+			return nil, info, fmt.Errorf("wav: too long (%d frames, limit %d)", n, lim.MaxFrames)
 		}
+		frames = int(size / int64(blockAlign))
 	}
 	out := &Buffer{SampleRate: info.SampleRate, Channels: make([][]float32, info.Channels)}
+	// A damaged header must not reserve memory the file cannot fill.
 	capHint := frames
-	if capHint < 0 {
+	if capHint < 0 || capHint > info.SampleRate*600 {
 		capHint = info.SampleRate * 10
 	}
 	for c := range out.Channels {
