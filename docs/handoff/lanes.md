@@ -10,6 +10,8 @@ For each branch: what exists, where it stopped, what is missing, and what the fi
 
 ## wip/seq: notes, arranging, mixer workflow, projects
 
+Merged into master. The saved state below describes the branch at handoff.
+
 **Exists.** `internal/notefx` with 14 note effects plus live versions (`arp`, `chord`, `echo`, `euclid`, `glide`, `humanize`, `length`, `octave`, `randomize`, `ratchet`, `scale`, `strum`, `transpose`, `velocity`, and following the chord track). Commands: `notefx.*`, 15 new or better `note.*` tools, `groove.*`, `control.*`, `chord.*`, `step.set`, `pattern.row-length`, genre styles in `pattern.generate`. Direct deep copy, struct diff and linked undo snapshots (`internal/model/clone.go`, `internal/core/seq_diff.go`): an edit on a 480-clip song takes about 12 ms.
 
 **Stopped** after a clean commit, between note tools and arranging.

@@ -14,6 +14,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime"
 	"sort"
 	"strconv"
 	"strings"
@@ -31,9 +32,12 @@ const MaxImportBytes = 1 << 30
 
 // Store is an open project folder.
 type Store struct {
-	Dir   string
-	mu    sync.Mutex
-	cache map[string]*audio.Buffer // by content hash: ids can be reused after an undo
+	Dir string
+	mu  sync.Mutex
+	// project.json as this store last wrote it
+	written  os.FileInfo
+	writtenP *model.Project
+	cache    map[string]*audio.Buffer // by content hash: ids can be reused after an undo
 }
 
 // ErrNotProject is returned when a folder has no project.json.
@@ -134,13 +138,54 @@ func WriteAtomic(path string, data []byte) error {
 	return nil
 }
 
-// Encode renders the canonical project JSON.
+// Encode renders the canonical project JSON. Tracks hold nearly all the data,
+// so they are encoded in parallel and spliced in.
 func Encode(p *model.Project) ([]byte, error) {
-	b, err := json.MarshalIndent(p, "", "  ")
+	head := *p
+	head.Tracks = []*model.Track{}
+	b, err := json.MarshalIndent(&head, "", "  ")
 	if err != nil {
 		return nil, err
 	}
-	return append(b, '\n'), nil
+	mark := []byte("\n  \"tracks\": []")
+	at := bytes.Index(b, mark)
+	if len(p.Tracks) == 0 || at < 0 {
+		if b, err = json.MarshalIndent(p, "", "  "); err != nil {
+			return nil, err
+		}
+		return append(b, '\n'), nil
+	}
+	parts := make([][]byte, len(p.Tracks))
+	errs := make([]error, len(p.Tracks))
+	var wg sync.WaitGroup
+	slots := make(chan struct{}, runtime.GOMAXPROCS(0))
+	for i, t := range p.Tracks {
+		wg.Add(1)
+		slots <- struct{}{}
+		go func() {
+			defer wg.Done()
+			parts[i], errs[i] = json.MarshalIndent(t, "    ", "  ")
+			<-slots
+		}()
+	}
+	wg.Wait()
+	size := len(b) + 16
+	for i := range parts {
+		if errs[i] != nil {
+			return nil, errs[i]
+		}
+		size += len(parts[i]) + 6
+	}
+	out := make([]byte, 0, size)
+	out = append(append(out, b[:at+len(mark)-1]...), "\n    "...)
+	for i, x := range parts {
+		if i > 0 {
+			out = append(out, ",\n    "...)
+		}
+		out = append(out, x...)
+	}
+	out = append(append(out, "\n  "...), b[at+len(mark)-1:]...)
+	return append(out, '\n'), nil
 }
 
 // Save validates and atomically writes project.json.
@@ -148,11 +193,24 @@ func (s *Store) Save(p *model.Project) error {
 	if err := p.Validate(); err != nil {
 		return err
 	}
+	return s.Write(p)
+}
+
+// Write saves a project that has already been validated.
+func (s *Store) Write(p *model.Project) error {
 	b, err := Encode(p)
 	if err != nil {
 		return err
 	}
-	return WriteAtomic(filepath.Join(s.Dir, ProjectFile), b)
+	full := filepath.Join(s.Dir, ProjectFile)
+	if err := WriteAtomic(full, b); err != nil {
+		return err
+	}
+	s.mu.Lock()
+	s.written, _ = os.Lstat(full)
+	s.writtenP = p
+	s.mu.Unlock()
+	return nil
 }
 
 // Path resolves a project-relative path and refuses anything outside the folder.
@@ -360,6 +418,29 @@ func (s *Store) SaveHistory(h *History) error {
 		}
 	}
 	return nil
+}
+
+// SnapshotSaved snapshots p for history, where p is the project as last
+// written to project.json. Saves replace that file rather than changing it, so
+// a hard link keeps the old state at no cost. Other cases write a copy.
+func (s *Store) SnapshotSaved(h *History, p *model.Project) (string, error) {
+	name := "s" + strconv.Itoa(h.Seq+1) + ".json"
+	full := filepath.Join(s.Dir, ".nm", "history", name)
+	s.mu.Lock()
+	mine := s.written != nil
+	if mine {
+		fi, err := os.Lstat(filepath.Join(s.Dir, ProjectFile))
+		mine = err == nil && os.SameFile(fi, s.written) && fi.ModTime().Equal(s.written.ModTime()) && fi.Size() == s.written.Size() && s.writtenP == p
+	}
+	s.mu.Unlock()
+	if mine {
+		os.Remove(full)
+		if os.Link(filepath.Join(s.Dir, ProjectFile), full) == nil {
+			h.Seq++
+			return name, nil
+		}
+	}
+	return s.Snapshot(h, p)
 }
 
 // Snapshot stores a project snapshot for history and returns its file name.

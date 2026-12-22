@@ -23,6 +23,13 @@ Columns:
 | `automation.set` | `automation:draw` | — | — | — |
 | `batch` | `guide:beat` | — | `guide:beat` | yes |
 | `catalog.list` | `app:catalog` | — | `app:catalog` | — |
+| `chord.add` | CLI/API only | — | — | — |
+| `chord.generate` | CLI/API only | — | — | — |
+| `chord.list` | CLI/API only | — | — | — |
+| `chord.remove` | CLI/API only | — | — | — |
+| `chord.set` | CLI/API only | — | — | — |
+| `chord.stamp` | CLI/API only | — | — | — |
+| `chord.to-clip` | CLI/API only | — | — | — |
 | `clip.add` | `timeline:drop-asset` `timeline:new-clip` | — | `timeline:drop-asset` `timeline:new-clip` | yes |
 | `clip.duplicate` | `key:ctrl+d` `timeline:duplicate` | yes: duplicate clip (Ctrl+D) | `key:ctrl+d` | — |
 | `clip.move` | `key:arrows` `timeline:drag-clip` | yes: nudge clip right (→); drag clip along the timeline | `key:arrows` `timeline:drag-clip` | — |
@@ -34,13 +41,27 @@ Columns:
 | `clip.transpose` | `pianoroll:snap-key` `pianoroll:transpose` | yes: transpose clip +1 | `pianoroll:snap-key` `pianoroll:transpose` | yes |
 | `clip.trim` | `clip:trim-end` `clip:trim-start` `timeline:trim-handles` | yes: trim audio clip start (handle); trim exact audio start; trim exact audio end | `clip:trim-end` `clip:trim-start` `timeline:trim-handles` | — |
 | `clip.vary` | `pianoroll:vary` `steps:vary` | — | `pianoroll:vary` | yes |
+| `control.add` | CLI/API only | — | — | — |
+| `control.clear` | CLI/API only | — | — | — |
+| `control.draw` | CLI/API only | — | — | — |
+| `control.remove` | CLI/API only | — | — | — |
+| `control.set` | CLI/API only | — | — | — |
 | `device.list` | `capture:devices` | — | — | — |
+| `file.import` | CLI/API only | — | — | — |
 | `fx.add` | `fx:add` | yes: add delay; add filter | `fx:add` | yes |
+| `fx.asset` | CLI/API only | — | — | — |
+| `fx.data` | CLI/API only | — | — | — |
 | `fx.move` | `fx:drag-reorder` | yes: move filter before delay | `fx:drag-reorder` | — |
 | `fx.param` | `fx:knob` `fx:preset` | — | `fx:preset` | yes |
 | `fx.remove` | `fx:remove` | yes: remove filter | `fx:remove` | — |
 | `fx.set` | `fx:bypass` `fx:mix` | yes: delay dry/wet 0.4; bypass delay | `fx:bypass` `fx:mix` | — |
+| `fx.sidechain` | CLI/API only | — | — | — |
+| `groove.apply` | CLI/API only | — | — | — |
+| `groove.extract` | CLI/API only | — | — | — |
+| `groove.list` | CLI/API only | — | — | — |
 | `history.list` | `edit:history` | — | `edit:history` | — |
+| `instrument.asset` | CLI/API only | — | — | — |
+| `instrument.data` | CLI/API only | — | — | — |
 | `instrument.param` | `instrument:knob` | yes: instrument cutoff 1200 Hz | `instrument:knob` | — |
 | `instrument.set` | `instrument:preset` `instrument:type` | yes: instrument type: pad; instrument preset pad/dark-drone | `instrument:preset` `instrument:type` | yes |
 | `job.cancel` | `status:cancel-job` | — | — | — |
@@ -53,13 +74,38 @@ Columns:
 | `metronome.set` | `capture:count-in` `transport:metronome` | yes: metronome on | `capture:count-in` `transport:metronome` | — |
 | `midi.export` | `export:midi` | yes: export MIDI | `export:midi` | — |
 | `midi.import` | `library:import-midi` | yes: import MIDI file | `library:import-midi` | — |
+| `mod.add` | CLI/API only | — | — | — |
+| `mod.remove` | CLI/API only | — | — | — |
+| `mod.set` | CLI/API only | — | — | — |
 | `note.add` | `midi:step-input` `pianoroll:draw-note` `steps:toggle` | yes: draw a note (double-click); toggle kick step 5 | `midi:step-input` `pianoroll:draw-note` `steps:toggle` | — |
+| `note.chop` | CLI/API only | — | — | — |
+| `note.duplicate` | CLI/API only | — | — | — |
+| `note.fill-gaps` | CLI/API only | — | — | — |
+| `note.humanize` | CLI/API only | — | — | — |
+| `note.invert` | CLI/API only | — | — | — |
+| `note.legato` | CLI/API only | — | — | — |
+| `note.limit-length` | CLI/API only | — | — | — |
 | `note.merge` | `pianoroll:merge` | yes: merge two notes | `pianoroll:merge` | — |
+| `note.quantize` | CLI/API only | — | — | — |
+| `note.ramp-velocity` | CLI/API only | — | — | — |
 | `note.remove` | `key:delete` `pianoroll:delete` `steps:toggle` | yes: delete note (Delete) | `key:delete` | — |
+| `note.reverse` | CLI/API only | — | — | — |
+| `note.scale-velocity` | CLI/API only | — | — | — |
 | `note.set` | `key:arrows-notes` `pianoroll:drag-note` `pianoroll:octave` `pianoroll:resize-note` `pianoroll:velocity` | yes: note up a semitone (↑); velocity 0.5; octave up; nudge note right (→, 1/32 grid) | `key:arrows-notes` `pianoroll:octave` `pianoroll:velocity` | yes |
 | `note.split` | `pianoroll:split` | yes: split note at playhead | `pianoroll:split` | — |
+| `note.stretch` | CLI/API only | — | — | — |
+| `note.strum` | CLI/API only | — | — | — |
+| `note.to-scale` | CLI/API only | — | — | — |
+| `note.transpose` | CLI/API only | — | — | — |
+| `notefx.add` | CLI/API only | — | — | — |
+| `notefx.data` | CLI/API only | — | — | — |
+| `notefx.move` | CLI/API only | — | — | — |
+| `notefx.param` | CLI/API only | — | — | — |
+| `notefx.remove` | CLI/API only | — | — | — |
+| `notefx.set` | CLI/API only | — | — | — |
 | `pattern.euclid` | `steps:euclid` | yes: euclid hats | `steps:euclid` | — |
 | `pattern.generate` | `pianoroll:generate` `steps:generate` | — | `pianoroll:generate` `steps:generate` | yes |
+| `pattern.row-length` | CLI/API only | — | — | — |
 | `pattern.steps` | `steps:row` | yes: type a snare row (prompt) | `steps:row` | — |
 | `playback.clients` | `transport:clients` | — | — | — |
 | `playback.play` | `shortcut:space` `transport:play-button` | — | `shortcut:space` `transport:play-button` | — |
@@ -87,6 +133,7 @@ Columns:
 | `send.remove` | `mixer:remove-send` | yes: remove send (mixer ×) | `mixer:remove-send` | — |
 | `send.set` | `mixer:send-level` | — | `mixer:send-level` | — |
 | `state.get` | `app:load` | — | `app:load` | yes |
+| `step.set` | CLI/API only | — | — | — |
 | `take.select` | `timeline:take-select` | — | — | — |
 | `tempo.remove-point` | `timeline:tempo-point-remove` | yes: remove tempo change | `timeline:tempo-point-remove` | — |
 | `tempo.set-point` | `timeline:tempo-point` | yes: tempo change at bar 3 | `timeline:tempo-point` | — |
@@ -101,6 +148,6 @@ Columns:
 | `zone.remove` | `sampler:zone-remove` | yes: remove sampler zone | `sampler:zone-remove` | — |
 | `zone.set` | `sampler:zone-edit` | yes: sampler zone gain −4 dB | `sampler:zone-edit` | — |
 
-**Totals:** 87 commands; 84 have UI controls; 74 were run through the UI in a browser test; 50 were checked UI-vs-CLI operation by operation; 28 ran in demo B; 63 were exercised both in the browser and from the CLI.
+**Totals:** 134 commands; 84 have UI controls; 74 were run through the UI in a browser test; 50 were checked UI-vs-CLI operation by operation; 28 ran in demo B; 63 were exercised both in the browser and from the CLI.
 
 **UI controls not yet driven by a browser test:** `asset.analyze`, `asset.remove`, `automation.set`, `device.list`, `job.cancel`, `playback.clients`, `record.capture`, `record.measure-latency`, `render.ab`, `take.select`.

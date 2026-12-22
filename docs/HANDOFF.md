@@ -4,9 +4,7 @@ Written 22 December 2026, when the build moved from Claude to Codex. Everything 
 
 ## Start here
 
-1. `git clone https://github.com/apv022/noisemachine && cd noisemachine`, then do [Set up](#set-up) and run the checks. Everything on `master` passes.
-2. Merge `wip/seq` into `master` (it merges cleanly and all its tests pass), run the checks, update its rows in [features/](features/README.md), push.
-3. Carry on down [What is left](#what-is-left), in order.
+Run [Set up](#set-up) on a fresh clone. Merged into master in order: `wip/seq`. Merge `wip/inst` next. The original branch inventory and merge instructions below describe the December 22 starting point. See the feature matrix for current availability.
 
 ## What the owner wants
 
@@ -34,7 +32,7 @@ They have not picked a licence. Without one the repo is not legally open source.
 
 ## What changed
 
-On `master`:
+On `master` at handoff:
 
 | Commit | Change |
 |---|---|
@@ -43,7 +41,7 @@ On `master`:
 
 Old songs render bit-identical to the version before the build. That was checked with `scripts/demo-b.sh` on `master` and on `master` plus all seven branches.
 
-Seven areas were being built side by side, each on its own branch, when the work was stopped. All of it was saved. Nothing was lost.
+At handoff, seven areas were being built side by side, each on its own branch, when the work was stopped. All of it was saved. Nothing was lost.
 
 | Branch | Area | State when saved |
 |---|---|---|

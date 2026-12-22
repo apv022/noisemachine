@@ -4,8 +4,8 @@
 |---|---|---|---|
 | Step sequencer with velocity | Hydrogen, LMMS | have |  |
 | Euclidean and typed rows, seeded variation | (Noise Machine) | have |  |
-| Pattern length per row (polymeter) | Hydrogen | branch | wip/seq |
-| Per-step chance, ratchet, micro-timing | Hydrogen | branch | wip/seq |
+| Pattern length per row (polymeter) | Hydrogen | have |  |
+| Per-step chance, ratchet, micro-timing | Hydrogen | have |  |
 | Pattern chaining into a song | Hydrogen, LMMS | partial | clips and sections |
 | Clip launcher (cue grid, scenes, follow actions) | Ardour | left |  |
 | Looper with overdub | SooperLooper, Guitarix | left |  |
@@ -33,8 +33,8 @@
 | SFZ import | sfizz | left |  |
 | SoundFont 2 import | LMMS Sf2Player | left |  |
 | Slice a loop to pads | LMMS SlicerT | left |  |
-| Arpeggiator | LMMS, Surge XT | branch | wip/seq |
-| Chord, scale, note echo, velocity and randomise MIDI effects | LMMS, Ardour | branch | wip/seq |
+| Arpeggiator | LMMS, Surge XT | have |  |
+| Chord, scale, note echo, velocity and randomise MIDI effects | LMMS, Ardour | have |  |
 | Microtuning (Scala .scl/.kbm) | Surge XT, LMMS | partial | the engine and project format support it, no import and the old synths ignore it |
 | Preset browser with tags and search | Surge XT | partial | 25 presets |
 | MPE | Surge XT | out | needs an MPE controller to test |

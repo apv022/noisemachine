@@ -182,6 +182,23 @@ func noteSummary(n *model.Note) map[string]any {
 	if n.Flag != "" {
 		m["flag"] = n.Flag
 	}
+	if n.Chance != nil {
+		m["chance"] = *n.Chance
+	}
+	for k, v := range map[string]float64{"micro": n.Micro, "ratchet": float64(n.Ratchet), "cents": n.Cents} {
+		if v != 0 {
+			m[k] = v
+		}
+	}
+	if n.Slide {
+		m["slide"] = true
+	}
+	if n.Mute {
+		m["mute"] = true
+	}
+	if n.Lyric != "" {
+		m["lyric"] = n.Lyric
+	}
 	return m
 }
 

@@ -13,7 +13,7 @@
 | Command palette, shortcuts list | Ardour | partial | shortcuts |
 | Every action from the command line | (Noise Machine) | have |  |
 | Playback starts at once on long songs | all | left | needs wip/live |
-| Edits stay fast on large songs | all | branch | wip/seq; about 12 ms engine time at 480 clips |
+| Edits stay fast on large songs | all | have | 480-clip engine regression test and browser smoke test |
 | MIDI learn for knobs | LMMS, Ardour | left |  |
 | Themes, light and dark, zoom | LMMS, Ardour | partial | dark |
 | Autosave and crash recovery | all | have |  |

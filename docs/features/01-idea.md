@@ -14,15 +14,15 @@
 | Live play from the computer keyboard | LMMS, Hydrogen | left |  |
 | Real-time MIDI recording, overdub, replace, count-in | Ardour, LMMS, Hydrogen | left |  |
 | Piano roll: draw, move, resize, split, join, velocity | Ardour, LMMS | have |  |
-| Quantise with strength, swing and note ends | Ardour, LMMS | branch | wip/seq |
-| Groove templates taken from a clip | Ardour, Hydrogen | branch | wip/seq |
+| Quantise with strength, swing and note ends | Ardour, LMMS | have |  |
+| Groove templates taken from a clip | Ardour, Hydrogen | have |  |
 | Humanise timing and velocity | Hydrogen | have |  |
-| Strum, chop, legato, fill gaps, limit length | Ardour, LMMS | branch | wip/seq |
+| Strum, chop, legato, fill gaps, limit length | Ardour, LMMS | have |  |
 | Scale highlight and snap to scale | LMMS | have |  |
-| Chord stamp and chord track | LMMS, Zrythm | branch | wip/seq |
+| Chord stamp and chord track | LMMS, Zrythm | have |  |
 | Ghost notes from other clips | LMMS | left |  |
-| Pitch bend, mod wheel, sustain, aftertouch, CC lanes | Ardour, LMMS | branch | wip/seq; clip data and commands, no lane editor |
-| Per-note chance, micro-timing, slide | Hydrogen, Surge XT | branch | wip/seq |
+| Pitch bend, mod wheel, sustain, aftertouch, CC lanes | Ardour, LMMS | partial | clip data and commands, no lane editor |
+| Per-note chance, micro-timing, slide | Hydrogen, Surge XT | have |  |
 | MIDI file import and export | all | have |  |
 | Score view | MuseScore | left |  |
 | MusicXML and LilyPond export | MuseScore, Hydrogen | left |  |

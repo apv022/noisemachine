@@ -1210,11 +1210,9 @@ func writeMIDI(p *model.Project, path string, only []string) (int, error) {
 			ch = 9
 		}
 		tr := midifile.Track{Name: t.Name}
-		for _, cl := range t.Clips {
-			for _, ne := range render.ClipNotes(p, cl) {
-				v := int(math.Round(ne.Velocity * 127))
-				tr.Notes = append(tr.Notes, midifile.Note{Tick: tick(ne.StartBeat), Dur: tick(ne.EndBeat) - tick(ne.StartBeat), Pitch: ne.Pitch, Velocity: v, Channel: ch})
-			}
+		for _, ne := range render.TrackNotes(p, t) {
+			v := int(math.Round(ne.Velocity * 127))
+			tr.Notes = append(tr.Notes, midifile.Note{Tick: tick(ne.StartBeat), Dur: tick(ne.EndBeat) - tick(ne.StartBeat), Pitch: ne.Pitch, Velocity: v, Channel: ch})
 		}
 		total += len(tr.Notes)
 		s.Tracks = append(s.Tracks, tr)
