@@ -17,17 +17,17 @@ func osPair(f int) [2]*Oversampler { return [2]*Oversampler{NewOversampler(f), N
 
 // Tube is a class-A or push-pull stage with a bias that moves under load.
 type Tube struct {
-	fs             float64
-	ps             pset
-	os             [2]*Oversampler
-	drive, out, bs smooth
-	push           bool
-	sag            float64
-	env            [2]float64
-	envA, envR     float64
-	dc             [2]dcBlock
-	tone           [2]Biquad
-	toned          bool
+	fs                   float64
+	ps                   pset
+	os                   [2]*Oversampler
+	drive, back, out, bs smooth
+	push                 bool
+	sag                  float64
+	env                  [2]float64
+	envA, envR           float64
+	dc                   [2]dcBlock
+	tone                 [2]Biquad
+	toned                bool
 }
 
 func newTube(fs float64) *Tube {
@@ -42,7 +42,8 @@ func (t *Tube) SetParams(p Params, _ float64) {
 	if !t.ps.load(p) {
 		return
 	}
-	t.drive.set(t.ps.f("drive"), 0.01, t.fs)
+	t.drive.set(gainOf(t.ps.f("drive")), 0.01, t.fs)
+	t.back.set(gainOf(-0.75*t.ps.f("drive")), 0.01, t.fs)
 	t.out.set(gainOf(t.ps.f("output")), 0.01, t.fs)
 	t.bs.set(t.ps.f("bias"), 0.01, t.fs)
 	t.push, t.sag = t.ps.i("type") == 1, t.ps.f("sag")
@@ -63,9 +64,7 @@ func triode(x float64) float64 {
 
 func (t *Tube) Process(l, r []float32) {
 	for i := range l {
-		db := t.drive.next()
-		g, bias, o := gainOf(db), t.bs.next(), t.out.next()
-		o *= gainOf(-0.75 * db)
+		g, bias, o := t.drive.next(), t.bs.next(), t.out.next()*t.back.next()
 		for k, p := range [2]*float32{&l[i], &r[i]} {
 			x := float64(*p) * g
 			track1(&t.env[k], math.Abs(x), t.envA, t.envR)
@@ -128,7 +127,7 @@ func (c *Console) SetParams(p Params, _ float64) {
 	if !c.ps.load(p) {
 		return
 	}
-	c.drive.set(c.ps.f("drive"), 0.01, c.fs)
+	c.drive.set(gainOf(c.ps.f("drive")), 0.01, c.fs)
 	c.out.set(gainOf(c.ps.f("output")), 0.01, c.fs)
 	c.iron.set(c.ps.f("iron"), 0.01, c.fs)
 	c.desk = c.ps.i("desk")
@@ -166,9 +165,8 @@ func (c *Console) noiseOf(k int) float64 {
 
 func (c *Console) Process(l, r []float32) {
 	for i := range l {
-		db := c.drive.next()
-		g, o, iron := gainOf(db), c.out.next(), c.iron.next()
-		o *= gainOf(-db)
+		g, o, iron := c.drive.next(), c.out.next(), c.iron.next()
+		o /= g
 		x := [2]float64{float64(l[i]) * g, float64(r[i]) * g}
 		if c.xt > 0 { // desk crosstalk grows with frequency
 			for k := range x {
@@ -310,6 +308,7 @@ type Tape struct {
 	bump, dip       [2]Biquad
 	drive, out      smooth
 	bias            smooth
+	back            smooth
 	wow, flut, hiss smooth
 	wear            float64
 	mag             [2]float64
@@ -377,7 +376,8 @@ func (t *Tape) SetParams(p Params, _ float64) {
 		t.bump[k].matched(protoBell(5*b, 0.9), bump, t.fs)
 		t.dip[k].matched(protoBell(-1.5*b, 1.1), bump*2.3, t.fs)
 	}
-	t.drive.set(t.ps.f("drive"), 0.01, t.fs)
+	t.drive.set(gainOf(t.ps.f("drive")), 0.01, t.fs)
+	t.back.set(gainOf(-0.8*t.ps.f("drive")), 0.01, t.fs) // keeps the loudness close
 	t.out.set(gainOf(t.ps.f("output")), 0.01, t.fs)
 	t.bias.set(bias, 0.01, t.fs)
 	t.wow.set(t.ps.f("wow"), 0.05, t.fs)
@@ -392,9 +392,7 @@ func (t *Tape) SetParams(p Params, _ float64) {
 func (t *Tape) Process(l, r []float32) {
 	fs := t.fs
 	for i := range l {
-		db := t.drive.next()
-		g, o, bias := gainOf(db), t.out.next(), t.bias.next()
-		o *= gainOf(-0.8 * db)
+		g, o, bias := t.drive.next(), t.out.next()*t.back.next(), t.bias.next()
 		// speed: slow capstan wow, faster flutter, both a little irregular
 		w, f := t.wow.next(), t.flut.next()
 		sw, sf := t.osW.next(), t.osF.next()

@@ -304,11 +304,16 @@ func (c *Comp2) Report() map[string]float64 { return c.met.Report() }
 
 // ---- Multiband compressor ----
 
+// ctlDiv is how many samples the band compressors run between readings; the
+// gain ramps in between.
+const ctlDiv = 4
+
 type bandComp struct {
 	thr, slope, att, rel float64
 	gain                 smooth
 	solo, off            bool
 	env, gr              float64
+	lin, step            float64 // gain and its ramp between readings
 	name                 [7]string
 }
 
@@ -325,11 +330,13 @@ type MultiComp struct {
 	out        smooth
 	met        grMeter
 	mix        [4]float64 // solo fades
+	tick       int
 }
 
 func newMultiComp(fs float64) *MultiComp {
 	m := &MultiComp{fs: fs, ps: newPset("multicomp"), mix: [4]float64{1, 1, 1, 1}}
 	for i := range m.b {
+		m.b[i].lin = 1
 		for k, s := range [7]string{"threshold", "ratio", "attack", "release", "gain", "solo", "bypass"} {
 			m.b[i].name[k] = fmt.Sprintf("b%d.%s", i+1, s)
 		}
@@ -354,7 +361,7 @@ func (m *MultiComp) SetParams(p Params, _ float64) {
 	for i := range m.b {
 		b := &m.b[i]
 		b.thr, b.slope = m.ps.f(b.name[0]), 1-1/m.ps.f(b.name[1])
-		b.att, b.rel = timeCoef(m.ps.f(b.name[2])/1000, m.fs), timeCoef(m.ps.f(b.name[3])/1000, m.fs)
+		b.att, b.rel = timeCoef(m.ps.f(b.name[2])/1000, m.fs/ctlDiv), timeCoef(m.ps.f(b.name[3])/1000, m.fs/ctlDiv)
 		b.gain.set(gainOf(m.ps.f(b.name[4])), 0.01, m.fs)
 		b.solo, b.off = m.ps.on(b.name[5]), m.ps.on(b.name[6])
 		m.anySolo = m.anySolo || b.solo
@@ -378,32 +385,34 @@ func (m *MultiComp) Process(l, r []float32) {
 			b := &m.b[k]
 			p := math.Max(s[k][0]*s[k][0], s[k][1]*s[k][1])
 			b.env = p + (b.env-p)*m.rmsCoef(k) + 1e-24
-			want := 0.0
-			if !b.off {
-				want = kneeGain(powDB(b.env), b.thr, b.slope, m.knee)
+			if m.tick == 0 {
+				want := 0.0
+				if !b.off {
+					want = kneeGain(powDB(b.env), b.thr, b.slope, m.knee)
+				}
+				if want > b.gr {
+					b.gr = want + (b.gr-want)*b.att
+				} else {
+					b.gr = want + (b.gr-want)*b.rel
+				}
+				if b.gr < 1e-9 {
+					b.gr = 0
+				}
+				b.step = (gainOf(-b.gr) - b.lin) / ctlDiv
 			}
-			if want > b.gr {
-				b.gr = want + (b.gr-want)*b.att
-			} else {
-				b.gr = want + (b.gr-want)*b.rel
-			}
-			if b.gr < 1e-9 {
-				b.gr = 0
-			}
+			b.lin += b.step
 			on := 1.0
 			if m.anySolo && !b.solo {
 				on = 0
 			}
 			m.mix[k] = clamp(on, m.mix[k]-fade, m.mix[k]+fade)
-			g := b.gain.next() * m.mix[k]
-			if b.gr > 0 {
-				g *= gainOf(-b.gr)
-			}
+			g := b.gain.next() * m.mix[k] * b.lin
 			yl += s[k][0] * g
 			yr += s[k][1] * g
 			deep = math.Max(deep, b.gr)
 		}
 		m.met.note(deep)
+		m.tick = (m.tick + 1) & (ctlDiv - 1)
 		g := m.out.next()
 		l[i], r[i] = float32(yl*g), float32(yr*g)
 	}
@@ -434,6 +443,7 @@ type squashBand struct {
 	above, below, att, rel float64
 	gain                   smooth
 	env, g                 float64 // power and current gain in dB
+	lin, step              float64
 	name                   [5]string
 }
 
@@ -448,6 +458,7 @@ type Squash struct {
 	in, out, depth                 smooth
 	upS, dnS, upAmt, dnAmt, mx, fl float64
 	envC                           [3]float64
+	tick                           int
 	met                            grMeter
 }
 
@@ -478,8 +489,8 @@ func (s *Squash) SetParams(p Params, _ float64) {
 		b := &s.b[i]
 		b.above, b.below = s.ps.f(b.name[0]), s.ps.f(b.name[1])
 		b.below = math.Min(b.below, b.above)
-		b.gain.set(s.ps.f(b.name[2]), 0.01, s.fs)
-		b.att, b.rel = timeCoef(s.ps.f(b.name[3])*t, s.fs), timeCoef(s.ps.f(b.name[4])*t, s.fs)
+		b.gain.set(s.ps.f(b.name[2]), 0.01, s.fs/ctlDiv)
+		b.att, b.rel = timeCoef(s.ps.f(b.name[3])*t, s.fs/ctlDiv), timeCoef(s.ps.f(b.name[4])*t, s.fs/ctlDiv)
 	}
 	s.dnS, s.upS = 1-1/66.7, 1-1/4.17
 	s.upAmt, s.dnAmt = s.ps.f("up"), s.ps.f("down")
@@ -504,25 +515,30 @@ func (s *Squash) Process(l, r []float32) {
 			b := &s.b[k]
 			p := math.Max(x[k][0]*x[k][0], x[k][1]*x[k][1])
 			b.env = p + (b.env-p)*s.envC[k] + 1e-24
-			lv := powDB(b.env)
-			want := 0.0
-			if lv > b.above {
-				want = -(lv - b.above) * s.dnS * s.dnAmt
-			} else if lv < b.below {
-				up := math.Min((b.below-lv)*s.upS*s.upAmt, s.mx)
-				want = up * clamp((lv-s.fl)/12, 0, 1) // rests near silence
+			if s.tick == 0 {
+				lv := powDB(b.env)
+				want := 0.0
+				if lv > b.above {
+					want = -(lv - b.above) * s.dnS * s.dnAmt
+				} else if lv < b.below {
+					up := math.Min((b.below-lv)*s.upS*s.upAmt, s.mx)
+					want = up * clamp((lv-s.fl)/12, 0, 1) // rests near silence
+				}
+				if want < b.g {
+					b.g = want + (b.g-want)*b.att
+				} else {
+					b.g = want + (b.g-want)*b.rel
+				}
+				b.step = (gainOf((b.g+b.gain.next())*d) - b.lin) / ctlDiv
 			}
-			if want < b.g {
-				b.g = want + (b.g-want)*b.att
-			} else {
-				b.g = want + (b.g-want)*b.rel
-			}
-			g := gainOf((b.g + b.gain.next()) * d)
+			b.lin += b.step
+			g := b.lin
 			yl += x[k][0] * g
 			yr += x[k][1] * g
 			deep = math.Max(deep, -b.g*d)
 		}
 		s.met.note(deep)
+		s.tick = (s.tick + 1) & (ctlDiv - 1)
 		g := s.out.next()
 		l[i], r[i] = float32(yl*g), float32(yr*g)
 	}
