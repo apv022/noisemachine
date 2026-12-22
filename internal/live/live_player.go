@@ -297,6 +297,10 @@ func (p *player) block(n int, raw []float32, ch int) {
 		p.edge()
 	}
 	p.mixExtras(n)
+	for i, v := range p.clickL[:n] {
+		p.outL[i] += v
+		p.outR[i] += v
+	}
 	p.met.add(p, n)
 	p.publish()
 }
@@ -374,7 +378,6 @@ func (p *player) run(i, m int) {
 			p.offL, p.offR = 0, 0
 		}
 	}
-	p.met.tapTracks(p, m)
 	p.renderClicks(i, m)
 	if p.countLeft > 0 {
 		p.countLeft -= m

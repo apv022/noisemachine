@@ -35,8 +35,8 @@ type autoPass struct {
 
 // automation keeps values that a hand is moving and records the moves.
 type automation struct {
-	held []*heldParam
-	out  chan autoPass
+	held  []*heldParam
+	out   chan autoPass
 	tick0 int
 }
 
