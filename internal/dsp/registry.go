@@ -88,6 +88,7 @@ type TuningUser interface {
 type Expr struct {
 	Cents float64
 	Slide bool // glide from the previous note
+	Len   int  // note length in frames, 0 = unknown (live playing)
 }
 
 // ExprInstrument takes notes with expression.
