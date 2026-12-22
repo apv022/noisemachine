@@ -491,7 +491,9 @@ func init() {
 		UI: []string{"pianoroll:drag-note", "pianoroll:resize-note", "pianoroll:velocity", "pianoroll:octave", "key:arrows-notes"},
 		Params: []Param{req(pID("clip", "MIDI clip")), req(pIDs("notes", "Note ids")), pPitch("pitch", "Absolute pitch"), pBeats("start", "Absolute start"), pBeats("length", "Length"),
 			pNum("velocity", "Velocity", 0, 1), pInt("semitones", "Shift pitch by", -48, 48), pInt("octaves", "Shift by octaves (fix octave errors)", -4, 4),
-			pNum("delta", "Shift time by beats", -96000, 96000), pNum("velocityDelta", "Change velocity by", -1, 1)},
+			pNum("delta", "Shift time by beats", -96000, 96000), pNum("velocityDelta", "Change velocity by", -1, 1),
+			pNum("chance", "Chance to play each time, 0 to 1", 0, 1), pNum("micro", "Micro-timing in beats, kept when quantising", -4, 4), pInt("ratchet", "Repeats inside the note (0 = off)", 0, 32),
+			pBool("slide", "Glide from the previous note"), pBool("mute", "Silence the note without deleting it"), pNum("cents", "Fine tuning in cents", -1200, 1200), pStr("lyric", "Word or syllable under the note")},
 		Run: func(c *Ctx) (any, error) {
 			cl, _, err := midiClip(c, "clip")
 			if err != nil {
@@ -529,6 +531,33 @@ func init() {
 				n.Velocity = clampF(n.Velocity+a.Float("velocityDelta"), 0.01, 1)
 				if a.Has("pitch") || a.Has("semitones") || a.Has("octaves") {
 					n.Flag = "" // a human checked it
+				}
+				if a.Has("chance") {
+					n.Chance = f64(a.Float("chance"))
+					if *n.Chance == 1 {
+						n.Chance = nil
+					}
+				}
+				if a.Has("micro") {
+					n.Micro = r6(a.Float("micro"))
+				}
+				if a.Has("ratchet") {
+					n.Ratchet = a.Int("ratchet")
+					if n.Ratchet == 1 {
+						n.Ratchet = 0
+					}
+				}
+				if a.Has("slide") {
+					n.Slide = a.Bool("slide")
+				}
+				if a.Has("mute") {
+					n.Mute = a.Bool("mute")
+				}
+				if a.Has("cents") {
+					n.Cents = a.Float("cents")
+				}
+				if a.Has("lyric") {
+					n.Lyric = a.String("lyric")
 				}
 			}
 			cl.SortNotes()
@@ -671,9 +700,9 @@ func init() {
 			m["pattern"] = string(pat)
 			return m, nil
 		}})
-	Register(&Command{Name: "pattern.generate", Summary: "Generate a starting pattern (drum grooves or a bassline in key), seeded", Mutates: true, UI: []string{"steps:generate", "pianoroll:generate"},
-		Params: []Param{req(pID("clip", "MIDI clip")), req(pEnum("style", "Pattern style", "four-floor", "breakbeat", "halftime", "motorik", "psych-shuffle", "root-pulse", "octave-bounce", "acid-walk", "drone-arp")),
-			def(pInt("bars", "Bars", 1, 16), 1.0), def(pInt("seed", "Seed", 0, 1e9), 1.0), def(pPitch("root", "Root note for melodic styles"), 36.0), pBool("replace", "Clear the clip first")},
+	Register(&Command{Name: "pattern.generate", Summary: "Generate drums by genre, a bassline or a melody in key (follows the chord track), seeded", Mutates: true, UI: []string{"steps:generate", "pianoroll:generate"},
+		Params: []Param{req(pID("clip", "MIDI clip")), req(pEnum("style", "Pattern style", append([]string{"four-floor", "breakbeat", "halftime", "motorik", "psych-shuffle", "root-pulse", "octave-bounce", "acid-walk", "drone-arp"}, genreStyles()...)...)),
+			def(pInt("bars", "Bars", 1, 16), 1.0), def(pInt("seed", "Seed", 0, 1e9), 1.0), def(pPitch("root", "Octave of melodic styles (melodies sit two octaves above a bass root)"), 36.0), pBool("replace", "Clear the clip first")},
 		Run: func(c *Ctx) (any, error) {
 			cl, _, err := midiClip(c, "clip")
 			if err != nil {
@@ -681,6 +710,9 @@ func init() {
 			}
 			if c.Args.Bool("replace") {
 				cl.Notes = []*model.Note{}
+			}
+			if n, ok := generateGenre(c.P, cl, c.Args.String("style"), c.Args.Int("bars"), uint64(c.Args.Int("seed")), c.Args.Int("root")); ok {
+				return map[string]any{"notes": n}, nil
 			}
 			n := generatePattern(c.P, cl, c.Args.String("style"), c.Args.Int("bars"), uint64(c.Args.Int("seed")), c.Args.Int("root"))
 			return map[string]any{"notes": n}, nil
@@ -855,6 +887,14 @@ func addNotes(c *Ctx, cl *model.Clip, key string) error {
 		Start    float64 `json:"start"`
 		Length   float64 `json:"length"`
 		Velocity float64 `json:"velocity"`
+
+		Chance  *float64 `json:"chance"`
+		Micro   float64  `json:"micro"`
+		Ratchet int      `json:"ratchet"`
+		Slide   bool     `json:"slide"`
+		Mute    bool     `json:"mute"`
+		Cents   float64  `json:"cents"`
+		Lyric   string   `json:"lyric"`
 	}
 	if err := c.Args.Decode(key, &in); err != nil {
 		return err
@@ -885,7 +925,8 @@ func addNotes(c *Ctx, cl *model.Clip, key string) error {
 		if pitch < 0 || pitch > 127 || n.Start < 0 || n.Velocity > 1 {
 			return Errf("invalid", "note %d is out of range (pitch 0–127, start ≥ 0, velocity ≤ 1)", i).WithParam(key)
 		}
-		cl.Notes = append(cl.Notes, &model.Note{ID: c.P.NewID("n"), Pitch: pitch, Start: r6(n.Start), Length: r6(n.Length), Velocity: n.Velocity})
+		cl.Notes = append(cl.Notes, &model.Note{ID: c.P.NewID("n"), Pitch: pitch, Start: r6(n.Start), Length: r6(n.Length), Velocity: n.Velocity,
+			Chance: n.Chance, Micro: n.Micro, Ratchet: n.Ratchet, Slide: n.Slide, Mute: n.Mute, Cents: n.Cents, Lyric: n.Lyric})
 	}
 	return nil
 }
