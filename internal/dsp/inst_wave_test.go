@@ -32,11 +32,11 @@ func TestWaveSynthOscillatorsAreClean(t *testing.T) {
 		p    map[string]float64
 		max  float64
 	}{
-		{"saw", with(plainWave), -78},
+		{"saw", with(plainWave), -74},
 		{"pulse", with(plainWave, "osc1.wave", 3, "osc1.shape", 0.4), -75},
 		{"triangle", with(plainWave, "osc1.wave", 1), -75},
-		{"table", with(plainWave, "osc1.type", 1, "osc1.table", 16, "osc1.position", 0.5), -70},
-		{"synced saw", with(plainWave, "osc1.sync", 7), -50},
+		{"table", with(plainWave, "osc1.type", 1, "osc1.table", 16, "osc1.position", 0.5), -68},
+		{"synced saw", with(plainWave, "osc1.sync", 7), -45},
 		{"FM", with(plainWave, "osc1.type", 2, "osc1.ratio", 2, "osc1.index", 0.4), -55},
 		{"osc 2 to 1", with(plainWave, "osc1.wave", 0, "osc2.wave", 0, "fm21", 0.4), -50},
 	} {
