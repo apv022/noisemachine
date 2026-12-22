@@ -13,6 +13,17 @@ type SampleZone struct {
 	Start, End         int // frames
 	LoopStart, LoopEnd int // frames (LoopEnd 0 = no loop points)
 	Gain               float64
+
+	VelLow, VelHigh   float64 // 0-1, VelHigh 0 = 1
+	Seq, SeqLen       int     // round robin, 1-based
+	RandLow, RandHigh float64 // random layer, 0-0 = always
+	Choke             int
+	Tune              float64 // cents
+	Pan               float64
+	Crossfade         int // loop crossfade in frames
+	OneShot, Release  bool
+	KeyTrack          float64 // cents per key
+	Env               map[string]float64
 }
 
 // Sampler plays zones with envelopes, filter, reverse, loop and granular mode.

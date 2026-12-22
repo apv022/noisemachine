@@ -27,7 +27,7 @@ const (
 )
 
 var idRe = regexp.MustCompile(`^[a-z]{1,4}[0-9]{1,9}$`)
-var assetFileRe = regexp.MustCompile(`^assets/[a-f0-9]{16,64}\.wav$`)
+var assetFileRe = regexp.MustCompile(`^assets/[a-f0-9]{16,64}\.(wav|bin)$`)
 var colorRe = regexp.MustCompile(`^(#[0-9a-fA-F]{6})?$`)
 
 // Decode parses and validates a project document.
@@ -188,6 +188,9 @@ func (p *Project) Validate() error {
 		if !assetFileRe.MatchString(a.File) || path.Clean(a.File) != a.File {
 			bad("asset %s has unsafe file path %q", a.ID, a.File)
 		}
+		if a.Kind == "blob" {
+			continue
+		}
 		if a.SampleRate < 4000 || a.SampleRate > 384000 || a.Channels < 1 || a.Channels > 8 || a.Frames < 0 {
 			bad("asset %s has bad audio metadata", a.ID)
 		}
@@ -314,8 +317,10 @@ func (p *Project) Validate() error {
 				if err := prm.Check(pt.Value); err != nil {
 					bad("automation %s point %d: %v", l.ID, i, err)
 				}
-				if pt.Curve != "" && pt.Curve != "linear" && pt.Curve != "step" {
-					bad("automation %s point %d curve must be linear or step", l.ID, i)
+				switch pt.Curve {
+				case "", "linear", "step", "smooth", "exp", "log":
+				default:
+					bad("automation %s point %d curve must be linear, step, smooth, exp or log", l.ID, i)
 				}
 				if i > 0 && pt.Beat < l.Points[i-1].Beat {
 					bad("automation %s points must be sorted by beat", l.ID)
@@ -323,6 +328,7 @@ func (p *Project) Validate() error {
 			}
 		}
 	}
+	p.validateStudio(assets, bad, seen)
 	if err := p.checkRoutingCycles(); err != nil {
 		bad("%v", err)
 	}
@@ -372,8 +378,8 @@ func validateInstrument(t *Track, assets map[string]bool, bad func(string, ...an
 			bad("instrument on %s: %v", t.ID, err)
 		}
 	}
-	if in.Type != "sampler" && len(in.Zones) > 0 {
-		bad("only the sampler has zones")
+	if !k.Zones && len(in.Zones) > 0 {
+		bad("instrument %s has no zones", in.Type)
 	}
 	for _, z := range in.Zones {
 		seen(z.ID, "zone")
@@ -475,6 +481,17 @@ func (p *Project) checkRoutingCycles() error {
 		next[t.ID] = append(next[t.ID], t.Output)
 		for _, s := range t.Sends {
 			next[t.ID] = append(next[t.ID], s.Bus)
+		}
+		for _, o := range t.Outputs {
+			next[t.ID] = append(next[t.ID], o)
+		}
+	}
+	// a sidechain source must be processed before the track it keys
+	for _, t := range p.Tracks {
+		for _, e := range t.Inserts {
+			if e.Sidechain != "" {
+				next[e.Sidechain] = append(next[e.Sidechain], t.ID)
+			}
 		}
 	}
 	state := map[string]int{}

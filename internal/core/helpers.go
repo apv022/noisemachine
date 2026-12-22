@@ -87,6 +87,9 @@ func kindDefaults(kind string) map[string]float64 {
 	if k, ok := catalog.Effect(kind); ok {
 		return k.Defaults()
 	}
+	if k, ok := catalog.NoteEffect(kind); ok {
+		return k.Defaults()
+	}
 	return map[string]float64{}
 }
 

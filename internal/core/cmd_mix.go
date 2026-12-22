@@ -419,8 +419,8 @@ func init() {
 				return nil, err
 			}
 			mix := c.Args.Float("mix")
-			if (typ == "delay" || typ == "reverb" || typ == "chorus") && !c.Args.Has("mix") {
-				mix = 0.35 // wet-only effects add on top of the dry signal
+			if k, _ := catalog.Effect(typ); k.DefaultMix > 0 && !c.Args.Has("mix") {
+				mix = k.DefaultMix // wet-only effects add on top of the dry signal
 			}
 			e := &model.Effect{ID: c.P.NewID("fx"), Type: typ, Mix: mix, Params: params}
 			idx := len(t.Inserts)

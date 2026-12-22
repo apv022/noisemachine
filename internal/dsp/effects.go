@@ -18,6 +18,9 @@ type Latent interface{ Latency() int }
 
 // NewEffect builds an effect by catalog type.
 func NewEffect(typ string, fs float64, seed uint64) (Effect, error) {
+	if f, ok := fxCtors[typ]; ok {
+		return f(fs, seed), nil
+	}
 	switch typ {
 	case "eq":
 		return &EQ{fs: fs}, nil

@@ -33,7 +33,7 @@ const MaxImportBytes = 1 << 30
 type Store struct {
 	Dir   string
 	mu    sync.Mutex
-	cache map[string]*audio.Buffer
+	cache map[string]*audio.Buffer // by content hash: ids can be reused after an undo
 }
 
 // ErrNotProject is returned when a folder has no project.json.
@@ -247,23 +247,26 @@ func (s *Store) register(p *model.Project, data []byte, buf *audio.Buffer, name,
 		Duration: model.Round6(buf.Duration())}
 	p.Assets = append(p.Assets, a)
 	s.mu.Lock()
-	s.cache[a.ID] = buf
+	s.cache[a.SHA256] = buf
 	s.mu.Unlock()
 	return &ImportResult{Asset: a}, nil
 }
 
 // LoadAsset decodes an asset (cached) after checking its hash-named file.
 func (s *Store) LoadAsset(p *model.Project, id string) (*audio.Buffer, error) {
-	s.mu.Lock()
-	if b, ok := s.cache[id]; ok {
-		s.mu.Unlock()
-		return b, nil
-	}
-	s.mu.Unlock()
 	a := p.Asset(id)
 	if a == nil {
 		return nil, fmt.Errorf("asset %s is not in the project", id)
 	}
+	if a.Kind == "blob" {
+		return nil, fmt.Errorf("asset %s (%s) is not audio", id, a.Name)
+	}
+	s.mu.Lock()
+	if b, ok := s.cache[a.SHA256]; ok {
+		s.mu.Unlock()
+		return b, nil
+	}
+	s.mu.Unlock()
 	full, err := s.Path(a.File)
 	if err != nil {
 		return nil, err
@@ -278,7 +281,7 @@ func (s *Store) LoadAsset(p *model.Project, id string) (*audio.Buffer, error) {
 		return nil, fmt.Errorf("asset %s: %w", id, err)
 	}
 	s.mu.Lock()
-	s.cache[id] = buf
+	s.cache[a.SHA256] = buf
 	s.mu.Unlock()
 	return buf, nil
 }

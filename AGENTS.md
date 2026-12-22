@@ -4,8 +4,14 @@ Instructions for people and coding agents changing this repo. Remaining work is 
 
 ## Rules
 
-- Go standard library only, no cgo. The web UI is vanilla HTML/CSS/JS embedded with `go:embed`: no Node, npm, bundler, CDN or framework in the app. Node appears only in `tests/browser`, as a test-only harness.
-- One render path: `internal/render` is the authoritative engine. Never add a second DSP implementation in the browser; the UI plays buffers the server renders.
+- Linux only, and it must build and run on a clean Ubuntu. No Windows, macOS or mobile work.
+- Go for everything we write. C is allowed for vendored audio libraries only, through cgo, with sources in the repo and listed in THIRD_PARTY.md (permissive or LGPL). System libraries that every desktop has may be opened at run time with a fallback, never required at build time.
+- Reference apps (docs/features) are for behaviour and settings. Most are GPL: never copy or translate their code.
+- The UI is vanilla HTML/CSS/JS embedded with `go:embed` and built from the vendored `ui-kit`: no Node, npm, bundler, CDN or framework in the app. Node appears only in `tests/browser`, as a test-only harness.
+- One engine: `internal/render.Stream`. Offline renders and live playback both drive it block by block, so what you hear is what you export. Never add a second DSP implementation in the browser.
+- New sounds register themselves: a `catalog.Kind` from an init in `internal/catalog`, and a constructor from an init in `internal/dsp`, under the same type name. `internal/dsp/registry.go` lists the optional interfaces (sidechain and musical context, files, curves, modulation, tuning, controllers, parts, live readings).
+- Audio code: no allocation, locks, maps built per block, or I/O inside `Process`.
+- docs/features is the map of what exists. Change a row's status in the same commit as the feature.
 - One command layer: every user-facing operation is a command in `internal/core` (`Register(&Command{...})`). The UI, CLI and HTTP API all call `Engine.Exec`. A new UI control must call `act('<ui-id>', '<command>', …)`, and the command must list that id in `UI`. `go test ./web` fails if either side is missing.
 - Commands validate their arguments and change a cloned project. The engine then validates the whole project, diffs, saves atomically and records undo. Return real results (ids, paths, measured stats), never just "ok".
 - Source audio is immutable. Imported and recorded assets are stored content-addressed under `assets/` and made read-only. Edits are non-destructive: clip offsets, fades, reverse, pitch.
@@ -25,7 +31,7 @@ Instructions for people and coding agents changing this repo. Remaining work is 
 | `internal/store` | project folder, atomic saves, assets, undo snapshots |
 | `internal/core` | command layer, manifest, jobs, batches, undo/redo, diff |
 | `internal/catalog` | instrument and effect definitions, built-in presets |
-| `internal/render` | offline renderer, stems, sinks |
+| `internal/render` | the engine (`Stream`), offline renderer, stems, sinks |
 | `internal/dsp` | synths, drums, sampler/granular, effects |
 | `internal/analysis` | monophonic pitch tracking and note segmentation |
 | `internal/midifile` | Standard MIDI File read/write |

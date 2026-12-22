@@ -174,14 +174,20 @@ func init() {
 			return map[string]any{"cancelled": c.Args.String("id")}, nil
 		}})
 	Register(&Command{Name: "catalog.list", Summary: "List instruments, effects and their parameters", UI: []string{"app:catalog"},
-		Params: []Param{pEnum("kind", "Filter", "instruments", "effects")},
+		Params: []Param{pEnum("kind", "Filter", "instruments", "effects", "noteEffects")},
 		Run: func(c *Ctx) (any, error) {
 			out := map[string]any{}
-			if c.Args.String("kind") != "effects" {
+			want := func(k string) bool { return !c.Args.Has("kind") || c.Args.String("kind") == k }
+			if want("instruments") {
 				out["instruments"] = catalog.Instruments()
+				out["modSources"] = catalog.ModSources
 			}
-			if c.Args.String("kind") != "instruments" {
+			if want("effects") {
 				out["effects"] = catalog.Effects()
+				out["effectGroups"] = catalog.EffectGroups
+			}
+			if want("noteEffects") {
+				out["noteEffects"] = catalog.NoteEffects()
 			}
 			return out, nil
 		}})

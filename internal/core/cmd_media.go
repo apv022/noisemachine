@@ -82,6 +82,10 @@ func (c *Ctx) loader() render.AssetLoader {
 	return func(id string) (*audio.Buffer, error) { return c.Store().LoadAsset(c.P, id) }
 }
 
+func (c *Ctx) blobs() func(string) ([]byte, error) {
+	return func(id string) ([]byte, error) { return c.Store().LoadBlob(c.P, id) }
+}
+
 func rel(c *Ctx, full string) string {
 	r, err := filepath.Rel(c.Store().Dir, full)
 	if err != nil {
@@ -614,7 +618,27 @@ func assetUsers(p *model.Project, id string) []string {
 					out = append(out, z.ID)
 				}
 			}
+			for _, a := range t.Instrument.Assets {
+				if a == id {
+					out = append(out, t.ID)
+				}
+			}
 		}
+		if t.Frozen == id {
+			out = append(out, t.ID)
+		}
+	}
+	for _, t := range p.AllTracks() {
+		for _, e := range t.Inserts {
+			for _, a := range e.Assets {
+				if a == id {
+					out = append(out, e.ID)
+				}
+			}
+		}
+	}
+	if p.Reference == id || (p.Tags != nil && p.Tags.Cover == id) {
+		out = append(out, "project")
 	}
 	return out
 }
@@ -622,7 +646,7 @@ func assetUsers(p *model.Project, id string) []string {
 func renderOptions(c *Ctx) (render.Options, error) {
 	p, a := c.P, c.Args
 	opt := render.Options{SampleRate: a.Int("rate"), TailMode: a.String("tail"), TailSeconds: a.Float("tailSeconds"), Metronome: a.Bool("metronome"),
-		Solo: a.IDs("solo"), Mute: a.IDs("mute"), BypassFX: a.Bool("bypassFx")}
+		Solo: a.IDs("solo"), Mute: a.IDs("mute"), BypassFX: a.Bool("bypassFx"), Blob: c.blobs()}
 	if opt.SampleRate == 0 {
 		opt.SampleRate = p.SampleRate
 	}

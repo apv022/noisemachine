@@ -46,6 +46,17 @@ type Project struct {
 	UserPresets    []*UserPreset  `json:"userPresets"`
 	NextIDs        map[string]int `json:"nextIds"`
 	Seed           int64          `json:"seed"`
+
+	Meters     []*MeterPoint `json:"meters,omitempty"`     // time-signature changes
+	Chords     []*Chord      `json:"chords,omitempty"`     // chord track
+	Groups     []*Group      `json:"groups,omitempty"`     // VCA / edit groups
+	Scenes     []*Scene      `json:"scenes,omitempty"`     // mixer snapshots
+	LyricLines []*LyricLine  `json:"lyricLines,omitempty"` // timed lyrics
+	Tags       *Tags         `json:"tags,omitempty"`       // release metadata
+	Punch      *Loop         `json:"punch,omitempty"`      // punch-in / punch-out range
+	Reference  string        `json:"reference,omitempty"`  // reference track asset for mastering
+	Tuning     *Tuning       `json:"tuning,omitempty"`     // microtuning, nil = 12-TET at 440 Hz
+	Launcher   *Launcher     `json:"launcher,omitempty"`   // clip launcher grid
 }
 
 // TempoPoint changes the tempo at a beat (step change).
@@ -53,6 +64,7 @@ type TempoPoint struct {
 	ID   string  `json:"id"`
 	Beat float64 `json:"beat"`
 	BPM  float64 `json:"bpm"`
+	Ramp bool    `json:"ramp,omitempty"` // glide linearly (in beats) to the next point
 }
 
 // Loop region for playback.
@@ -86,6 +98,19 @@ type Track struct {
 	Sends      []*Send     `json:"sends"`
 	Clips      []*Clip     `json:"clips"`
 	Automation []*Lane     `json:"automation"`
+
+	NoteFX   []*Effect         `json:"noteFx,omitempty"`   // MIDI effects before the instrument
+	Trim     float64           `json:"trim,omitempty"`     // input trim in dB, before inserts
+	Polarity bool              `json:"polarity,omitempty"` // invert before inserts
+	Width    *float64          `json:"width,omitempty"`    // stereo width 0-2, nil = 1
+	Group    string            `json:"group,omitempty"`    // VCA group id
+	Folder   string            `json:"folder,omitempty"`   // display folder name
+	Hidden   bool              `json:"hidden,omitempty"`
+	Locked   bool              `json:"locked,omitempty"`
+	Input    string            `json:"input,omitempty"`   // capture channel: "", "1", "2", "1+2" ...
+	Monitor  string            `json:"monitor,omitempty"` // "" (auto), on, off
+	Outputs  map[string]string `json:"outputs,omitempty"` // instrument part (e.g. drum piece) -> bus id
+	Frozen   string            `json:"frozen,omitempty"`  // asset that replaces instrument/clips + inserts
 }
 
 // Instrument is the sound source of an instrument track.
@@ -94,6 +119,10 @@ type Instrument struct {
 	Preset string             `json:"preset"`
 	Params map[string]float64 `json:"params"`
 	Zones  []*Zone            `json:"zones,omitempty"`
+
+	Assets map[string]string    `json:"assets,omitempty"` // named audio/blob assets the instrument uses
+	Data   map[string][]float64 `json:"data,omitempty"`   // drawn curves: MSEG, step LFO, wavetable frames
+	Mods   []*Mod               `json:"mods,omitempty"`   // modulation matrix
 }
 
 // Zone maps a sample asset onto a key range for the sampler.
@@ -108,6 +137,22 @@ type Zone struct {
 	LoopStart float64 `json:"loopStart"` // seconds
 	LoopEnd   float64 `json:"loopEnd"`   // seconds, 0 = no loop
 	Gain      float64 `json:"gain"`      // dB
+
+	VelLow    float64            `json:"velLow,omitempty"`  // 0-1
+	VelHigh   float64            `json:"velHigh,omitempty"` // 0 = 1
+	Seq       int                `json:"seq,omitempty"`     // round-robin position, 1-based
+	SeqLen    int                `json:"seqLen,omitempty"`
+	RandLow   float64            `json:"randLow,omitempty"`
+	RandHigh  float64            `json:"randHigh,omitempty"`
+	Choke     int                `json:"choke,omitempty"`     // group silenced by / belonging to this zone
+	Tune      float64            `json:"tune,omitempty"`      // cents
+	Pan       float64            `json:"pan,omitempty"`       // -1..1
+	Crossfade float64            `json:"crossfade,omitempty"` // loop crossfade seconds
+	OneShot   bool               `json:"oneShot,omitempty"`
+	Trigger   string             `json:"trigger,omitempty"`  // "" attack, release
+	KeyTrack  *float64           `json:"keyTrack,omitempty"` // cents per key, nil = 100
+	Env       map[string]float64 `json:"env,omitempty"`      // per-zone ampeg: delay attack hold decay sustain release
+	Name      string             `json:"name,omitempty"`     // pad name
 }
 
 // Effect is one insert.
@@ -117,6 +162,10 @@ type Effect struct {
 	Bypass bool               `json:"bypass"`
 	Mix    float64            `json:"mix"`
 	Params map[string]float64 `json:"params"`
+
+	Sidechain string               `json:"sidechain,omitempty"` // track whose post-fader signal keys this effect
+	Assets    map[string]string    `json:"assets,omitempty"`    // e.g. {"ir": "a3"} or {"model": "a7"}
+	Data      map[string][]float64 `json:"data,omitempty"`      // drawn curves, noise profiles, step patterns
 }
 
 // Send routes a copy of a track to a bus.
@@ -172,6 +221,25 @@ type Clip struct {
 	TuneEnd      float64       `json:"tuneEnd,omitempty"`   // seconds from clip start; 0 = clip end
 	TakeGroup    string        `json:"takeGroup,omitempty"`
 	LatencyMs    float64       `json:"latencyMs"` // recording latency already compensated in Offset
+
+	// Audio, pitch and time independent. These are rendered ahead by internal/clipfx.
+	Stretch      float64      `json:"stretch,omitempty"`     // output length / source length, 0 = 1
+	Semitones    float64      `json:"semitones,omitempty"`   // pitch shift that keeps time
+	Formant      float64      `json:"formant,omitempty"`     // formant shift in semitones
+	StretchMode  string       `json:"stretchMode,omitempty"` // "" (auto), vocal, drums, music
+	Warps        []*Warp      `json:"warps,omitempty"`
+	PitchEdits   []*PitchEdit `json:"pitchEdits,omitempty"`  // graphical note edits
+	GainPoints   []GainPoint  `json:"gainPoints,omitempty"`  // clip gain envelope
+	Comp         []*CompPart  `json:"comp,omitempty"`        // parts of other takes that replace this one
+	FadeInShape  string       `json:"fadeInShape,omitempty"` // "" linear, equal-power, exp, log, s-curve
+	FadeOutShape string       `json:"fadeOutShape,omitempty"`
+	InvertPhase  bool         `json:"invertPhase,omitempty"`
+	ChannelMode  string       `json:"channelMode,omitempty"` // "" stereo, left, right, swap, mono
+	RemoveDC     bool         `json:"removeDc,omitempty"`
+	// MIDI
+	Controls []*Control         `json:"controls,omitempty"` // CC, bend, pressure
+	PolyRows map[string]float64 `json:"polyRows,omitempty"` // drum row pitch -> its own loop length in beats
+	Locked   bool               `json:"locked,omitempty"`
 }
 
 // Note is a MIDI note. Start and Length are beats relative to the clip.
@@ -182,7 +250,14 @@ type Note struct {
 	Length     float64  `json:"length"`
 	Velocity   float64  `json:"velocity"`
 	Confidence *float64 `json:"confidence,omitempty"`
-	Flag       string   `json:"flag,omitempty"` // "low-confidence" from transcription
+	Flag       string   `json:"flag,omitempty"`    // "low-confidence" from transcription
+	Chance     *float64 `json:"chance,omitempty"`  // 0-1, nil = always
+	Micro      float64  `json:"micro,omitempty"`   // timing offset in beats, not quantised away
+	Ratchet    int      `json:"ratchet,omitempty"` // retriggers inside the note
+	Slide      bool     `json:"slide,omitempty"`   // glide from the previous note
+	Mute       bool     `json:"mute,omitempty"`
+	Cents      float64  `json:"cents,omitempty"` // per-note detune
+	Lyric      string   `json:"lyric,omitempty"`
 }
 
 // Transcription records how a clip was derived from audio.
@@ -205,6 +280,7 @@ type Asset struct {
 	Origin     string  `json:"origin"` // recorded, imported, rendered
 	License    string  `json:"license,omitempty"`
 	Duration   float64 `json:"duration"`
+	Kind       string  `json:"kind,omitempty"` // "" audio, "blob" = non-audio data (amp models, wavetables, cover art)
 }
 
 // Marker is a named point in the song.
@@ -232,11 +308,11 @@ type Lane struct {
 	Points []AutoPoint `json:"points"`
 }
 
-// AutoPoint is one automation breakpoint. Curve is "linear" or "step".
+// AutoPoint is one automation breakpoint. Curve shapes the segment that follows it.
 type AutoPoint struct {
 	Beat  float64 `json:"beat"`
 	Value float64 `json:"value"`
-	Curve string  `json:"curve,omitempty"`
+	Curve string  `json:"curve,omitempty"` // linear, step, smooth, exp, log
 }
 
 // UserPreset is a preset saved into the project.
@@ -244,6 +320,9 @@ type UserPreset struct {
 	Name   string             `json:"name"`
 	Kind   string             `json:"kind"`
 	Params map[string]float64 `json:"params"`
+
+	Instrument *Instrument `json:"instrument,omitempty"` // full instrument state
+	Chain      []*Effect   `json:"chain,omitempty"`      // effect chain preset (kind "chain")
 }
 
 // New returns an empty project.
@@ -393,62 +472,13 @@ func (p *Project) BeatsPerBar() float64 {
 }
 
 // TempoAt returns the BPM in effect at beat b.
-func (p *Project) TempoAt(b float64) float64 {
-	bpm := p.Tempo
-	for _, tp := range p.sortedTempo() {
-		if tp.Beat <= b+1e-9 {
-			bpm = tp.BPM
-		}
-	}
-	return bpm
-}
-
-func (p *Project) sortedTempo() []TempoPoint {
-	pts := append([]TempoPoint{}, p.TempoPoints...)
-	sort.SliceStable(pts, func(i, j int) bool { return pts[i].Beat < pts[j].Beat })
-	return pts
-}
+func (p *Project) TempoAt(b float64) float64 { return p.TempoMap().BPM(b) }
 
 // Seconds converts a beat position to seconds using the tempo map.
-func (p *Project) Seconds(b float64) float64 {
-	t := 0.0
-	cur := 0.0
-	bpm := p.Tempo
-	for _, tp := range p.sortedTempo() {
-		if tp.Beat <= 0 {
-			bpm = tp.BPM
-			continue
-		}
-		if tp.Beat >= b {
-			break
-		}
-		t += (tp.Beat - cur) * 60 / bpm
-		cur = tp.Beat
-		bpm = tp.BPM
-	}
-	return t + (b-cur)*60/bpm
-}
+func (p *Project) Seconds(b float64) float64 { return p.TempoMap().Seconds(b) }
 
 // Beat converts seconds to a beat position using the tempo map.
-func (p *Project) Beat(sec float64) float64 {
-	t := 0.0
-	cur := 0.0
-	bpm := p.Tempo
-	for _, tp := range p.sortedTempo() {
-		if tp.Beat <= 0 {
-			bpm = tp.BPM
-			continue
-		}
-		seg := (tp.Beat - cur) * 60 / bpm
-		if t+seg >= sec {
-			break
-		}
-		t += seg
-		cur = tp.Beat
-		bpm = tp.BPM
-	}
-	return cur + (sec-t)*bpm/60
-}
+func (p *Project) Beat(sec float64) float64 { return p.TempoMap().Beat(sec) }
 
 // Scales lists supported key constraints (semitone sets).
 var Scales = map[string][]int{
