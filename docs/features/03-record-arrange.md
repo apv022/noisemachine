@@ -2,17 +2,17 @@
 
 | Feature | Reference | Status | Notes |
 |---|---|---|---|
-| Native audio output and input (PipeWire, PulseAudio, JACK, ALSA) | Ardour | branch | wip/live; device layer works, player does not build yet |
-| Real-time priority, locked memory, denormals off | Ardour | branch | wip/live |
+| Native audio output and input (PipeWire, PulseAudio, JACK, ALSA) | Ardour | partial | device and player tests pass separately, no server integration yet |
+| Real-time priority, locked memory, denormals off | Ardour | partial | native helpers tested, not enabled in playback |
 | Buffer size and sample rate choice, xrun count, DSP load | Ardour | left |  |
-| Low-latency input monitoring through effects | Ardour, Guitarix | left | half written on wip/live |
-| Record several armed tracks at once | Ardour | left | half written on wip/live |
+| Low-latency input monitoring through effects | Ardour, Guitarix | left | partial player logic, no commands |
+| Record several armed tracks at once | Ardour | left | partial player logic, no commands |
 | Count-in, pre-roll, metronome | Ardour | partial | no pre-roll |
-| Punch in and out | Ardour | left | half written on wip/live |
-| Loop recording into takes | Ardour | left | half written on wip/live |
+| Punch in and out | Ardour | left | partial player logic, no commands |
+| Loop recording into takes | Ardour | left | partial player logic, no commands |
 | Latency measurement and compensation | Ardour, Audacity | have |  |
 | Take lanes and comping | Ardour | partial | whole takes only |
-| Edit while playing | all | left | engine ready on master (Stream.Next and Adopt), needs wip/live |
+| Edit while playing | all | left | engine ready on master (Stream.Next and Adopt), needs device loop |
 | Trim, split, fades, duplicate, loop, reverse | all | have |  |
 | Fade shapes and crossfades | Ardour, Audacity | partial | shapes and clip gain curves render, no command and no crossfade |
 | Slip contents, nudge, align | Ardour | left |  |

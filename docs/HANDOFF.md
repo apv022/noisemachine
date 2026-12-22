@@ -4,7 +4,7 @@ Written 22 December 2026, when the build moved from Claude to Codex. Everything 
 
 ## Start here
 
-Run [Set up](#set-up) on a fresh clone. Merged into master in order: `wip/seq`, `wip/inst`, `wip/export`, `wip/dyn`. Continue with item 2, the live engine. Follow the live lane for the device-free player tests first. The original branch inventory and merge instructions below describe the December 22 starting point. See the feature matrix for current availability.
+Run [Set up](#set-up) on a fresh clone. Merged into master in order: `wip/seq`, `wip/inst`, `wip/export`, `wip/dyn`. The live device and player code is merged and passes device-free tests. Continue item 2 with the device loop and server commands. The original branch inventory and merge instructions below describe the December 22 starting point. See the feature matrix for current availability.
 
 ### Integration checks
 
@@ -172,7 +172,7 @@ LAME is LGPL. That is fine for an app whose source is public, and it needs its l
 
 ## Known problems
 
-- Playback on `master` still renders the song before sound starts, about 1 second. `wip/live` replaces that.
+- Browser playback still renders the song before sound starts, about 1 second. Native playback needs the device loop.
 - `mix < 1` on a latent effect used to comb. It is fixed in the engine and tested.
 - The limiter on `master` is sample-peak, so mixes can pass 0 dBTP slightly. `truepeak` on `wip/dyn` fixes that.
 - Sidechain signals are not latency compensated against the track they key.
