@@ -2,277 +2,175 @@ package audio
 
 import "math"
 
-// Resample converts buf to rate using a windowed-sinc interpolator
-// (Blackman window, 32 zero crossings, cutoff below the lower Nyquist).
+// Resample converts buf to rate.
 func Resample(buf *Buffer, rate int) *Buffer {
 	if buf.SampleRate == rate || buf.Frames() == 0 {
 		return buf
 	}
+	r := NewResampler(buf.SampleRate, rate, len(buf.Channels))
 	out := &Buffer{SampleRate: rate, Channels: make([][]float32, len(buf.Channels))}
-	for c, ch := range buf.Channels {
-		out.Channels[c] = ResampleSlice(ch, buf.SampleRate, rate)
+	for c := range out.Channels {
+		out.Channels[c] = make([]float32, 0, r.OutFrames(buf.Frames()))
 	}
+	add := func(b [][]float32) {
+		for c := range b {
+			out.Channels[c] = append(out.Channels[c], b[c]...)
+		}
+	}
+	const n = 8192
+	view := make([][]float32, len(buf.Channels))
+	for i := 0; i < buf.Frames(); i += n {
+		for c, ch := range buf.Channels {
+			view[c] = ch[i:min(len(ch), i+n)]
+		}
+		add(r.Process(view))
+	}
+	add(r.Flush())
 	return out
 }
 
 // ResampleSlice resamples one channel.
 func ResampleSlice(in []float32, from, to int) []float32 {
-	if from == to {
-		o := make([]float32, len(in))
-		copy(o, in)
-		return o
+	b := Resample(&Buffer{SampleRate: from, Channels: [][]float32{in}}, to)
+	if from == to || len(in) == 0 {
+		return append([]float32{}, in...)
 	}
-	ratio := float64(to) / float64(from)
-	n := int(math.Ceil(float64(len(in)) * ratio))
-	out := make([]float32, n)
-	const zc = 16 // zero crossings on each side
-	cutoff := 1.0
-	if ratio < 1 {
-		cutoff = ratio
-	}
-	cutoff *= 0.97
-	half := float64(zc) / cutoff
-	// Precompute a fine table of the windowed sinc.
-	const res = 512
-	tableLen := int(half*res) + 2
-	table := make([]float64, tableLen)
-	for i := range table {
-		x := float64(i) / res
-		if x > half {
-			break
-		}
-		var s float64
-		if x == 0 {
-			s = 1
-		} else {
-			px := math.Pi * x * cutoff
-			s = math.Sin(px) / px
-		}
-		w := 0.42 + 0.5*math.Cos(math.Pi*x/half) + 0.08*math.Cos(2*math.Pi*x/half)
-		table[i] = s * w * cutoff
-	}
-	look := func(d float64) float64 {
-		d = math.Abs(d) * res
-		i := int(d)
-		if i+1 >= tableLen {
-			return 0
-		}
-		f := d - float64(i)
-		return table[i]*(1-f) + table[i+1]*f
-	}
-	for j := 0; j < n; j++ {
-		t := float64(j) / ratio
-		center := int(math.Floor(t))
-		lo := center - int(half) - 1
-		hi := center + int(half) + 1
-		if lo < 0 {
-			lo = 0
-		}
-		if hi >= len(in) {
-			hi = len(in) - 1
-		}
-		var acc float64
-		for k := lo; k <= hi; k++ {
-			acc += float64(in[k]) * look(t-float64(k))
-		}
-		out[j] = float32(acc)
-	}
-	return out
+	return b.Channels[0]
 }
 
-// Stats summarises the level of a buffer.
-type Stats struct {
-	PeakDBFS      float64 `json:"peakDbfs"`
-	TruePeakDBFS  float64 `json:"truePeakDbfs"`
-	RMSDBFS       float64 `json:"rmsDbfs"`
-	LUFS          float64 `json:"lufsIntegrated"`
-	ClippedFrames int     `json:"clippedFrames"`
-	Channels      int     `json:"channels"`
-	Frames        int     `json:"frames"`
-	DurationSec   float64 `json:"durationSec"`
-	SilentChannel []int   `json:"silentChannels,omitempty"`
+// Resampler converts the sample rate of a stream with a linear-phase
+// polyphase filter: flat to 0.91 of the lower Nyquist frequency, at least
+// 120 dB down from Nyquist on. Output lines up with the input (no delay).
+type Resampler struct {
+	l, m   int // output/input ratio in lowest terms
+	half   int // taps each side
+	table  [][]float32
+	fine   int // table phases when the ratio is too odd for an exact table
+	buf    [][]float32
+	base   int // input index of buf[c][0]
+	in     int // input frames so far
+	out    int // next output frame
+	result [][]float32
 }
 
-// DB converts linear amplitude to dB (floored at -160).
-func DB(x float64) float64 {
-	if x <= 1e-8 {
-		return -160
+const exactPhases = 1300
+
+// NewResampler prepares a conversion.
+func NewResampler(from, to, channels int) *Resampler {
+	a, b := from, to
+	for b != 0 {
+		a, b = b, a%b
 	}
-	return 20 * math.Log10(x)
+	r := &Resampler{l: to / a, m: from / a, buf: make([][]float32, channels), result: make([][]float32, channels)}
+	scale := math.Min(1, float64(to)/float64(from)) // of the input rate
+	const width, beta = 0.045, 12.6
+	taps := (123 - 7.95) / (14.36 * width) / scale
+	r.half = int(math.Ceil(taps / 2))
+	fc := (1 - width) * scale
+	phases := r.l
+	if phases > exactPhases {
+		phases = 2048
+		r.fine = phases
+	}
+	n := phases
+	if r.fine > 0 {
+		n++
+	}
+	r.table = make([][]float32, n)
+	for p := range r.table {
+		row := make([]float64, 2*r.half)
+		var sum float64
+		for i := range row {
+			x := float64(i-r.half+1) - float64(p)/float64(phases)
+			row[i] = sinc(x*fc) * kaiser(x/float64(r.half), beta)
+			sum += row[i]
+		}
+		r.table[p] = make([]float32, len(row))
+		for i, v := range row {
+			r.table[p][i] = float32(v / sum)
+		}
+	}
+	for c := range r.buf {
+		r.buf[c] = make([]float32, r.half, r.half+16384)
+	}
+	r.base = -r.half
+	return r
 }
 
-// Analyze computes peak, approximate true peak (4x linear-phase oversample),
-// RMS and BS.1770 integrated loudness.
-func Analyze(b *Buffer) Stats {
-	st := Stats{Channels: len(b.Channels), Frames: b.Frames(), DurationSec: b.Duration()}
-	var peak, sum float64
-	for c, ch := range b.Channels {
-		var chPeak float64
-		for _, v := range ch {
-			a := math.Abs(float64(v))
-			if a > chPeak {
-				chPeak = a
-			}
-			sum += float64(v) * float64(v)
-		}
-		if chPeak > peak {
-			peak = chPeak
-		}
-		if chPeak < 1e-6 && len(ch) > 0 {
-			st.SilentChannel = append(st.SilentChannel, c)
-		}
+// OutFrames is the output length for n input frames.
+func (r *Resampler) OutFrames(n int) int {
+	return int((int64(n)*int64(r.l) + int64(r.m) - 1) / int64(r.m))
+}
+
+func dot(a, b []float32) float32 {
+	b = b[:len(a)]
+	var s0, s1, s2, s3 float64
+	n := len(a) &^ 3
+	for i := 0; i < n; i += 4 {
+		s0 += float64(a[i] * b[i])
+		s1 += float64(a[i+1] * b[i+1])
+		s2 += float64(a[i+2] * b[i+2])
+		s3 += float64(a[i+3] * b[i+3])
 	}
-	for i := 0; i < b.Frames(); i++ {
-		for _, ch := range b.Channels {
-			if math.Abs(float64(ch[i])) >= 0.99999 {
-				st.ClippedFrames++
+	for i := n; i < len(a); i++ {
+		s0 += float64(a[i] * b[i])
+	}
+	return float32(s0 + s1 + s2 + s3)
+}
+
+func (r *Resampler) run(limit int) [][]float32 {
+	avail := r.base + len(r.buf[0])
+	start := r.out
+	for c := range r.buf {
+		r.result[c] = r.result[c][:0]
+		buf := r.buf[c]
+		j := start
+		for ; j < limit; j++ {
+			pos := int64(j) * int64(r.m)
+			i0, ph := int(pos/int64(r.l)), int(pos%int64(r.l))
+			if i0+r.half >= avail {
 				break
 			}
-		}
-	}
-	st.PeakDBFS = DB(peak)
-	n := float64(b.Frames() * len(b.Channels))
-	if n > 0 {
-		st.RMSDBFS = DB(math.Sqrt(sum / n))
-	} else {
-		st.RMSDBFS = -160
-	}
-	st.TruePeakDBFS = DB(truePeak(b))
-	st.LUFS = Loudness(b)
-	return st
-}
-
-func truePeak(b *Buffer) float64 {
-	// 4x oversampling with a short windowed-sinc kernel.
-	const os = 4
-	const taps = 12
-	var kern [os][2 * taps]float64
-	for p := 0; p < os; p++ {
-		frac := float64(p) / os
-		for k := -taps; k < taps; k++ {
-			x := float64(k) - frac
-			var s float64
-			if x == 0 {
-				s = 1
+			w := buf[i0-r.half+1-r.base:][:2*r.half]
+			var y float32
+			if r.fine > 0 {
+				x := float64(ph) / float64(r.l) * float64(r.fine)
+				k := int(x)
+				f := float32(x - float64(k))
+				y = dot(r.table[k], w)*(1-f) + dot(r.table[k+1], w)*f
 			} else {
-				s = math.Sin(math.Pi*x) / (math.Pi * x)
+				y = dot(r.table[ph], w)
 			}
-			w := 0.5 + 0.5*math.Cos(math.Pi*x/float64(taps))
-			kern[p][k+taps] = s * w
+			r.result[c] = append(r.result[c], y)
 		}
+		r.out = j
 	}
-	var peak float64
-	for _, ch := range b.Channels {
-		n := len(ch)
-		for i := 0; i < n; i++ {
-			a := math.Abs(float64(ch[i]))
-			if a > peak {
-				peak = a
-			}
-			if a < peak*0.5 { // cheap skip: true peak cannot exceed ~2x neighbours here
-				continue
-			}
-			for p := 1; p < os; p++ {
-				var acc float64
-				for k := -taps; k < taps; k++ {
-					j := i - k
-					if j < 0 || j >= n {
-						continue
-					}
-					acc += float64(ch[j]) * kern[p][k+taps]
-				}
-				if math.Abs(acc) > peak {
-					peak = math.Abs(acc)
-				}
-			}
+	// Drop input no later output needs.
+	keep := int(int64(r.out)*int64(r.m)/int64(r.l)) - r.half - r.base
+	if keep > 0 {
+		keep = min(keep, len(r.buf[0]))
+		for c := range r.buf {
+			n := copy(r.buf[c], r.buf[c][keep:])
+			r.buf[c] = r.buf[c][:n]
 		}
+		r.base += keep
 	}
-	return peak
+	return r.result
 }
 
-type biquad struct{ b0, b1, b2, a1, a2, z1, z2 float64 }
-
-func (q *biquad) process(x float64) float64 {
-	y := q.b0*x + q.z1
-	q.z1 = q.b1*x - q.a1*y + q.z2
-	q.z2 = q.b2*x - q.a2*y
-	return y
+// Process converts a planar block. The result is valid until the next call.
+func (r *Resampler) Process(in [][]float32) [][]float32 {
+	for c := range r.buf {
+		r.buf[c] = append(r.buf[c], in[c]...)
+	}
+	r.in += len(in[0])
+	return r.run(math.MaxInt)
 }
 
-// Loudness returns BS.1770-4 integrated loudness in LUFS (-70 if silent).
-func Loudness(b *Buffer) float64 {
-	fs := float64(b.SampleRate)
-	if fs == 0 || b.Frames() == 0 {
-		return -70
+// Flush returns the frames still inside the filter.
+func (r *Resampler) Flush() [][]float32 {
+	for c := range r.buf {
+		r.buf[c] = append(r.buf[c], make([]float32, r.half+1)...)
 	}
-	// K-weighting: high shelf then high pass (coefficients derived for any fs).
-	shelf := func() biquad {
-		f0, g, q := 1681.974450955533, 3.999843853973347, 0.7071752369554196
-		k := math.Tan(math.Pi * f0 / fs)
-		vh := math.Pow(10, g/20)
-		vb := math.Pow(vh, 0.4996667741545416)
-		a0 := 1 + k/q + k*k
-		return biquad{b0: (vh + vb*k/q + k*k) / a0, b1: 2 * (k*k - vh) / a0, b2: (vh - vb*k/q + k*k) / a0,
-			a1: 2 * (k*k - 1) / a0, a2: (1 - k/q + k*k) / a0}
-	}
-	hp := func() biquad {
-		f0, q := 38.13547087602444, 0.5003270373238773
-		k := math.Tan(math.Pi * f0 / fs)
-		a0 := 1 + k/q + k*k
-		return biquad{b0: 1 / a0, b1: -2 / a0, b2: 1 / a0, a1: 2 * (k*k - 1) / a0, a2: (1 - k/q + k*k) / a0}
-	}
-	block := int(0.4 * fs)
-	step := int(0.1 * fs)
-	nb := (b.Frames()-block)/step + 1
-	if nb < 1 {
-		nb = 1
-	}
-	power := make([]float64, nb)
-	for _, ch := range b.Channels {
-		s, h := shelf(), hp()
-		w := make([]float64, len(ch))
-		for i, v := range ch {
-			w[i] = h.process(s.process(float64(v)))
-			w[i] *= w[i]
-		}
-		// prefix sums
-		ps := make([]float64, len(w)+1)
-		for i, v := range w {
-			ps[i+1] = ps[i] + v
-		}
-		for j := 0; j < nb; j++ {
-			a := j * step
-			e := a + block
-			if e > len(w) {
-				e = len(w)
-			}
-			if e > a {
-				power[j] += (ps[e] - ps[a]) / float64(e-a)
-			}
-		}
-	}
-	lk := func(p float64) float64 { return -0.691 + 10*math.Log10(p+1e-20) }
-	var sum float64
-	cnt := 0
-	for _, p := range power {
-		if lk(p) > -70 {
-			sum += p
-			cnt++
-		}
-	}
-	if cnt == 0 {
-		return -70
-	}
-	rel := lk(sum/float64(cnt)) - 10
-	sum, cnt = 0, 0
-	for _, p := range power {
-		if lk(p) > -70 && lk(p) > rel {
-			sum += p
-			cnt++
-		}
-	}
-	if cnt == 0 {
-		return -70
-	}
-	return math.Round(lk(sum/float64(cnt))*100) / 100
+	return r.run(r.OutFrames(r.in))
 }
