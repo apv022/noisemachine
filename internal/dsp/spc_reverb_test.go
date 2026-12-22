@@ -137,7 +137,7 @@ func TestFreezeHolds(t *testing.T) {
 	if d := spcDB(b / a); math.Abs(d) > 0.5 {
 		t.Errorf("held level moved %.2f dB in 18 s", d)
 	}
-	if x := spcTone(l[20*48000:], 777) / a; x > 0.05 {
+	if x := spcAmpAt(l[20*48000:], 777) / a; x > 0.05 {
 		t.Errorf("new sound leaks into the frozen tail: %.3f", x)
 	}
 }

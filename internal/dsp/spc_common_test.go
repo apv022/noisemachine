@@ -89,8 +89,8 @@ func spcDB(x float64) float64 { return 20 * math.Log10(x+1e-12) }
 
 func spcCopy(x []float32) []float32 { return append([]float32(nil), x...) }
 
-// spcTone measures the amplitude of one frequency with a Hann window.
-func spcTone(x []float32, hz float64) float64 {
+// spcAmpAt measures the amplitude of one frequency with a Hann window.
+func spcAmpAt(x []float32, hz float64) float64 {
 	var a, b float64
 	n := float64(len(x))
 	for i, v := range x {

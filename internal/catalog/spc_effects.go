@@ -146,4 +146,151 @@ func init() {
 		adv(lin("width", "Width", "", 0, 1.5, 1)),
 		adv(lin("level", "Level", "dB", -24, 12, 0)),
 	}})
+
+	const dly = "Delay"
+	spcAdd(&Kind{Type: "multitap", DefaultMix: 0.4, Group: dly, Label: "Multitap delay", Desc: "Up to 16 echoes in a pattern across the stereo field. Draw your own levels with the drawn shape", Data: []string{"levels", "pans"}, Params: []Param{
+		syncp("sync", "Tap spacing", 6),
+		logp("time", "Spacing (sync off)", "ms", 5, 2000, 200),
+		intp("taps", "Taps", 1, 16, 6),
+		enump("shape", "Shape", 0, "fade out", "fade in", "even", "swell", "accent", "drawn"),
+		pct("spread", "Stereo spread", 0.7),
+		lin("feedback", "Feedback", "", 0, 0.95, 0.2),
+		logp("tone", "Tone", "Hz", 300, 20000, 7000),
+		adv(pct("swing", "Swing", 0)),
+		adv(desc(lin("skew", "Rush or drag", "", -1, 1, 0), "Bunches the echoes toward the start or the end")),
+		adv(logp("lowcut", "Low cut", "Hz", 10, 2000, 80)),
+	}})
+	spcAdd(&Kind{Type: "revdelay", DefaultMix: 0.45, Group: dly, Label: "Reverse delay", Desc: "Plays what you just did backwards, in time with the song", Params: []Param{
+		syncp("sync", "Length", 9),
+		logp("time", "Length (sync off)", "ms", 20, 4000, 500),
+		lin("feedback", "Feedback", "", 0, 0.95, 0.3),
+		pct("smooth", "Smooth joins", 0.3),
+		logp("tone", "Tone", "Hz", 300, 20000, 9000),
+		adv(pct("cross", "Swap sides", 0)),
+		adv(logp("lowcut", "Low cut", "Hz", 10, 2000, 60)),
+	}})
+	spcAdd(&Kind{Type: "duckdelay", DefaultMix: 0.4, Group: dly, Label: "Ducking delay", Desc: "Echoes that step back while you play and rise in the gaps", Reports: []string{"gr"}, Params: []Param{
+		enump("mode", "Mode", 0, "stereo", "ping-pong", "two times"),
+		syncp("sync", "Time", 9),
+		adv(syncp("syncR", "Right time", 7)),
+		logp("time", "Time (sync off)", "ms", 1, 4000, 400),
+		lin("feedback", "Feedback", "", 0, 0.98, 0.35),
+		pct("duck", "Duck", 0.7),
+		lin("threshold", "Duck threshold", "dB", -60, 0, -30),
+		logp("release", "Duck release", "ms", 20, 2000, 350),
+		logp("tone", "Tone", "Hz", 300, 20000, 6000),
+		adv(logp("lowcut", "Low cut", "Hz", 10, 2000, 150)),
+		adv(lin("width", "Width", "", 0, 1.5, 1)),
+	}})
+	spcAdd(&Kind{Type: "dubdelay", DefaultMix: 0.45, Group: dly, Label: "Dub delay", Desc: "Repeats pass through a moving filter and a hot tape stage. Push feedback past one for endless dub echoes", Params: []Param{
+		syncp("sync", "Time", 7),
+		logp("time", "Time (sync off)", "ms", 1, 4000, 375),
+		lin("feedback", "Feedback", "", 0, 1.2, 0.6),
+		enump("type", "Filter", 0, "lowpass", "bandpass", "highpass"),
+		logp("cutoff", "Cutoff", "Hz", 60, 12000, 1800),
+		pct("resonance", "Resonance", 0.4),
+		lin("lfoDepth", "Sweep", "oct", 0, 4, 1),
+		desc(pct("send", "Send", 1), "Turn down to stop feeding the echo and let it ring"),
+		adv(logp("lfoRate", "Sweep rate", "Hz", 0.02, 10, 0.2)),
+		adv(pct("drive", "Drive", 0.4)),
+		adv(pct("wow", "Wow", 0.2)),
+		adv(boolp("pingpong", "Ping-pong", 0)),
+		adv(logp("lowcut", "Low cut", "Hz", 10, 1000, 90)),
+	}})
+	const mod = "Modulation"
+	spcAdd(&Kind{Type: "ensemble", Group: mod, Label: "String ensemble", Desc: "The lush three-phase chorus of old string machines", Params: []Param{
+		logp("rate", "Rate", "Hz", 0.05, 5, 0.6),
+		pct("depth", "Depth", 0.6),
+		logp("vibRate", "Shimmer rate", "Hz", 2, 12, 6),
+		pct("vibDepth", "Shimmer depth", 0.35),
+		lin("width", "Width", "", 0, 1.5, 1),
+		pct("dry", "Dry", 0),
+		adv(intp("voices", "Voices", 2, 6, 3)),
+		adv(logp("tone", "Tone", "Hz", 1000, 20000, 9000)),
+	}})
+	spcAdd(&Kind{Type: "dimension", Group: mod, Label: "Dimension", Desc: "Widens a sound without an obvious wobble", Params: []Param{
+		enump("mode", "Mode", 1, "1 subtle", "2 wide", "3 deep", "4 strong"),
+		pct("amount", "Amount", 0.7),
+		adv(logp("tone", "Tone", "Hz", 1000, 20000, 9000)),
+		adv(logp("lowcut", "Keep lows centred below", "Hz", 20, 1000, 200)),
+	}})
+	spcAdd(&Kind{Type: "univibe", Group: mod, Label: "Uni-vibe", Desc: "The throbbing phase pedal of late 60s guitar", Params: []Param{
+		logp("rate", "Speed", "Hz", 0.1, 12, 1.6),
+		syncp("sync", "Sync", 0),
+		pct("intensity", "Intensity", 0.7),
+		enump("mode", "Mode", 0, "chorus", "vibrato"),
+		adv(pct("center", "Centre", 0.5)),
+		adv(lin("feedback", "Feedback", "", 0, 0.9, 0.1)),
+		adv(pct("stereo", "Stereo phase", 0.15)),
+	}})
+	spcAdd(&Kind{Type: "tremolo", Group: mod, Label: "Tremolo", Desc: "Volume pulses, free or in time, with a two-band harmonic mode", Params: []Param{
+		syncp("sync", "Sync", 0),
+		logp("rate", "Rate", "Hz", 0.05, 30, 5),
+		pct("depth", "Depth", 0.6),
+		enump("shape", "Shape", 0, spcShapes...),
+		pct("stereo", "Stereo phase", 0),
+		pct("smooth", "Smooth", 0.2),
+		enump("mode", "Mode", 0, "volume", "harmonic"),
+		adv(pct("phase", "Start phase", 0)),
+	}})
+	spcAdd(&Kind{Type: "autopan", Group: mod, Label: "Auto-pan", Desc: "Moves the sound from side to side", Params: []Param{
+		syncp("sync", "Sync", 11),
+		logp("rate", "Rate (sync off)", "Hz", 0.02, 20, 0.5),
+		pct("depth", "Depth", 0.8),
+		enump("shape", "Shape", 0, spcShapes...),
+		pct("smooth", "Smooth", 0.2),
+		adv(pct("phase", "Start phase", 0)),
+	}})
+	spcAdd(&Kind{Type: "vibrato", Group: mod, Label: "Vibrato", Desc: "Pitch wobble with a set depth in cents and an optional slow start", Params: []Param{
+		logp("rate", "Rate", "Hz", 0.1, 14, 5.5),
+		lin("depth", "Depth", "cents", 0, 200, 30),
+		syncp("sync", "Sync", 0),
+		lin("onset", "Fade in", "s", 0, 3, 0),
+		adv(enump("shape", "Shape", 0, spcShapes[:2]...)),
+		adv(pct("stereo", "Stereo phase", 0)),
+	}})
+	spcAdd(&Kind{Type: "rotary", Group: mod, Label: "Rotary speaker", Desc: "Spinning horn and drum cabinet for organ and guitar", Params: []Param{
+		desc(enump("speed", "Speed", 1, "stop", "slow", "fast"), "Automate this to ramp between speeds"),
+		pct("drive", "Drive", 0.2),
+		pct("horn", "Horn", 0.8),
+		pct("drum", "Drum", 0.8),
+		pct("distance", "Mic distance", 0.4),
+		pct("spread", "Mic spread", 0.8),
+		adv(lin("ramp", "Ramp speed", "x", 0.1, 4, 1)),
+		adv(logp("slow", "Slow speed", "Hz", 0.2, 2, 0.8)),
+		adv(logp("fast", "Fast speed", "Hz", 3, 10, 6.7)),
+		adv(logp("crossover", "Crossover", "Hz", 300, 2000, 800)),
+	}})
+	spcAdd(&Kind{Type: "ringmod", Group: mod, Label: "Ring modulator", Desc: "Multiplies the sound by a tone, for bells, robots and tremble. Can use another track instead of the tone", Sidechain: true, Params: []Param{
+		logp("freq", "Frequency", "Hz", 0.5, 8000, 220),
+		enump("shape", "Shape", 0, "sine", "triangle", "square"),
+		desc(pct("bias", "Keep original", 0), "Blends toward tremolo, which keeps the original pitch"),
+		logp("lfoRate", "Sweep rate", "Hz", 0.02, 20, 0.5),
+		lin("lfoDepth", "Sweep", "oct", 0, 4, 0),
+		pct("stereo", "Stereo offset", 0),
+		adv(logp("tone", "Tone", "Hz", 500, 20000, 20000)),
+		desc(boolp("external", "Use key input", 0), "Multiply by the track chosen as key input"),
+	}})
+	spcAdd(&Kind{Type: "freqshift", Group: mod, Label: "Frequency shifter", Desc: "Slides every frequency by the same number of Hz. Small shifts phase endlessly, large ones turn metallic", Params: []Param{
+		lin("shift", "Shift", "Hz", -500, 500, 5),
+		enump("range", "Range", 1, "x0.1", "x1", "x10"),
+		enump("mode", "Mode", 0, "one way", "opposite sides", "both ways"),
+		lin("feedback", "Feedback", "", 0, 0.95, 0),
+		logp("delay", "Feedback delay", "ms", 1, 500, 10),
+		pct("lfoDepth", "Sweep", 0),
+		adv(logp("lfoRate", "Sweep rate", "Hz", 0.02, 20, 0.2)),
+		adv(syncp("sync", "Sweep sync", 0)),
+	}})
+	spcAdd(&Kind{Type: "flanger", Group: mod, Label: "Flanger", Desc: "Jet sweep that can pass through zero like two tape machines", Params: []Param{
+		logp("rate", "Rate", "Hz", 0.01, 10, 0.15),
+		syncp("sync", "Sync", 0),
+		pct("depth", "Depth", 0.8),
+		logp("delay", "Delay", "ms", 0.2, 4.5, 3),
+		lin("feedback", "Feedback", "", -0.95, 0.95, 0.2),
+		boolp("zero", "Through zero", 1),
+		boolp("invert", "Invert", 0),
+		pct("stereo", "Stereo phase", 0.1),
+		adv(pct("blend", "Blend", 1)),
+		adv(enump("shape", "Shape", 0, spcShapes[:2]...)),
+	}})
 }
