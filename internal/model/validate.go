@@ -26,7 +26,24 @@ const (
 	MaxNameLen       = 200
 )
 
-var idRe = regexp.MustCompile(`^[a-z]{1,4}[0-9]{1,9}$`)
+// validID accepts one to four lowercase letters and one to nine digits.
+func validID(s string) bool {
+	i := 0
+	for i < len(s) && s[i] >= 'a' && s[i] <= 'z' {
+		i++
+	}
+	d := len(s) - i
+	if i < 1 || i > 4 || d < 1 || d > 9 {
+		return false
+	}
+	for ; i < len(s); i++ {
+		if s[i] < '0' || s[i] > '9' {
+			return false
+		}
+	}
+	return true
+}
+
 var assetFileRe = regexp.MustCompile(`^assets/[a-f0-9]{16,64}\.(wav|bin)$`)
 var colorRe = regexp.MustCompile(`^(#[0-9a-fA-F]{6})?$`)
 
@@ -162,9 +179,15 @@ func (p *Project) Validate() error {
 	if !finite(p.RecordOffsetMs) || math.Abs(p.RecordOffsetMs) > 2000 {
 		bad("recordOffsetMs must be within ±2000")
 	}
-	ids := map[string]string{}
+	count := 64
+	for _, t := range p.Tracks {
+		for _, c := range t.Clips {
+			count += 1 + len(c.Notes)
+		}
+	}
+	ids := make(map[string]string, count)
 	seen := func(id, what string) {
-		if !idRe.MatchString(id) && id != "master" {
+		if !validID(id) && id != "master" {
 			bad("%s has invalid id %q", what, id)
 		}
 		if prev, ok := ids[id]; ok {

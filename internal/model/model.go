@@ -6,7 +6,6 @@
 package model
 
 import (
-	"encoding/json"
 	"fmt"
 	"math"
 	"sort"
@@ -350,17 +349,7 @@ func (p *Project) NewID(prefix string) string {
 }
 
 // Clone deep-copies the project.
-func (p *Project) Clone() *Project {
-	b, err := json.Marshal(p)
-	if err != nil {
-		panic(err)
-	}
-	var q Project
-	if err := json.Unmarshal(b, &q); err != nil {
-		panic(err)
-	}
-	return &q
-}
+func (p *Project) Clone() *Project { return DeepCopy(p) }
 
 // Track finds a track (including "master").
 func (p *Project) Track(id string) *Track {

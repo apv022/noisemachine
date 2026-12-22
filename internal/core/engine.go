@@ -4,13 +4,11 @@
 package core
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"github.com/apv022/noisemachine/internal/audio"
-	"reflect"
 	"sort"
 	"strconv"
 	"strings"
@@ -343,7 +341,7 @@ func (e *Engine) run(ctx context.Context, cmd *Command, args Args, req Request, 
 	}
 	work.Revision = before.Revision + 1
 	if !cmd.NoUndo {
-		snap, err := e.Store.Snapshot(e.hist, before)
+		snap, err := e.Store.SnapshotSaved(e.hist, before)
 		if err != nil {
 			resp.Error = Errf("io", "could not write undo snapshot: %v", err)
 			return resp
@@ -355,7 +353,7 @@ func (e *Engine) run(ctx context.Context, cmd *Command, args Args, req Request, 
 		e.hist.Undo = append(e.hist.Undo, store.HistEntry{File: snap, Label: label, Revision: before.Revision})
 		e.hist.Redo = nil
 	}
-	if err := e.Store.Save(work); err != nil {
+	if err := e.Store.Write(work); err != nil {
 		resp.Error = Errf("io", "could not save the project: %v", err).WithHint("check that the project folder is writable; nothing was changed")
 		if !cmd.NoUndo {
 			e.hist.Undo = e.hist.Undo[:len(e.hist.Undo)-1]
@@ -400,7 +398,7 @@ func (e *Engine) Undo(expect *int64, redo bool) *Response {
 		return resp
 	}
 	cur := e.p
-	snap, err := e.Store.Snapshot(e.hist, cur)
+	snap, err := e.Store.SnapshotSaved(e.hist, cur)
 	if err != nil {
 		resp.Error = Errf("io", "%v", err)
 		return resp
@@ -583,160 +581,6 @@ type Change struct {
 	Op   string `json:"op"` // add, remove, change
 	From any    `json:"from,omitempty"`
 	To   any    `json:"to,omitempty"`
-}
-
-// Diff compares two projects structurally, keyed by stable ids where present.
-// It walks the two JSON encodings lazily: a subtree whose bytes match is skipped
-// without decoding, so one edit in a large song costs little.
-func Diff(a, b *model.Project) []Change {
-	ja, err1 := json.Marshal(a)
-	jb, err2 := json.Marshal(b)
-	if err1 != nil || err2 != nil {
-		return []Change{{Path: "", Op: "change"}}
-	}
-	var out []Change
-	diffRaw("", ja, jb, &out)
-	filtered := out[:0]
-	for _, c := range out {
-		if c.Path == "/revision" {
-			continue
-		}
-		filtered = append(filtered, c)
-	}
-	if len(filtered) > 500 {
-		n := len(filtered)
-		filtered = append(filtered[:500], Change{Path: "…", Op: "truncated", To: n - 500})
-	}
-	return filtered
-}
-
-func rawKind(r json.RawMessage) byte {
-	for _, c := range r {
-		switch c {
-		case ' ', '\t', '\n', '\r':
-			continue
-		}
-		return c
-	}
-	return 0
-}
-
-func rawValue(r json.RawMessage) any {
-	var v any
-	json.Unmarshal(r, &v)
-	return v
-}
-
-// rawIDs returns each element's "id" when every element is an object with one.
-func rawIDs(list []json.RawMessage) ([]string, bool) {
-	ids := make([]string, len(list))
-	for i, x := range list {
-		if rawKind(x) != '{' {
-			return nil, false
-		}
-		var h struct {
-			ID string `json:"id"`
-		}
-		if json.Unmarshal(x, &h) != nil || h.ID == "" {
-			return nil, false
-		}
-		ids[i] = h.ID
-	}
-	return ids, true
-}
-
-func diffRaw(path string, a, b json.RawMessage, out *[]Change) {
-	if bytes.Equal(a, b) {
-		return
-	}
-	ka, kb := rawKind(a), rawKind(b)
-	change := func() { *out = append(*out, Change{Path: path, Op: "change", From: rawValue(a), To: rawValue(b)}) }
-	if ka != kb || (ka != '{' && ka != '[') {
-		change()
-		return
-	}
-	if ka == '{' {
-		var am, bm map[string]json.RawMessage
-		if json.Unmarshal(a, &am) != nil || json.Unmarshal(b, &bm) != nil {
-			change()
-			return
-		}
-		ks := make([]string, 0, len(am)+len(bm))
-		for k := range am {
-			ks = append(ks, k)
-		}
-		for k := range bm {
-			if _, ok := am[k]; !ok {
-				ks = append(ks, k)
-			}
-		}
-		sort.Strings(ks)
-		for _, k := range ks {
-			x, xok := am[k]
-			y, yok := bm[k]
-			p := path + "/" + k
-			switch {
-			case xok && !yok:
-				*out = append(*out, Change{Path: p, Op: "remove", From: rawValue(x)})
-			case !xok && yok:
-				*out = append(*out, Change{Path: p, Op: "add", To: rawValue(y)})
-			default:
-				diffRaw(p, x, y, out)
-			}
-		}
-		return
-	}
-	var av, bv []json.RawMessage
-	if json.Unmarshal(a, &av) != nil || json.Unmarshal(b, &bv) != nil {
-		change()
-		return
-	}
-	aids, aok := rawIDs(av)
-	bids, bok := rawIDs(bv)
-	if !aok || !bok || len(av)+len(bv) == 0 {
-		change() // unkeyed lists are compared whole
-		return
-	}
-	am := map[string]json.RawMessage{}
-	var order []string
-	for i, x := range av {
-		am[aids[i]] = x
-		order = append(order, aids[i])
-	}
-	bm := map[string]json.RawMessage{}
-	for i, x := range bv {
-		bm[bids[i]] = x
-		if _, ok := am[bids[i]]; !ok {
-			order = append(order, bids[i])
-		}
-	}
-	for _, id := range order {
-		x, xok := am[id]
-		y, yok := bm[id]
-		p := path + "/" + id
-		switch {
-		case xok && !yok:
-			*out = append(*out, Change{Path: p, Op: "remove", From: rawValue(x)})
-		case !xok && yok:
-			*out = append(*out, Change{Path: p, Op: "add", To: rawValue(y)})
-		default:
-			diffRaw(p, x, y, out)
-		}
-	}
-	var ao, bo []string
-	for _, id := range aids {
-		if _, ok := bm[id]; ok {
-			ao = append(ao, id)
-		}
-	}
-	for _, id := range bids {
-		if _, ok := am[id]; ok {
-			bo = append(bo, id)
-		}
-	}
-	if !reflect.DeepEqual(ao, bo) {
-		*out = append(*out, Change{Path: path, Op: "reorder", From: ao, To: bo})
-	}
 }
 
 // ---------- jobs ----------
