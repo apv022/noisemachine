@@ -4,13 +4,19 @@ Written 22 December 2026, when the build moved from Claude to Codex. Everything 
 
 ## Start here
 
-Run [Set up](#set-up) on a fresh clone. Merged into master in order: `wip/seq`, `wip/inst`, `wip/export`, `wip/dyn`. The live device and player code is merged and passes device-free tests. Continue item 2 with the device loop and server commands. The original branch inventory and merge instructions below describe the December 22 starting point. See the feature matrix for current availability.
+Run [Set up](#set-up) on a fresh clone. Merged into master in order: `wip/seq`, `wip/inst`, `wip/export`, `wip/dyn`. The live branch is integrated too. Mixer → Use live output drives the native player. See [Live playback](../README.md#live-playback-on-linux). Continue with item 3, armed tracks and the recording commands. Grow the screens in parallel with the live work. The original merge list put live last, but the ranked list requires the player before the recording work. The original branch inventory and merge instructions below describe the December 22 starting point. See the feature matrix for current availability.
 
 ### Integration checks
 
 Go 1.27.5 on Debian 13, with the repository's pinned headless Chromium and PulseAudio. After each of the first four merges, I ran vet, gofmt, Go tests, capture-check, the five setup browser scripts, UI/CLI equivalence and both demos with compare. Each time, all 12 WAV files under the CLI demo's renders directory matched the a396eb1 build byte for byte. Run the timing-sensitive tests away from other heavy jobs. During setup, concurrent runs exceeded the large-song edit and fake microphone tolerances. The same checks passed with less contention and unchanged thresholds.
 
 Additional CLI checks used an Am7 chord converted to an arpeggio, both new synths and a comp2/truepeak chain. Undoing both inserts restored the exact original mix. Codec support is still internal until item 6. A clean Ubuntu install and physical devices remain unverified.
+
+### Native transport checks
+
+The combined player passed the offline build, Go tests and CLI demo with only loopback up. All 12 offline demo WAVs were byte-identical to a396eb1. Native playback adds a vendored Go WebSocket dependency and a local miniaudio PulseAudio buffering patch. See THIRD_PARTY.md.
+
+The PulseAudio null sink at 48 kHz and 256 frames passed the 20-track test with 300 edits in 60 seconds and no added underruns. The test starts counting after three seconds of warmup. The playback queue is 12 periods, five with capture. The first shorter queues dropped samples under load here. The loopback test uses a clock reading after the returned click reaches the capture ring. Five clicks in the automated run landed within one frame, and the worst of 20 CLI tests was 30 frames. This measures the live monitor path. Saving and reloading a compensated recording is still to do. No physical listening test was performed. See [the test commands](../tests/browser/README.md#native-playback).
 
 ## What the owner wants
 
@@ -105,7 +111,7 @@ Older open items are in [TASKS.md](../TASKS.md).
 
 ## The screens
 
-Nothing has been started. No branch touches `web/`. The app vendors an old UI kit (`web/vendor/ui-kit/SOURCE` names the commit). The current kit is 1.1 at `268b87a`, with a new look, player, settings and range components; read its `ui/README.md` and `ui/PATTERNS.md`.
+The existing Mixer and transport now have optional native playback, live meters and position. The broader screen redesign is pending. The app vendors an old UI kit (`web/vendor/ui-kit/SOURCE` names the commit). The current kit is 1.1 at `268b87a`, with a new look, player, settings and range components; read its `ui/README.md` and `ui/PATTERNS.md`.
 
 1. Vendor UI kit 1.1 (`ui/dist/ui.css`, the `ui/js` modules used, the icon sprite) and move the existing screens to it.
 2. Shell: transport bar with live position, tempo, key, meters and CPU; browser panel for sounds, effects, chains and files; one main view at a time (Arrange, Notes, Vocal, Mixer, Master, Export); device and inspector panel. Desktop widths first, from 1280 px. Fix the header that wraps under 1400 px.
@@ -172,7 +178,7 @@ LAME is LGPL. That is fine for an app whose source is public, and it needs its l
 
 ## Known problems
 
-- Browser playback still renders the song before sound starts, about 1 second. Native playback needs the device loop.
+- Browser playback still renders the song before sound starts, about 1 second. The Mixer offers native playback as an option.
 - `mix < 1` on a latent effect used to comb. It is fixed in the engine and tested.
 - The limiter on `master` is sample-peak, so mixes can pass 0 dBTP slightly. `truepeak` on `wip/dyn` fixes that.
 - Sidechain signals are not latency compensated against the track they key.

@@ -74,3 +74,16 @@ Run `NM=/tmp/nm node layout.mjs` for 1440, 1920 and 390 pixel viewports, touch a
 Pass `-guided /tmp/songwriting-…/guided-report.json` from the successful run to `go run ./tools/covmatrix` along with the usual reports.
 
 Run `NM=/path/to/noisemachine node projects.mjs` for Projects. It sets a disposable home and config directory, creates a project through the launcher, imports the synthetic hook, renames it, restarts, exports and checks the displayed mix path. It checks an existing external project, removal from Recent, root changes and the equivalent CLI operations. The printed temporary folder holds desktop and phone screenshots.
+
+### Native playback
+
+Use a private PulseAudio session with a dedicated null sink. The test opens
+the Mixer, switches to native playback, checks the meter, changes gain,
+reloads while playing, stops and switches back to browser playback.
+
+```sh
+module=$(pactl load-module module-null-sink sink_name=nm_live rate=48000 channels=2)
+NM=/tmp/nm NM_TEST_SINK=nm_live node live.mjs
+(cd ../.. && NM_TEST_SINK=nm_live go test -count=1 -run TestPulse -v ./internal/live)
+pactl unload-module "$module"
+```

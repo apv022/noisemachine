@@ -17,6 +17,11 @@ Columns:
 | `asset.import` | `capture:drop-wav` `capture:import-wav` `capture:upload-take` `sampler:drop-wav` `timeline:drop-asset` | — | `capture:import-wav` `capture:upload-take` `timeline:drop-asset` | yes |
 | `asset.list` | `library:assets` | — | `library:assets` | — |
 | `asset.remove` | `library:remove` | — | — | — |
+| `audio.close` | `mixer:live-off` | — | — | — |
+| `audio.devices` | CLI/API only | — | — | — |
+| `audio.set` | `mixer:live-on` | — | — | — |
+| `audio.status` | `mixer:output` | — | `mixer:output` | — |
+| `audio.test` | CLI/API only | — | — | — |
 | `automation.add-point` | `automation:click-point` `automation:point-form` | — | `automation:point-form` | yes |
 | `automation.clear` | `automation:clear` | yes: clear automation lane | `automation:clear` | — |
 | `automation.remove-point` | `automation:delete-point` | yes: delete automation point (right-click) | `automation:delete-point` | — |
@@ -67,6 +72,8 @@ Columns:
 | `job.cancel` | `status:cancel-job` | — | — | — |
 | `job.list` | CLI/API only | — | — | — |
 | `job.status` | CLI/API only | — | — | — |
+| `live.control` | CLI/API only | — | — | — |
+| `live.note` | CLI/API only | — | — | — |
 | `loop.set` | `timeline:loop-region` `transport:loop` | yes: loop on (L) | `transport:loop` | — |
 | `marker.add` | `key:m` `timeline:add-marker` | yes: marker at playhead (M) | `key:m` `timeline:add-marker` | yes |
 | `marker.remove` | `timeline:remove-marker` | yes: remove marker | `timeline:remove-marker` | — |
@@ -110,7 +117,7 @@ Columns:
 | `playback.clients` | `transport:clients` | — | — | — |
 | `playback.play` | `shortcut:space` `transport:play-button` | — | `shortcut:space` `transport:play-button` | — |
 | `playback.seek` | `timeline:ruler-click` | — | `timeline:ruler-click` | — |
-| `playback.stop` | `shortcut:space` `transport:stop` | — | `shortcut:space` `transport:stop` | — |
+| `playback.stop` | `shortcut:space` `transport:stop` | — | `shortcut:space` | — |
 | `preset.delete` | `instrument:delete-preset` | yes: delete user preset | `instrument:delete-preset` | — |
 | `preset.list` | `fx:preset` `instrument:preset` | — | `fx:preset` `instrument:preset` | — |
 | `preset.save` | `fx:save-preset` `instrument:save-preset` | yes: save preset (prompt) | `instrument:save-preset` | — |
@@ -143,11 +150,14 @@ Columns:
 | `track.remove` | `tracks:remove` | yes: remove track (confirm) | `tracks:remove` | — |
 | `track.set` | `mixer:gain` `mixer:mute` `mixer:output` `mixer:pan` `mixer:solo` `tracks:arm` `tracks:color` `tracks:rename` | yes: mute Drums; solo Keys; unsolo Keys for audio export | `mixer:gain` `mixer:mute` `mixer:pan` `mixer:solo` `tracks:rename` | yes |
 | `transcribe.run` | `capture:transcribe` `pianoroll:retranscribe` | — | `capture:transcribe` | yes |
+| `transport.play` | `transport:live-play` | — | — | — |
+| `transport.seek` | `transport:live-seek` | — | — | — |
+| `transport.stop` | `transport:live-stop` | — | — | — |
 | `undo` | `edit:undo` `key:ctrl+z` | yes: undo; undo (Ctrl+Z) | `edit:undo` `key:ctrl+z` | yes |
 | `zone.add` | `sampler:add-zone` `sampler:drop-wav` | yes: sampler zone from project audio | `sampler:add-zone` | — |
 | `zone.remove` | `sampler:zone-remove` | yes: remove sampler zone | `sampler:zone-remove` | — |
 | `zone.set` | `sampler:zone-edit` | yes: sampler zone gain −4 dB | `sampler:zone-edit` | — |
 
-**Totals:** 134 commands; 84 have UI controls; 74 were run through the UI in a browser test; 50 were checked UI-vs-CLI operation by operation; 28 ran in demo B; 63 were exercised both in the browser and from the CLI.
+**Totals:** 144 commands; 90 have UI controls; 75 were run through the UI in a browser test; 50 were checked UI-vs-CLI operation by operation; 28 ran in demo B; 63 were exercised both in the browser and from the CLI.
 
-**UI controls not yet driven by a browser test:** `asset.analyze`, `asset.remove`, `automation.set`, `device.list`, `job.cancel`, `playback.clients`, `record.capture`, `record.measure-latency`, `render.ab`, `take.select`.
+**UI controls not yet driven by a browser test:** `asset.analyze`, `asset.remove`, `audio.close`, `audio.set`, `automation.set`, `device.list`, `job.cancel`, `playback.clients`, `record.capture`, `record.measure-latency`, `render.ab`, `take.select`, `transport.play`, `transport.seek`, `transport.stop`.

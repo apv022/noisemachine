@@ -14,7 +14,7 @@
 | Automation of any parameter, linear and step | Ardour, LMMS | have |  |
 | Curved automation, tempo-synced LFO automation | LMMS, Zrythm | partial | curves work in the engine, no command or LFO shapes |
 | Automation touch, latch, write | Ardour | left | half written on wip/live |
-| Peak and RMS meters with hold | x42, Ardour | partial | peak |
+| Peak and RMS meters with hold | x42, Ardour | partial | native peak and RMS readings at 20 Hz, Mixer displays peaks with hold |
 | K-meter and VU | x42 | left |  |
 | EBU R128: momentary, short-term, integrated, range, true peak | x42, ebumeter | partial | meter checked against ffmpeg, nothing shows it yet |
 | Correlation and vectorscope | x42, LSP | left | the imager reports correlation |

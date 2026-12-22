@@ -1,0 +1,49 @@
+// Use a dedicated PulseAudio null sink as the default, never physical speakers.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { browser, nm, serve, view, state } from './lib.mjs';
+
+if (!process.env.NM_TEST_SINK) throw new Error('Set NM_TEST_SINK to a dedicated PulseAudio null sink');
+process.env.PULSE_SINK = process.env.NM_TEST_SINK;
+const dir = fs.mkdtempSync('/tmp/nm-live-') + '/song';
+await nm(['init', dir]);
+const cli = async (...args) => JSON.parse(await nm(['--json', '-C', dir, ...args])).result;
+await cli('track', 'add', '--instrument', 'keys');
+await cli('chord', 'add', '--name', 'Am7', '--start', '0', '--length', '16');
+await cli('chord', 'to-clip', '--track', 't1', '--style', 'arpeggio');
+await cli('loop', 'set', '--enabled', 'true');
+const srv = await serve(dir, 7850 + Math.floor(Math.random() * 100));
+try {
+  const { b, page, errors } = await browser({});
+  try {
+    await page.goto(srv.url);
+    await page.waitForFunction(() => window.nm?.S.p);
+    await view(page, 'mixer');
+    await page.click('#live-output');
+    await page.waitForFunction(() => window.nm.S.live?.open);
+    const device = (await cli('audio', 'status')).device;
+    assert.equal(device.backend, 'pulse');
+    assert.equal(device.outPeriod, 256);
+    await page.click('#btn-play');
+    await page.waitForFunction(() => window.nm.S.live?.playing && window.nm.S.live.beat > 0 &&
+      Number(document.querySelector('.nm-meter').getAttribute('aria-valuenow')) > -60);
+    const revision = (await state(page)).revision;
+    await page.focus('.nm-fader');
+    await page.keyboard.press('ArrowDown');
+    await page.waitForFunction(r => window.nm.S.live?.revision > r && window.nm.S.live.playing, {}, revision);
+    await page.reload();
+    await page.waitForFunction(() => window.nm?.S.live?.playing);
+    await view(page, 'mixer');
+    await page.click('#btn-stop');
+    await page.waitForFunction(() => !window.nm.S.live.playing);
+    await page.click('#live-output');
+    await page.waitForFunction(() => !window.nm.S.live);
+    assert.equal((await cli('audio', 'status')).open, false);
+    assert.deepEqual(errors, []);
+    console.log('Live playback, meter, edit, reconnect, stop and return to browser passed');
+  } finally {
+    await b.close();
+  }
+} finally {
+  await srv.stop();
+}

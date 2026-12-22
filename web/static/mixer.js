@@ -1,11 +1,60 @@
 // mixer.js: channel strips with gain, pan, mute/solo, routing, inserts, sends
 // and meters. Track meters follow the render's per-track meter envelope; the
 // master meter reads the live Web Audio output.
-import { act } from './api.js';
+import { act, query, liveUpdates } from './api.js';
 import { S, h, clear, findTrack } from './state.js';
-import { run, select, trackSettings } from './app.js';
+import { run, select, trackSettings, audio, toast } from './app.js';
 
 const meters = new Map(); // track id -> element
+
+let socket;
+
+function syncOutput() {
+  const button = document.getElementById('live-output');
+  if (!button) return;
+  button.textContent = S.live ? 'Use browser output' : 'Use live output';
+  const label = document.getElementById('output-state');
+  label.textContent = S.live
+    ? [S.live.device.backend, S.live.device.rate + ' Hz', S.live.device.outPeriod + ' frames', S.live.stats.Underruns + ' underruns', S.live.error].filter(Boolean).join(' · ')
+    : 'Browser preview';
+}
+
+async function toggleOutput(e) {
+  const button = e.currentTarget;
+  button.disabled = true;
+  const r = S.live
+    ? await run(() => act('mixer:live-off', 'audio.close', {}))
+    : await run(() => act('mixer:live-on', 'audio.set', { period: 256 }));
+  button.disabled = false;
+  if (r) connectOutput(r.result);
+}
+
+export async function restoreOutput() {
+  const r = await query('mixer:output', 'audio.status');
+  if (!socket) connectOutput(r.result);
+}
+
+function connectOutput(result) {
+  socket?.close();
+  socket = null;
+  S.live = result.open ? result : null;
+  syncOutput();
+  if (!S.live) return;
+  audio.stop();
+  const ws = socket = liveUpdates();
+  ws.onmessage = event => {
+    if (ws !== socket) return;
+    const state = JSON.parse(event.data);
+    if (!state.open) { socket = null; ws.close(); }
+    S.live = state.open ? state : null;
+    syncOutput();
+  };
+  ws.onclose = () => {
+    if (ws !== socket) return;
+    socket = null;
+    toast('Live connection lost. Switch to browser output to release the device.', 'warn');
+  };
+}
 
 export function renderMixer(pane) {
   clear(pane);
@@ -18,8 +67,10 @@ export function renderMixer(pane) {
   pane.append(
     h('div.nm-toolbar', { role: 'toolbar' },
       h('button.ui-button', { 'data-size': 'sm', onclick: async () => { const r = await run(() => act('tracks:add', 'track.add', { kind: 'bus', name: 'Bus ' + (buses.length + 1) })); if (r) select('track', r.result.id, r.result.id); } }, '+ Effect bus'),
-      h('span.ui-muted', null, 'Meters move while the song plays. Gain is in dB; pan runs from −1 (left) to +1 (right).')),
+      h('button.ui-button', { id: 'live-output', 'data-size': 'sm', onclick: toggleOutput }),
+      h('span.ui-muted', { id: 'output-state' })),
     h('div.nm-scroll.nm-mixer-scroll', null, strips));
+  syncOutput();
 }
 
 function strip(t, buses, isMaster) {
@@ -73,7 +124,8 @@ export function tickMeters(audio) {
   const now = performance.now();
   for (const [id, el] of meters) {
     if (!document.body.contains(el)) continue;
-    const v = id === '__master' ? audio.masterPeak() : audio.trackLevel(id);
+    const level = id === '__master' ? S.live?.output : S.live?.tracks?.find(t => t.track === id);
+    const v = level ? Math.max(level.PeakL, level.PeakR) : id === '__master' ? audio.masterPeak() : audio.trackLevel(id);
     const db = v > 0 ? 20 * Math.log10(v) : -90;
     const frac = Math.max(0, Math.min(1, (db + 60) / 66));
     el.firstChild.style.height = (frac * 100).toFixed(1) + '%';

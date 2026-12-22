@@ -175,3 +175,11 @@ export async function projectRequest(action, folder, name) {
   if (result.error) throw Error(result.error.message || result.error);
   return result;
 }
+
+// The live socket carries meters and the native transport position.
+export function liveUpdates() {
+  const url = new URL('/api/v1/live', location.href);
+  url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+  url.searchParams.set('token', TOKEN);
+  return new WebSocket(url);
+}

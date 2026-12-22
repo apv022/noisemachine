@@ -1,3 +1,4 @@
+// Includes the local PulseAudio buffer sizing and write granularity patch.
 // The one compiled copy of miniaudio: device I/O on Linux only.
 #define _GNU_SOURCE
 #define MA_NO_DECODING

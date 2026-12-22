@@ -10,4 +10,5 @@ The licence files below are kept alongside the vendored sources.
 | [Opus](https://opus-codec.org/) | 1.4 | [BSD](internal/codec/opus/COPYING) | Opus encoding and decoding |
 | [Vorbis](https://xiph.org/vorbis/) | 1.3.7 | [BSD](internal/codec/vorbis/COPYING) | Vorbis encoding and decoding |
 | [libogg](https://xiph.org/ogg/) | Bundled subset, version unspecified | [BSD](internal/codec/vorbis/COPYING.ogg) | Vorbis bit packing and headers |
-| [miniaudio](https://miniaud.io/) | 0.11.26 | [Public domain or MIT-0](internal/native/miniaudio/LICENSE) | Linux sound device I/O |
+| [miniaudio](https://miniaud.io/) | 0.11.26 | [Public domain or MIT-0](internal/native/miniaudio/LICENSE) | Linux sound device I/O, with a local patch to request the full PulseAudio playback buffer and use its negotiated minimum write size |
+| [Gorilla WebSocket](https://github.com/gorilla/websocket) | 1.5.3 | [BSD-2-Clause](vendor/github.com/gorilla/websocket/LICENSE) | Local live meters and performance controls |

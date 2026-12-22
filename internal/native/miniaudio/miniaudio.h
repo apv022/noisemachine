@@ -32344,6 +32344,9 @@ static ma_result ma_device_init__pulse(ma_device* pDevice, const ma_device_confi
         pDescriptorPlayback->periodSizeInFrames = ma_calculate_period_size_in_frames_from_descriptor__pulse(pDescriptorPlayback, ss.rate, pConfig->performanceProfile);
 
         attr = ma_device__pa_buffer_attr_new(pDescriptorPlayback->periodSizeInFrames, pDescriptorPlayback->periodCount, &ss);
+        /* Noise Machine: request the full playback buffer and wake once per period. */
+        attr.minreq = attr.tlength;
+        attr.tlength = attr.maxlength;
 
         ma_log_postf(ma_device_get_log(pDevice), MA_LOG_LEVEL_INFO, "[PulseAudio] Playback attr: maxlength=%d, tlength=%d, prebuf=%d, minreq=%d, fragsize=%d; periodSizeInFrames=%d\n", attr.maxlength, attr.tlength, attr.prebuf, attr.minreq, attr.fragsize, pDescriptorPlayback->periodSizeInFrames);
 
@@ -32442,8 +32445,9 @@ static ma_result ma_device_init__pulse(ma_device* pDevice, const ma_device_confi
             attr = *pActualAttr;
         }
 
-        if (attr.tlength > 0) {
-            pDescriptorPlayback->periodCount = ma_max(attr.maxlength / attr.tlength, 1);
+        /* Noise Machine: minreq is the negotiated write granularity. */
+        if (attr.minreq > 0) {
+            pDescriptorPlayback->periodCount = ma_max(attr.maxlength / attr.minreq, 1);
         } else {
             pDescriptorPlayback->periodCount = 1;
         }

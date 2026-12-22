@@ -6,7 +6,7 @@ import { renderArrange, arrangeKey } from './arrange.js';
 import { renderEditor, editorKey } from './editor.js';
 import { renderGuided, recording } from './guided.js';
 import { renderCapture } from './capture.js';
-import { renderMixer, tickMeters } from './mixer.js';
+import { renderMixer, tickMeters, restoreOutput } from './mixer.js';
 import { renderInspector } from './inspector.js';
 import { renderExport, renderLibrary } from './export.js';
 
@@ -153,6 +153,7 @@ export async function unlockAudio() {
 const playArgs = start => ({ start, loop: !!S.p.loop.enabled, client: api.client, target: 'clients' });
 
 export async function play(fromBeat) {
+  if (S.live) return run(() => act('transport:live-play', 'transport.play', { beat: fromBeat ?? S.cursor }));
   await unlockAudio();
   const start = fromBeat !== undefined ? fromBeat : S.cursor;
   $('btn-play').dataset.state = 'rendering';
@@ -163,6 +164,11 @@ export async function play(fromBeat) {
 }
 
 export async function stop() {
+  if (S.live) {
+    const r = await run(() => act('transport:live-stop', 'transport.stop', {}));
+    if (r) S.cursor = r.result.beat;
+    return;
+  }
   const pos = audio.position();
   audio.stop();
   if (pos !== null) S.cursor = Math.max(0, secToBeat(pos));
@@ -172,6 +178,7 @@ export async function stop() {
 export async function seek(beat) {
   S.cursor = Math.max(0, beat);
   updatePos();
+  if (S.live) return run(() => act('transport:live-seek', 'transport.seek', { beat: S.cursor }));
   await run(() => act('timeline:ruler-click', 'playback.seek', { beat: S.cursor, client: api.client }));
 }
 
@@ -193,9 +200,9 @@ async function onPlayback(ev) {
 function updatePos() {
   if (!S.p) return;
   const sec = audio.position();
-  const beat = sec === null ? S.cursor : secToBeat(sec);
+  const beat = S.live?.playing ? S.live.beat : sec === null ? S.cursor : secToBeat(sec);
   $('pos').textContent = fmtPos(beat);
-  $('btn-play').setAttribute('aria-pressed', String(audio.playing));
+  $('btn-play').setAttribute('aria-pressed', String(S.live?.playing ?? audio.playing));
   emit('playhead', beat);
 }
 
@@ -207,7 +214,7 @@ function frame() {
 
 // ---------- top bar wiring ----------
 function wireTop() {
-  $('btn-play').onclick = () => audio.playing ? stop() : play();
+  $('btn-play').onclick = () => (S.live?.playing ?? audio.playing) ? stop() : play();
   $('btn-stop').onclick = () => stop();
   $('btn-rec').onclick = () => { setView('capture'); emit('record-toggle'); };
   $('btn-loop').onclick = () => run(() => act('transport:loop', 'loop.set', { enabled: !S.p.loop.enabled }));
@@ -251,6 +258,7 @@ function onKey(e) {
   const mod = e.ctrlKey || e.metaKey;
   if (e.key === ' ') {
     e.preventDefault();
+    if (S.live) return S.live.playing ? stop() : play();
     if (audio.playing) {
       const pos = audio.position();
       audio.stop();
@@ -303,7 +311,7 @@ async function boot() {
     emit('job', info);
   };
   connectEvents({
-    hello: () => { status('Connected'); refresh(); },
+    hello: () => { status('Connected'); refresh(); restoreOutput().catch(e => toast(e.message, 'warn')); },
     state: ev => { if (ev.revision !== api.revision || ev.client !== api.client) refresh(); },
     playback: onPlayback,
     down: () => { $('save-state').textContent = 'reconnecting…'; $('save-state').dataset.state = 'down'; },

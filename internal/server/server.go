@@ -36,6 +36,7 @@ import (
 	"time"
 
 	"github.com/apv022/noisemachine/internal/core"
+	"github.com/apv022/noisemachine/internal/live"
 	"github.com/apv022/noisemachine/internal/store"
 )
 
@@ -52,16 +53,18 @@ type Options struct {
 
 // Server is a running HTTP front end.
 type Server struct {
-	E       *core.Engine
-	S       *store.Store
-	Token   string
-	URL     string
-	Addr    string
-	opt     Options
-	srv     *http.Server
-	ln      net.Listener
-	hosts   map[string]bool
-	clients *hub
+	E        *core.Engine
+	S        *store.Store
+	Token    string
+	URL      string
+	Addr     string
+	opt      Options
+	srv      *http.Server
+	ln       net.Listener
+	hosts    map[string]bool
+	clients  *hub
+	live     *live.Engine
+	liveDone chan struct{}
 }
 
 // LockFile is written to <project>/.nm/server.json while a server runs.
@@ -140,12 +143,19 @@ func (sv *Server) Start() error {
 		return fmt.Errorf("cannot write %s: %w", lp, err)
 	}
 	os.Chmod(lp, 0o600)
+	sv.liveDone = make(chan struct{})
+	sv.live = live.New(sv.E)
+	sv.E.Live = sv.live
 	go sv.srv.Serve(ln)
 	return nil
 }
 
 // Close stops the server and removes the lock.
 func (sv *Server) Close() error {
+	if sv.live != nil {
+		close(sv.liveDone)
+		defer sv.live.Close()
+	}
 	if sv.S != nil {
 		os.Remove(LockPath(sv.S.Dir))
 	}
@@ -166,6 +176,7 @@ func (sv *Server) routes() http.Handler {
 	mux.HandleFunc("/api/v1/schema/", sv.api(false, sv.handleSchema))
 	mux.HandleFunc("/api/v1/exec", sv.api(true, sv.handleExec))
 	mux.HandleFunc("/api/v1/events", sv.api(false, sv.handleEvents))
+	mux.HandleFunc("/api/v1/live", sv.api(false, sv.handleLive))
 	mux.HandleFunc("/api/v1/upload", sv.api(true, sv.handleUpload))
 	mux.HandleFunc("/api/v1/file", sv.api(false, sv.handleFile))
 	mux.HandleFunc("/api/v1/client", sv.api(true, sv.handleClient))

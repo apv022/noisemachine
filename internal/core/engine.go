@@ -178,6 +178,7 @@ type Engine struct {
 	subSeq   int
 	subMu    sync.Mutex
 	Playback PlaybackHub
+	Live     LiveHub
 	Devices  DeviceIO
 }
 

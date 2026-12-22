@@ -1,0 +1,37 @@
+package core
+
+import "context"
+
+// LiveHub owns the server's device. Local, one-shot CLI processes have none.
+type LiveHub interface {
+	LiveCommand(context.Context, string, Args) (any, error)
+}
+
+func init() {
+	ui := map[string][]string{
+		"audio.status": {"mixer:output"},
+		"audio.set":    {"mixer:live-on"}, "audio.close": {"mixer:live-off"},
+		"transport.play": {"transport:live-play"}, "transport.stop": {"transport:live-stop"},
+		"transport.seek": {"transport:live-seek"},
+	}
+	add := func(name, summary, example string, params ...Param) {
+		Register(&Command{Name: name, UI: ui[name], Summary: summary, Example: "noisemachine " + example, Params: params, Run: func(c *Ctx) (any, error) {
+			if c.E.Live == nil {
+				return nil, Errf("unavailable", "start noisemachine serve for this project first")
+			}
+			return c.E.Live.LiveCommand(c.Context, name, c.Args)
+		}})
+	}
+	backend := pEnum("backend", "Linux audio backend", "pulse", "alsa", "jack", "null")
+	add("audio.devices", "List native playback or recording devices", "audio devices --backend pulse", def(backend, "pulse"), pBool("capture", "List inputs"))
+	add("audio.set", "Open the live device for this session", "audio set --backend pulse --period 256", backend, pStr("output", "Playback device ID from audio devices"), pStr("input", "Capture device ID, omit to disable capture"), def(pInt("period", "Frames per device period", 64, 2048), 256), pInt("rate", "Device sample rate in Hz", 8000, 192000))
+	add("audio.test", "Play a test click and measure its return through a loopback input", "audio test")
+	add("audio.close", "Release the native device", "audio close")
+	add("audio.status", "Read device, dropouts, playhead and meters", "audio status")
+	add("transport.play", "Play through the native output from a beat or the current position", "transport play --beat 0", pBeats("beat", "Start position"), pBool("click", "Enable click during playback"))
+	add("transport.stop", "Stop native playback at the current beat", "transport stop")
+	add("transport.seek", "Move the native playhead", "transport seek --beat 4", req(pBeats("beat", "Destination")))
+	track := req(pID("track", "Track ID"))
+	add("live.note", "Play a note on an instrument track, velocity zero releases it", "live note --track t1 --pitch C4 --velocity 0.7", track, req(pPitch("pitch", "Note")), req(pNum("velocity", "Note velocity, zero for note off", 0, 1)))
+	add("live.control", "Preview a mixer move until released", "live control --track t1 --target gain --value -6", track, req(pEnum("target", "Mixer control", "gain", "pan")), pNum("value", "Gain in dB or pan from -1 to 1", -90, 12), pBool("release", "Return to the stored setting"))
+}

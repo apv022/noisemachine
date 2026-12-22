@@ -181,6 +181,12 @@ func (s *Stream) Next(ctx context.Context, p *model.Project) (*Stream, error) {
 	return newStream(ctx, p, s.load, s.opt, s)
 }
 
+// NextSnapshot prepares an edit whose newly imported assets belong to p.
+func (s *Stream) NextSnapshot(ctx context.Context, p *model.Project, load AssetLoader, opt Options) (*Stream, error) {
+	opt.SampleRate, opt.StartBeat, opt.Preroll = s.opt.SampleRate, s.opt.StartBeat, s.opt.Preroll
+	return newStream(ctx, p, load, opt, s)
+}
+
 // NextWith is Next with changed options. The sample rate and start must stay.
 func (s *Stream) NextWith(ctx context.Context, p *model.Project, opt Options) (*Stream, error) {
 	opt.SampleRate, opt.StartBeat, opt.Preroll = s.opt.SampleRate, s.opt.StartBeat, s.opt.Preroll
