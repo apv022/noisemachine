@@ -4,7 +4,13 @@ Written 22 December 2026, when the build moved from Claude to Codex. Everything 
 
 ## Start here
 
-Run [Set up](#set-up) on a fresh clone. Merged into master in order: `wip/seq`, `wip/inst`, `wip/export`. Merge `wip/dyn` next. The original branch inventory and merge instructions below describe the December 22 starting point. See the feature matrix for current availability.
+Run [Set up](#set-up) on a fresh clone. Merged into master in order: `wip/seq`, `wip/inst`, `wip/export`, `wip/dyn`. Continue with item 2, the live engine. Follow the live lane for the device-free player tests first. The original branch inventory and merge instructions below describe the December 22 starting point. See the feature matrix for current availability.
+
+### Integration checks
+
+Go 1.27.5 on Debian 13, with the repository's pinned headless Chromium and PulseAudio. After each of the first four merges, I ran vet, gofmt, Go tests, capture-check, the five setup browser scripts, UI/CLI equivalence and both demos with compare. Each time, all 12 WAV files under the CLI demo's renders directory matched the a396eb1 build byte for byte. Run the timing-sensitive tests away from other heavy jobs. During setup, concurrent runs exceeded the large-song edit and fake microphone tolerances. The same checks passed with less contention and unchanged thresholds.
+
+Additional CLI checks used an Am7 chord converted to an arpeggio, both new synths and a comp2/truepeak chain. Undoing both inserts restored the exact original mix. Codec support is still internal until item 6. A clean Ubuntu install and physical devices remain unverified.
 
 ## What the owner wants
 

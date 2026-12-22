@@ -45,6 +45,8 @@ Merged into master. The saved state below describes the branch at handoff.
 
 ## wip/dyn: dynamics, EQ, colour, mastering
 
+Merged into master. The saved state below describes the branch at handoff.
+
 **Exists.** 24 effects: `parameq`, `dyneq`, `graphiceq`, `tilteq`, `passiveeq`, `bassenhance`, `matcheq`, `comp2` (five characters, key input, mid/side), `multicomp`, `ott`, `leveler`, `gate`, `transient`, `ducker`, `deesser`, `truepeak`, `maximizer`, `clipper`, `tube`, `console`, `exciter`, `tape`, `waveshaper`, `imager`. A shared oversampler, filters matched to their analogue shape, and the effect chain registry (`internal/catalog/chains.go`).
 
 **Stopped** while adjusting `dyn_comp.go` and `dyn_colour.go`. The saved edit builds and passes.

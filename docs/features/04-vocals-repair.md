@@ -11,7 +11,7 @@
 | Doubler and thickener | Calf, x42 | left |  |
 | Vocoder | Surge XT, Calf | left |  |
 | One-click vocal chains | (all) | left |  |
-| De-esser | Calf, LSP | branch | wip/dyn |
+| De-esser | Calf, LSP | have |  |
 | Breath control | LSP gate | branch | wip/vocal |
 | Noise reduction from a profile | Audacity | left | on wip/vocal, its test fails |
 | Voice denoise with a trained network (RNNoise) | noise-repellent, RNNoise | left | on wip/vocal, its test fails: noise falls 1 dB |

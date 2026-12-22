@@ -10,14 +10,14 @@
 | Polarity, input trim, stereo pan modes per channel | Ardour | partial | works in the engine, no command or screen; no pan modes |
 | Pre-fader and post-fader sends | Ardour | have |  |
 | Mixer scenes and snapshots | Ardour | left |  |
-| Channel strip presets and effect chain presets | Ardour | left | the chain registry is on wip/dyn, no chains or commands |
+| Channel strip presets and effect chain presets | Ardour | left | the chain registry exists, no chains or commands |
 | Automation of any parameter, linear and step | Ardour, LMMS | have |  |
 | Curved automation, tempo-synced LFO automation | LMMS, Zrythm | partial | curves work in the engine, no command or LFO shapes |
 | Automation touch, latch, write | Ardour | left | half written on wip/live |
 | Peak and RMS meters with hold | x42, Ardour | partial | peak |
 | K-meter and VU | x42 | left |  |
 | EBU R128: momentary, short-term, integrated, range, true peak | x42, ebumeter | partial | meter checked against ffmpeg, nothing shows it yet |
-| Correlation and vectorscope | x42, LSP | left | the imager on wip/dyn reports correlation |
+| Correlation and vectorscope | x42, LSP | left | the imager reports correlation |
 | Spectrum analyser and spectrogram | LSP, Audacity | left |  |
 | Mix assistant: gain staging and balance | (none open) | left |  |
 | Mastering chain with style presets | LSP | left |  |
