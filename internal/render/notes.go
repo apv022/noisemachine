@@ -162,7 +162,7 @@ func buildEvents(p *model.Project, t *model.Track, toFrame func(float64) int) []
 		if e <= s {
 			e = s + 1
 		}
-		evs = append(evs, event{frame: s, kind: evOn, id: id, pitch: ne.Pitch, vel: ne.Velocity, expr: dsp.Expr{Cents: ne.Cents, Slide: ne.Slide}},
+		evs = append(evs, event{frame: s, kind: evOn, id: id, pitch: ne.Pitch, vel: ne.Velocity, expr: dsp.Expr{Cents: ne.Cents, Slide: ne.Slide, Len: e - s}},
 			event{frame: e, kind: evOff, id: id, pitch: ne.Pitch})
 	}
 	for _, c := range t.Clips {

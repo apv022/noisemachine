@@ -15,14 +15,14 @@
 | Hydrogen drumkit import (.h2drumkit) | Hydrogen | left |  |
 | Per-piece outputs to the mixer | Hydrogen, LMMS | left |  |
 | Subtractive synth: 2 osc, sub, noise, unison, 2 LFO, 2 env | Surge XT, LMMS TripleOscillator | have |  |
-| Wavetable synth with morph and warp | Surge XT | branch | wip/inst |
-| User wavetables from audio | Surge XT | branch | wip/inst; the instrument reads them, no command makes one |
-| Modulation matrix: any source to any parameter | Surge XT | branch | wip/inst; routes can be edited on master with mod.add |
-| Drawable envelopes (MSEG) and step LFO | Surge XT | branch | wip/inst |
-| Filter set: ladder, comb, formant, diode, K35 | Surge XT | branch | wip/inst |
-| Dual filters, serial or parallel | Surge XT | branch | wip/inst |
-| FM synth, six operators, 32 algorithms | LMMS OpulenZ, Dexed | branch | wip/inst; no tests or presets yet |
-| DX7 patch import (.syx) | Dexed | branch | wip/inst; the parser only, untested, no command |
+| Wavetable synth with morph and warp | Surge XT | have |  |
+| User wavetables from audio | Surge XT | partial | the instrument reads them, no command makes one |
+| Modulation matrix: any source to any parameter | Surge XT | have | routes can be edited on master with mod.add |
+| Drawable envelopes (MSEG) and step LFO | Surge XT | have |  |
+| Filter set: ladder, comb, formant, diode, K35 | Surge XT | have |  |
+| Dual filters, serial or parallel | Surge XT | have |  |
+| FM synth, six operators, 32 algorithms | LMMS OpulenZ, Dexed | partial | shared DSP tests only, no presets yet |
+| DX7 patch import (.syx) | Dexed | partial | parser tested on single and packed voices, no command |
 | Additive synth and tonewheel organ | LMMS Organic, setBfree | left |  |
 | Plucked string and modal physical models | LMMS Vibed, Stk; Surge XT String | left |  |
 | Chip sounds (pulse, triangle, noise) | LMMS FreeBoy, Nes | left |  |

@@ -92,6 +92,17 @@ type Preset struct {
 	Tags   []string           `json:"tags,omitempty"`
 	Params map[string]float64 `json:"params"`
 	Source string             `json:"source"` // builtin or user
+
+	Mods []PresetMod          `json:"mods,omitempty"` // modulation matrix
+	Data map[string][]float64 `json:"data,omitempty"` // drawn curves
+}
+
+// PresetMod is one modulation route of a preset.
+type PresetMod struct {
+	Source string  `json:"source"`
+	Target string  `json:"target"`
+	Amount float64 `json:"amount"`
+	Via    string  `json:"via,omitempty"`
 }
 
 func lin(name, label, unit string, min, max, def float64) Param {

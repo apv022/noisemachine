@@ -4,7 +4,7 @@ Written 22 December 2026, when the build moved from Claude to Codex. Everything 
 
 ## Start here
 
-Run [Set up](#set-up) on a fresh clone. Merged into master in order: `wip/seq`. Merge `wip/inst` next. The original branch inventory and merge instructions below describe the December 22 starting point. See the feature matrix for current availability.
+Run [Set up](#set-up) on a fresh clone. Merged into master in order: `wip/seq`, `wip/inst`. Merge `wip/export` next. The original branch inventory and merge instructions below describe the December 22 starting point. See the feature matrix for current availability.
 
 ## What the owner wants
 

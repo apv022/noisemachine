@@ -25,11 +25,13 @@ Merged into master. The saved state below describes the branch at handoff.
 
 ## wip/inst: instruments
 
+Merged into master. The saved state below describes the branch at handoff.
+
 **Exists.** `wavesynth`: three oscillators (classic, wavetable, FM, string, noise and more), unison, about 40 built-in wavetables, user wavetables through the `table` file slot or a drawn wave, two filters from a set with ladder, diode, K35, comb and formant types, envelopes, four LFOs, two drawn envelopes, two step sequencers, macros and the modulation matrix, with tests for aliasing, tuning, modulation, legato and clicks. `fm6`: six operators and 32 algorithms, and a DX7 `.syx` parser (`inst_syx.go`). `catalog.Preset` gained `Mods` and `Data`, but no command applies them yet. `inst_golden_test.go` pins the sound of the original instruments. One voice costs 0.3 to 0.4% of a core.
 
-**Stopped** right after writing `fm6` and the `.syx` parser. `fm6` passes the shared instrument tests when added to `newInstruments` in `inst_test.go`; that line was not committed. The parser has never been tested.
+**Stopped** right after writing `fm6` and the `.syx` parser. The merge adds `fm6` to the shared tests and checks single voices and packed DX7 banks.
 
-**Missing.** Tests, presets and `fm.import` for FM. `wavetable.from-asset`. Applying preset `Mods` and `Data`. Organ, electric piano, plucks, modal bells and mallets, string machine, brass, choir, chip, 808 bass, riser and impact generator. `drumkit2` with 808, 909, CR-78, acoustic-style, trap, lo-fi and industrial kits and separate outputs (`dsp.PartsInstrument`). Sampler: velocity layers, round robin, random layers, choke, zone envelopes, loop crossfade, release triggers, better interpolation; the project fields and `dsp.SampleZone` fields exist but the sampler ignores them. Importers: SFZ, SoundFont 2, Hydrogen `.h2drumkit`, Scala tunings. `sampler.slice`. About 250 presets, matched in loudness. Old instruments must stay bit-identical.
+**Missing.** Algorithm-specific tests, presets and `fm.import` for FM. `wavetable.from-asset`. Applying preset `Mods` and `Data`. Organ, electric piano, plucks, modal bells and mallets, string machine, brass, choir, chip, 808 bass, riser and impact generator. `drumkit2` with 808, 909, CR-78, acoustic-style, trap, lo-fi and industrial kits and separate outputs (`dsp.PartsInstrument`). Sampler: velocity layers, round robin, random layers, choke, zone envelopes, loop crossfade, release triggers, better interpolation; the project fields and `dsp.SampleZone` fields exist but the sampler ignores them. Importers: SFZ, SoundFont 2, Hydrogen `.h2drumkit`, Scala tunings. `sampler.slice`. About 250 presets, matched in loudness. Old instruments must stay bit-identical.
 
 ## wip/export: formats, export, tags
 
