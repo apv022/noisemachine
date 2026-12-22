@@ -111,6 +111,7 @@ func extractGroove(cl *model.Clip, step, length float64) (*groove, error) {
 	}
 	mean /= total
 	g := &groove{Name: cl.ID, Step: step, Offset: off, Level: lvl}
+	defer fillGroove(g, cnt)
 	for i := range off {
 		if cnt[i] == 0 {
 			lvl[i] = 1
@@ -120,6 +121,22 @@ func extractGroove(cl *model.Clip, step, length float64) (*groove, error) {
 		lvl[i] = r6(lvl[i] / cnt[i] / math.Max(0.01, mean))
 	}
 	return g, nil
+}
+
+// fillGroove gives steps without notes the feel of the same place in other beats.
+func fillGroove(g *groove, cnt []float64) {
+	per := max(1, int(math.Round(1/g.Step)))
+	for i := range cnt {
+		o, l, k := 0.0, 0.0, 0.0
+		for j := i % per; j < len(cnt); j += per {
+			if cnt[j] > 0 {
+				o, l, k = o+g.Offset[j], l+g.Level[j], k+1
+			}
+		}
+		if cnt[i] == 0 && k > 0 {
+			g.Offset[i], g.Level[i] = r6(o/k), r6(l/k)
+		}
+	}
 }
 
 func init() {
