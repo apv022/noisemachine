@@ -47,6 +47,7 @@ type Stream struct {
 	adopt      []func()
 	extraTail  float64
 	soloActive bool
+	live       liveStream
 }
 
 type region struct {
@@ -83,6 +84,7 @@ type insert struct {
 	live   dsp.Params // scratch for automated params
 	wet    bool
 	lat    int
+	fxLat  int // the effect's own latency, also while bypassed
 	dry    [2][]float32
 	dryDly *delayBuf
 	side   *trackState
@@ -147,6 +149,7 @@ type trackState struct {
 	mu         sync.Mutex // guards inL/inR while siblings mix into this bus
 	stemW      int
 	dryW       int
+	lv         liveTrack
 }
 
 type delayBuf struct {
@@ -176,6 +179,12 @@ func NewStream(ctx context.Context, p *model.Project, load AssetLoader, opt Opti
 // Next prepares a stream for an edited project that continues from s.
 func (s *Stream) Next(ctx context.Context, p *model.Project) (*Stream, error) {
 	return newStream(ctx, p, s.load, s.opt, s)
+}
+
+// NextWith is Next with changed options. The sample rate and start must stay.
+func (s *Stream) NextWith(ctx context.Context, p *model.Project, opt Options) (*Stream, error) {
+	opt.SampleRate, opt.StartBeat, opt.Preroll = s.opt.SampleRate, s.opt.StartBeat, s.opt.Preroll
+	return newStream(ctx, p, s.load, opt, s)
 }
 
 func newStream(ctx context.Context, p *model.Project, load AssetLoader, opt Options, prev *Stream) (*Stream, error) {
@@ -238,6 +247,7 @@ func newStream(ctx context.Context, p *model.Project, load AssetLoader, opt Opti
 		s.order = append(s.order, st)
 	}
 	s.master = s.states["master"]
+	s.markDirect()
 	tuneBudget := opt.SampleRate * 60
 	for _, st := range s.order {
 		var old *trackState
@@ -340,14 +350,18 @@ func (s *Stream) files(refs map[string]string, get func(string) *audio.Buffer) (
 
 func (s *Stream) buildSource(ctx context.Context, st, old *trackState, getAsset func(string) *audio.Buffer, budget *int) error {
 	t := st.t
+	reuse := s.reuseSource(st, old)
 	if t.Frozen != "" {
-		if b := getAsset(t.Frozen); b != nil {
+		if b := getAsset(t.Frozen); b != nil && !reuse {
 			f := s.toFrame(0)
 			st.regions = []region{{startF: f, endF: f + b.Frames(), buf: b, rate: 1, gain: 1}}
 		}
 		return nil
 	}
 	if t.Kind == "audio" {
+		if reuse {
+			return nil
+		}
 		var err error
 		st.regions, err = buildRegions(ctx, s.p, t, s.toFrame, getAsset, s.fs, budget, s.res)
 		return err
@@ -365,7 +379,9 @@ func (s *Stream) buildSource(ctx context.Context, st, old *trackState, getAsset 
 		base[kk] = v
 	}
 	st.instBase = base
-	st.events = buildEvents(s.p, t, s.toFrame)
+	if !reuse {
+		st.events = buildEvents(s.p, t, s.toFrame)
+	}
 	st.instSig = sigOf(in.Type, in.Zones, in.Assets, in.Data)
 	setup := func() {
 		if m, ok := st.inst.(dsp.ModUser); ok {
@@ -387,7 +403,16 @@ func (s *Stream) buildSource(ctx context.Context, st, old *trackState, getAsset 
 		st.instCtx, _ = st.inst.(dsp.ContextUser)
 	}
 	if old != nil && old.inst != nil && old.instSig == st.instSig {
-		s.adopt = append(s.adopt, func() { st.inst = old.inst; setup() })
+		same := s.opt.Live && !old.instAuto && len(old.lanesFor("inst/")) == 0 && sigOf(old.t.Instrument, old.tuning()) == sigOf(in, s.p.Tuning)
+		st.lv.tuning = s.p.Tuning
+		s.adopt = append(s.adopt, func() {
+			st.inst = old.inst
+			if same && !old.lv.poked {
+				st.instCtx = old.instCtx
+				return
+			}
+			setup()
+		})
 		return nil
 	}
 	seed := dsp.Hash(uint64(s.p.Seed), hashString(t.ID))
@@ -406,6 +431,7 @@ func (s *Stream) buildSource(ctx context.Context, st, old *trackState, getAsset 
 		return err
 	}
 	st.inst = inst
+	st.lv.tuning = s.p.Tuning
 	if u, ok := inst.(dsp.AssetUser); ok && len(in.Assets) > 0 {
 		au, blobs := s.files(in.Assets, getAsset)
 		if err := u.SetAssets(au, blobs); err != nil {
@@ -426,6 +452,7 @@ func (s *Stream) buildInserts(st, old *trackState, getAsset func(string) *audio.
 	}
 	seed := dsp.Hash(uint64(s.p.Seed), hashString(t.ID))
 	tempo := s.tm.BPM(math.Max(0, s.opt.StartBeat))
+	st.lv.tempo = tempo
 	for _, e := range t.Inserts {
 		k, ok := catalog.Effect(e.Type)
 		if !ok {
@@ -466,14 +493,15 @@ func (s *Stream) buildInserts(st, old *trackState, getAsset func(string) *audio.
 		if prevIn != nil {
 			in.fx = prevIn.fx
 			_, latent := prevIn.fx.(dsp.Latent)
+			in.fxLat = prevIn.fxLat
 			if latent && sigOf(prevIn.base) != sigOf(base) {
 				// a parameter may change the latency: ask a fresh instance
 				fresh, err := build()
 				if err != nil {
 					return err
 				}
-				if l := fresh.(dsp.Latent).Latency(); l != prevIn.fxLatency() {
-					in.fx, prevIn = fresh, nil
+				if l := fresh.(dsp.Latent).Latency(); l != prevIn.fxLat {
+					in.fx, in.fxLat, prevIn = fresh, l, nil
 				}
 			}
 		} else {
@@ -482,16 +510,25 @@ func (s *Stream) buildInserts(st, old *trackState, getAsset func(string) *audio.
 				return err
 			}
 			in.fx = fx
+			in.fxLat = in.latencyNow()
 		}
 		if prevIn != nil {
-			fx := prevIn.fx
-			s.adopt = append(s.adopt, func() { fx.SetParams(base, tempo) })
+			fx, o := prevIn.fx, old
+			same := s.opt.Live && len(old.lanes) == 0 && sigOf(prevIn.base) == sigOf(base) && old.lv.tempo == tempo
+			s.adopt = append(s.adopt, func() {
+				if !same || o.lv.poked {
+					fx.SetParams(base, tempo)
+				}
+			})
 		}
 		_, in.wet = in.fx.(dsp.WetOnly)
 		_, in.tempo = in.fx.(*dsp.Delay)
 		in.ctx, _ = in.fx.(dsp.ContextUser)
+		if st.lv.lean && in.fxLat > maxDirectLatency {
+			in.bypass = true
+		}
 		if !in.bypass {
-			in.lat = in.fxLatency()
+			in.lat = in.fxLat
 			st.latency += in.lat
 			if in.lat > 0 && !in.wet {
 				in.dryDly = newDelayBuf(in.lat)
@@ -505,7 +542,7 @@ func (s *Stream) buildInserts(st, old *trackState, getAsset func(string) *audio.
 	return nil
 }
 
-func (in *insert) fxLatency() int {
+func (in *insert) latencyNow() int {
 	if l, ok := in.fx.(dsp.Latent); ok {
 		return l.Latency()
 	}
@@ -691,7 +728,7 @@ func (s *Stream) compensate() {
 	}
 	for _, st := range s.order {
 		for _, e := range st.edges {
-			if e.dst != nil {
+			if e.dst != nil && !st.lv.direct {
 				e.delay = newDelayBuf(e.dst.inArrive - st.arrive)
 			}
 		}
@@ -715,8 +752,12 @@ func (s *Stream) Adopt(prev *Stream) {
 	s.adopt = nil
 	s.frame, s.Playing = prev.frame, prev.Playing
 	s.click = prev.click
+	if s.opt.Live && !sameTempo(s.p, prev.p) {
+		s.frame = s.toFrame(prev.BeatAt(prev.frame)) // stay on the beat
+	}
 	for id, st := range s.states {
 		old := prev.states[id]
+		s.adoptLive(st, old, prev)
 		if old == nil {
 			st.evPos = st.seekEvents(s.frame)
 			continue
@@ -726,7 +767,7 @@ func (s *Stream) Adopt(prev *Stream) {
 			if i < len(old.edges) && e.send != nil && old.edges[i].send != nil && old.edges[i].send.ID == e.send.ID {
 				e.cur = old.edges[i].cur
 			}
-			if i < len(old.edges) && e.delay != nil && old.edges[i].delay != nil && old.edges[i].delay.n == e.delay.n {
+			if i < len(old.edges) && old.edges[i].dst != nil && e.dst != nil && old.edges[i].dst.t.ID == e.dst.t.ID && e.delay != nil && old.edges[i].delay != nil && old.edges[i].delay.n == e.delay.n {
 				e.delay = old.edges[i].delay
 			}
 		}
@@ -783,10 +824,11 @@ func (st *trackState) releaseAll() {
 
 // Stop silences clips and sequenced notes but keeps the engine running.
 func (s *Stream) Stop() {
-	s.Playing = false
 	for _, st := range s.order {
+		s.breakAt(st)
 		st.releaseAll()
 	}
+	s.Playing = false
 }
 
 // Panic silences every voice, including live ones.
@@ -882,9 +924,12 @@ func (s *Stream) Process(n int) {
 			clear(st.inR[:n])
 		}
 	}
-	parallel := n >= 256 && runtime.GOMAXPROCS(0) > 1
+	parallel := s.opt.Run == nil && n >= 256 && runtime.GOMAXPROCS(0) > 1
 	for _, lv := range s.levels {
-		if len(lv) == 1 || !parallel {
+		if s.opt.Run != nil && len(lv) > 1 {
+			s.live.level, s.live.n = lv, n
+			s.opt.Run(len(lv), s.live.run)
+		} else if len(lv) == 1 || !parallel {
 			for _, st := range lv {
 				s.runTrack(st, n)
 			}
@@ -934,6 +979,9 @@ func (s *Stream) runTrack(st *trackState, n int) {
 	} else {
 		s.renderSource(st, n)
 	}
+	if s.opt.Live {
+		s.finishSource(st, n)
+	}
 	if st.hasLive {
 		for i := 0; i < n; i++ {
 			st.l[i] += st.liveL[i]
@@ -955,22 +1003,32 @@ func (s *Stream) runTrack(st *trackState, n int) {
 }
 
 func (s *Stream) renderSource(st *trackState, n int) {
+	if st.lv.launch != nil {
+		s.renderLaunch(st, n)
+		return
+	}
+	s.renderSpan(st, 0, n, s.frame, st.events, &st.evPos, st.regions)
+}
+
+// renderSpan plays events and regions into frames i to n of the block. f0 is
+// the position of block frame 0 on their timeline.
+func (s *Stream) renderSpan(st *trackState, i, n, f0 int, events []event, evPos *int, regions []region) {
+	from := i
 	if st.inst != nil {
-		i := 0
 		for i < n {
 			blockEnd := min(i+block, n)
 			if s.Playing {
-				for st.evPos < len(st.events) && st.events[st.evPos].frame <= s.frame+i {
-					st.play(st.events[st.evPos])
-					st.evPos++
+				for *evPos < len(events) && events[*evPos].frame <= f0+i {
+					st.play(events[*evPos])
+					*evPos++
 				}
-				if st.evPos < len(st.events) {
-					if nf := st.events[st.evPos].frame - s.frame; nf > i && nf < blockEnd {
+				if *evPos < len(events) {
+					if nf := events[*evPos].frame - f0; nf > i && nf < blockEnd {
 						blockEnd = nf
 					}
 				}
 				if st.instAuto && (s.frame+i)%block == 0 {
-					pp := dsp.Params{}
+					pp := st.lv.scratch()
 					for k, v := range st.instBase {
 						pp[k] = v
 					}
@@ -1002,8 +1060,8 @@ func (s *Stream) renderSource(st *trackState, n int) {
 		}
 	}
 	if s.Playing {
-		for i := range st.regions {
-			mixRegion(&st.regions[i], st.l, st.r, s.frame, n)
+		for k := range regions {
+			mixRegion(&regions[k], st.l[from:n], st.r[from:n], f0+from, n-from)
 		}
 	}
 }
@@ -1144,6 +1202,9 @@ func (s *Stream) processChain(st *trackState, n int) {
 			}
 		}
 		target := s.fader(st, g, pan)
+		if st.lv.glide > 0 {
+			target = st.lv.approach(st.curG, target, be-bs, s.fs)
+		}
 		dL, dR := (target[0]-st.curG[0])/cnt, (target[1]-st.curG[1])/cnt
 		gl, gr := st.curG[0], st.curG[1]
 		for i := bs; i < be; i++ {
@@ -1172,6 +1233,9 @@ func (s *Stream) processChain(st *trackState, n int) {
 			}
 		}
 	}
+	if s.opt.Live {
+		st.lv.measure(st.l[:n], st.r[:n])
+	}
 	for i := 0; i < n; i++ {
 		if a := abs32(st.l[i]); a > st.peak[0] {
 			st.peak[0] = a
@@ -1184,7 +1248,7 @@ func (s *Stream) processChain(st *trackState, n int) {
 
 func (s *Stream) tapSend(st *trackState, e *edge, bs, be int) {
 	target := dsp.DBToGain(e.level)
-	if !e.on || e.dst == nil || !st.audible {
+	if !e.on || e.dst == nil || !st.audible && !st.fading() {
 		clear(e.tl[bs:be])
 		clear(e.tr[bs:be])
 		e.cur = target
@@ -1208,7 +1272,7 @@ func (s *Stream) mixOut(st *trackState, n int) {
 		}
 	}
 	for _, e := range st.edges {
-		if e.dst == nil || !e.on || !st.audible {
+		if e.dst == nil || !e.on || !st.audible && !st.fading() {
 			continue
 		}
 		if e.send == nil {

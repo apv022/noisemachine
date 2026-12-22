@@ -35,6 +35,15 @@ type Options struct {
 	BypassFX    bool // render with every insert bypassed (A/B checks)
 	// Blob returns the bytes of a non-audio asset (amp models, wavetables).
 	Blob func(id string) ([]byte, error)
+	// Live turns on level glides and click removal at edits, seeks and stops,
+	// and lets edits reuse the clips that did not change.
+	Live bool
+	// Direct lists tracks that are monitored live: they skip latency
+	// compensation, and inserts that delay by more than 128 frames are bypassed
+	// on their way to the output.
+	Direct []string
+	// Run calls f(0..n-1), possibly in parallel, and returns when all are done.
+	Run func(n int, f func(i int))
 }
 
 // Extra is a raw asset mixed into the output, e.g. the original take
