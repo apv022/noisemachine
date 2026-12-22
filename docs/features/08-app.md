@@ -1,0 +1,20 @@
+# App and workflow
+
+| Feature | Reference | Status | Notes |
+|---|---|---|---|
+| Undo and redo of everything, saved history | all | have |  |
+| Projects list, recent, rename | all | have |  |
+| Song templates (beat, vocal, band, lo-fi and others) | Ardour, LMMS | left |  |
+| Snapshots and save as | Ardour | left |  |
+| Archive a project to one file | Ardour | left |  |
+| Clean up unused audio | Ardour | left |  |
+| Own desktop window, menu entry, icon | all | left | opens a browser tab |
+| Guided path from hum to finished file | (Noise Machine) | partial | stops at mix |
+| Command palette, shortcuts list | Ardour | partial | shortcuts |
+| Every action from the command line | (Noise Machine) | have |  |
+| Playback starts at once on long songs | all | left | renders the song first |
+| Edits stay fast on large songs | all | partial | 0.35 to 0.5 s at 480 clips |
+| MIDI learn for knobs | LMMS, Ardour | left |  |
+| Themes, light and dark, zoom | LMMS, Ardour | partial | dark |
+| Autosave and crash recovery | all | have |  |
+| Builds and runs on a clean Ubuntu | all | have |  |
