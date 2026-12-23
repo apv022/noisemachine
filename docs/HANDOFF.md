@@ -22,6 +22,8 @@ Item 9 starts with 32 FM algorithm tests, twelve patches and .syx import via Lib
 
 Item 10. Pitch and voice includes delay-head shifting, an eight-band vocoder with optional carrier input, a vowel filter and resonators. Grain hold captures delay history. Run tests/browser/creative.mjs and the shared TestSpace tests.
 
+Item 10. Rhythmic inserts and lo-fi effects use the standard fx.add path. TestRhythmFX checks exact gate, repeat, stutter, reverse and bit reduction behavior.
+
 The binary now links the vendored LAME encoder. Review docs/DISTRIBUTION.md before any distribution. Grow the screens in parallel with the live work. The original merge list put live last, but the ranked list requires the player before the recording work. The original branch inventory and merge instructions below describe the December 22 starting point. See the feature matrix for current availability.
 
 

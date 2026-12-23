@@ -25,7 +25,7 @@
 | Tube, transformer, console, exciter | Calf, Airwindows | have |  |
 | Waveshaper with a drawn curve | LMMS | have |  |
 | Tape machine: wow, flutter, hiss, head bump | Airwindows, ChowTape | have |  |
-| Vinyl and lo-fi | Calf | left |  |
+| Vinyl and lo-fi | Calf | partial | sample hold, quantisation and radio filtering |
 | Bitcrusher | all | have |  |
 | Tape delay, ping-pong, sync | all | have |  |
 | Multitap, reverse and ducking delay | LMMS, Guitarix | have |  |
@@ -42,8 +42,8 @@
 | Vocoder, talk box, formant filter | Surge XT, Calf | partial | eight-band vocoder and vowel filter |
 | Comb, resonator, modal resonator | Surge XT | have | tunable comb and three damped modes |
 | Granular freeze and texture | Surge XT Nimbus | have | four overlapping grains and hold |
-| Beat repeat, stutter, tape stop, reverse | Calf | left |  |
-| Trance gate and step filter | LSP, Calf | left |  |
+| Beat repeat, stutter, tape stop, reverse | Calf | have | sync divisions or free rate, maximum two seconds |
+| Trance gate and step filter | LSP, Calf | have | tempo-synchronised gate and four-step filter |
 | Guitar amps: clean, crunch, lead, bass, with tone stacks | Guitarix | left |  |
 | Cabinet simulation and impulse loading | Guitarix | left |  |
 | Pedals: overdrive, distortion, fuzz, booster, compressor, wah | Guitarix | left |  |

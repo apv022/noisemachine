@@ -75,7 +75,9 @@ Merged into master. The saved state below describes the branch at handoff.
 
 **Integrated.** pitchshift, octaver, detune, vocoder, formant, comb, resonator, granular. Pitch and voice includes delay-head shifting, an eight-band vocoder with optional carrier input, a vowel filter and resonators. Grain hold captures delay history. Run tests/browser/creative.mjs and the shared TestSpace tests.
 
-**Missing.** `talkbox`, spectral freeze and blur, `beatrepeat`, `stutter`, `tapestop`, `trancegate`, `stepfilter`, `reverser`, `lofi`, `radio`, `autowah`, `wah`, guitar `amp` models with tone stacks, `cabinet`, `overdrive`, `distortion`, `fuzz`, `booster`, `octavefuzz`, `nam` (Neural Amp Modeler files: WaveNet, LSTM, ConvNet and Linear in Go, checked against the MIT reference code), `tuner`. Effect presets, about 80. Guitar chains.
+**Integrated.** beatrepeat, stutter, tapestop, trancegate, stepfilter, reverser, lofi, radio. Rhythmic inserts and lo-fi effects use the standard fx.add path. TestRhythmFX checks exact gate, repeat, stutter, reverse and bit reduction behavior.
+
+**Missing.** `talkbox`, spectral freeze and blur, `autowah`, `wah`, guitar `amp` models with tone stacks, `cabinet`, `overdrive`, `distortion`, `fuzz`, `booster`, `octavefuzz`, `nam` (Neural Amp Modeler files: WaveNet, LSTM, ConvNet and Linear in Go, checked against the MIT reference code), `tuner`. Effect presets, about 80. Guitar chains.
 
 ## wip/vocal: voice, repair, stretch, stems, analysis
 
