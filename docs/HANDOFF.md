@@ -24,6 +24,8 @@ Item 10. Pitch and voice includes delay-head shifting, an eight-band vocoder wit
 
 Item 10. Rhythmic inserts and lo-fi effects use the standard fx.add path. TestRhythmFX checks exact gate, repeat, stutter, reverse and bit reduction behavior.
 
+Item 10. Amp and pedals includes four amp and cabinet chains, oversampled drive, manual and envelope wah. Inspector supports impulse and key inputs. Library Tune meter (asset.tuner) reads a recorded sustained note, not live hardware.
+
 The binary now links the vendored LAME encoder. Review docs/DISTRIBUTION.md before any distribution. Grow the screens in parallel with the live work. The original merge list put live last, but the ranked list requires the player before the recording work. The original branch inventory and merge instructions below describe the December 22 starting point. See the feature matrix for current availability.
 
 

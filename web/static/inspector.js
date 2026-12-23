@@ -244,6 +244,16 @@ function effectsPanel(t, focusFx) {
         h('button.ui-button', { 'data-size': 'sm', title: 'Render a loudness-matched A/B of this effect on and off', onclick: () => ab(fx) }, 'A/B'),
         h('button.ui-button', { 'data-size': 'sm', onclick: () => { const n = prompt('Save this effect as a preset named (lowercase letters, digits and -)'); if (n) run(async () => { const r = await act('fx:save-preset', 'preset.save', { effect: fx.id, name: n }); await presets(fx.type, true); return r; }); } }, 'Save preset'),
         h('button.ui-button', { 'data-size': 'sm', 'data-variant': 'quiet', 'data-tone': 'danger', onclick: () => run(() => act('fx:remove', 'fx.remove', { effect: fx.id })) }, 'Remove')));
+    for (const slot of def?.assets || []) {
+      d.append(h('label.nm-inline', null, slot, h('select.ui-select', { 'aria-label': 'Effect asset ' + slot,
+        onchange: e => run(() => act('fx:slot', 'fx.asset', { effect: fx.id, slot, asset: e.target.value || undefined })) },
+      h('option', { value: '' }, 'Built in'), (S.p.assets || []).filter(a => slot === 'ir' ? a.kind !== 'blob' : a.kind === 'blob')
+        .map(a => h('option', { value: a.id, selected: fx.assets?.[slot] === a.id }, a.name)))));
+    }
+    if (def?.sidechain) d.append(h('label.nm-inline', null, 'Key input', h('select.ui-select', { 'aria-label': 'Key input for ' + fx.type,
+      onchange: e => run(() => act('fx:key-input', 'fx.sidechain', { effect: fx.id, source: e.target.value || undefined })) },
+    h('option', { value: '' }, 'Internal'), S.p.tracks.filter(x => x.id !== t.id && x.kind !== 'master')
+      .map(x => h('option', { value: x.id, selected: fx.sidechain === x.id }, x.name)))));
     sec.append(d);
   });
   sec.append(h('select.ui-select', { 'aria-label': 'Add effect', onchange: e => { const v = e.target.value; e.target.value = ''; if (v) run(() => act('fx:add', 'fx.add', { track: t.id, type: v })); } },

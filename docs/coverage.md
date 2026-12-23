@@ -17,6 +17,7 @@ Columns:
 | `asset.import` | `capture:drop-wav` `capture:import-wav` `capture:upload-take` `sampler:drop-wav` `timeline:drop-asset` | — | `capture:import-wav` `capture:upload-take` `timeline:drop-asset` | yes |
 | `asset.list` | `library:assets` | — | `library:assets` | — |
 | `asset.remove` | `library:remove` | — | — | — |
+| `asset.tuner` | `library:tuner` | — | — | — |
 | `audio.close` | `mixer:live-off` | — | — | — |
 | `audio.devices` | `mixer:inputs` | — | `mixer:inputs` | — |
 | `audio.set` | `mixer:live-on` | — | — | — |
@@ -65,13 +66,13 @@ Columns:
 | `file.import` | CLI/API only | — | — | — |
 | `fm.import` | `library:fm` | — | — | — |
 | `fx.add` | `fx:add` | yes: add delay; add filter | `fx:add` | yes |
-| `fx.asset` | CLI/API only | — | — | — |
+| `fx.asset` | `fx:slot` | — | — | — |
 | `fx.data` | CLI/API only | — | — | — |
 | `fx.move` | `fx:drag-reorder` | yes: move filter before delay | `fx:drag-reorder` | — |
 | `fx.param` | `fx:knob` `fx:preset` | — | `fx:preset` | yes |
 | `fx.remove` | `fx:remove` | yes: remove filter | `fx:remove` | — |
 | `fx.set` | `fx:bypass` `fx:mix` | yes: delay dry/wet 0.4; bypass delay | `fx:bypass` `fx:mix` | — |
-| `fx.sidechain` | CLI/API only | — | — | — |
+| `fx.sidechain` | `fx:key-input` | — | — | — |
 | `groove.apply` | CLI/API only | — | — | — |
 | `groove.extract` | CLI/API only | — | — | — |
 | `groove.list` | CLI/API only | — | — | — |
@@ -227,6 +228,6 @@ Columns:
 | `zone.remove` | `sampler:zone-remove` | yes: remove sampler zone | `sampler:zone-remove` | — |
 | `zone.set` | `sampler:zone-edit` | yes: sampler zone gain −4 dB; sampler zone velocity layer | `sampler:zone-edit` | — |
 
-**Totals:** 213 commands; 158 have UI controls; 78 were run through the UI in a browser test; 50 were checked UI-vs-CLI operation by operation; 28 ran in demo B; 63 were exercised both in the browser and from the CLI.
+**Totals:** 214 commands; 161 have UI controls; 78 were run through the UI in a browser test; 50 were checked UI-vs-CLI operation by operation; 28 ran in demo B; 63 were exercised both in the browser and from the CLI.
 
-**UI controls not yet driven by a browser test:** `asset.analyze`, `asset.remove`, `audio.close`, `audio.set`, `automation.set`, `chain.apply`, `chain.list`, `chain.remove`, `chain.save`, `clip.comp`, `clip.crossfade`, `clip.generate`, `clip.join`, `clip.normalize`, `device.list`, `drum.output`, `fm.import`, `group.add`, `group.remove`, `group.set`, `job.cancel`, `launcher.add`, `launcher.play`, `launcher.remove`, `launcher.write`, `live.note`, `lyrics.export`, `lyrics.set`, `master.analyze`, `master.auto`, `master.chain`, `master.match`, `master.meters`, `master.reference`, `mix.auto`, `playback.clients`, `project.archive`, `project.save-as`, `project.template`, `project.unpack`, `record.capture`, `record.measure-latency`, `recording.keep`, `render.ab`, `sampler.import`, `sampler.slice`, `scene.recall`, `scene.remove`, `scene.save`, `score.export`, `score.view`, `snapshot.remove`, `snapshot.restore`, `snapshot.save`, `tags.clear`, `tags.cover`, `tags.get`, `tags.set`, `take.select`, `time.ripple`, `track.bounce`, `track.freeze`, `track.unfreeze`, `transport.play`, `transport.record`, `transport.seek`, `transport.stop`, `tuning.set`, `vocal.align`, `vocal.chain`, `vocal.curve`, `vocal.detect`, `vocal.double`, `vocal.edit`, `vocal.harmony`, `vocal.merge`, `vocal.reset`, `vocal.snap`, `vocal.split`, `warp.set`.
+**UI controls not yet driven by a browser test:** `asset.analyze`, `asset.remove`, `asset.tuner`, `audio.close`, `audio.set`, `automation.set`, `chain.apply`, `chain.list`, `chain.remove`, `chain.save`, `clip.comp`, `clip.crossfade`, `clip.generate`, `clip.join`, `clip.normalize`, `device.list`, `drum.output`, `fm.import`, `fx.asset`, `fx.sidechain`, `group.add`, `group.remove`, `group.set`, `job.cancel`, `launcher.add`, `launcher.play`, `launcher.remove`, `launcher.write`, `live.note`, `lyrics.export`, `lyrics.set`, `master.analyze`, `master.auto`, `master.chain`, `master.match`, `master.meters`, `master.reference`, `mix.auto`, `playback.clients`, `project.archive`, `project.save-as`, `project.template`, `project.unpack`, `record.capture`, `record.measure-latency`, `recording.keep`, `render.ab`, `sampler.import`, `sampler.slice`, `scene.recall`, `scene.remove`, `scene.save`, `score.export`, `score.view`, `snapshot.remove`, `snapshot.restore`, `snapshot.save`, `tags.clear`, `tags.cover`, `tags.get`, `tags.set`, `take.select`, `time.ripple`, `track.bounce`, `track.freeze`, `track.unfreeze`, `transport.play`, `transport.record`, `transport.seek`, `transport.stop`, `tuning.set`, `vocal.align`, `vocal.chain`, `vocal.curve`, `vocal.detect`, `vocal.double`, `vocal.edit`, `vocal.harmony`, `vocal.merge`, `vocal.reset`, `vocal.snap`, `vocal.split`, `warp.set`.

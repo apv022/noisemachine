@@ -44,11 +44,11 @@
 | Granular freeze and texture | Surge XT Nimbus | have | four overlapping grains and hold |
 | Beat repeat, stutter, tape stop, reverse | Calf | have | sync divisions or free rate, maximum two seconds |
 | Trance gate and step filter | LSP, Calf | have | tempo-synchronised gate and four-step filter |
-| Guitar amps: clean, crunch, lead, bass, with tone stacks | Guitarix | left |  |
-| Cabinet simulation and impulse loading | Guitarix | left |  |
-| Pedals: overdrive, distortion, fuzz, booster, compressor, wah | Guitarix | left |  |
+| Guitar amps: clean, crunch, lead, bass, with tone stacks | Guitarix | have | amp and four built-in chains |
+| Cabinet simulation and impulse loading | Guitarix | have | filters or project impulse response |
+| Pedals: overdrive, distortion, fuzz, booster, compressor, wah | Guitarix | have | oversampled drives, existing compressor, wah and autowah |
 | Neural Amp Modeler files (.nam) | NeuralAmpModeler | left |  |
 | Stereo width, mono, polarity | all | have |  |
 | Haas, mid/side tool, bass mono, stereo enhancer | LSP, LMMS | have |  |
 | Crossover and parallel chains | LSP | left |  |
-| Tuner and test tone | Guitarix, LSP | left |  |
+| Tuner and test tone | Guitarix, LSP | partial | asset.tuner reads sustained notes, clip.generate makes tones, no live tuner |

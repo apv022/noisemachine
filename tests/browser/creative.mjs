@@ -11,8 +11,11 @@ await cmd('note', 'add', '--clip', 'c1', '--pitch', '69', '--start', '0', '--len
 const sets = [
   ['pitchshift','octaver','detune','granular','formant','comb','resonator','vocoder'],
   ['beatrepeat','stutter','reverser','tapestop','trancegate','stepfilter','lofi','radio'],
+  ['amp','booster','fuzz','distortion','octavefuzz','wah','autowah','overdrive','cabinet'],
 ];
 for (const set of sets.slice(1)) await cmd('track', 'add', '--instrument', 'keys');
+await cmd('track', 'add', '--kind', 'audio');
+await cmd('clip', 'generate', '--track', 't4', '--type', 'tone', '--hz', '440');
 const srv = await serve(dir, 8650 + Math.floor(Math.random() * 100));
 const { b, page, errors } = await browser();
 try {
@@ -26,6 +29,15 @@ try {
       assert.equal((await state(page)).tracks[j].inserts.at(-1).type, type);
     }
   }
+  await step(page, 'IR', () => page.select('#inspector [aria-label="Effect asset ir"]', 'a1'));
+  assert.equal((await state(page)).tracks[2].inserts.at(-1).assets.ir, 'a1');
+  await selectInspector(page, 'track', 't1');
+  await step(page, 'carrier', () => page.select('#inspector [aria-label="Key input for vocoder"]', 't4'));
+  assert.equal((await state(page)).tracks[0].inserts.at(-1).sidechain, 't4');
+  await view(page, 'library');
+  await page.waitForFunction(() => [...document.querySelectorAll('button')].some(x => x.textContent === 'Tune meter'));
+  await page.evaluate(() => [...document.querySelectorAll('button')].find(x => x.textContent === 'Tune meter').click());
+  await page.waitForFunction(() => document.body.textContent.includes('A4 · 440.'));
   assert.deepEqual(errors, []);
 } finally {
   await b.close();

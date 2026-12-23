@@ -99,7 +99,7 @@ func init() {
 			c.Label("Import " + name)
 			return map[string]any{"asset": res.Asset, "existed": res.Existed}, nil
 		}})
-	Register(&Command{Name: "fx.asset", Summary: "Load a file into an effect (impulse response, amp model); no asset clears the slot", Mutates: true,
+	Register(&Command{Name: "fx.asset", UI: []string{"fx:slot"}, Summary: "Load a file into an effect (impulse response, amp model); no asset clears the slot", Mutates: true,
 		Params: []Param{req(pID("effect", "Effect id")), req(pStr("slot", "Slot name")), pID("asset", "Asset id")},
 		Run: func(c *Ctx) (any, error) {
 			e, _, _, err := effectArg(c, "effect")
@@ -119,7 +119,7 @@ func init() {
 			k, _ := catalog.Effect(e.Type)
 			return e, setData(c, k, &e.Data)
 		}})
-	Register(&Command{Name: "fx.sidechain", Summary: "Key an effect from another track (ducking, vocoder carrier); no source clears it", Mutates: true,
+	Register(&Command{Name: "fx.sidechain", UI: []string{"fx:key-input"}, Summary: "Key an effect from another track (ducking, vocoder carrier); no source clears it", Mutates: true,
 		Params: []Param{req(pID("effect", "Effect id")), pID("source", "Track that drives the effect")},
 		Run: func(c *Ctx) (any, error) {
 			e, _, _, err := effectArg(c, "effect")

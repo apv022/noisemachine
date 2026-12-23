@@ -77,7 +77,9 @@ Merged into master. The saved state below describes the branch at handoff.
 
 **Integrated.** beatrepeat, stutter, tapestop, trancegate, stepfilter, reverser, lofi, radio. Rhythmic inserts and lo-fi effects use the standard fx.add path. TestRhythmFX checks exact gate, repeat, stutter, reverse and bit reduction behavior.
 
-**Missing.** `talkbox`, spectral freeze and blur, `autowah`, `wah`, guitar `amp` models with tone stacks, `cabinet`, `overdrive`, `distortion`, `fuzz`, `booster`, `octavefuzz`, `nam` (Neural Amp Modeler files: WaveNet, LSTM, ConvNet and Linear in Go, checked against the MIT reference code), `tuner`. Effect presets, about 80. Guitar chains.
+**Integrated.** autowah, wah, cabinet, overdrive, distortion, fuzz, booster, octavefuzz. Amp and pedals includes four amp and cabinet chains, oversampled drive, manual and envelope wah. Inspector supports impulse and key inputs. Library Tune meter (asset.tuner) reads a recorded sustained note, not live hardware.
+
+**Missing.** `talkbox`, spectral freeze and blur, `nam` (Neural Amp Modeler files: WaveNet, LSTM, ConvNet and Linear in Go, checked against the MIT reference code). Effect presets, about 80.
 
 ## wip/vocal: voice, repair, stretch, stems, analysis
 

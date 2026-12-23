@@ -178,6 +178,11 @@ export function renderLibrary(pane) {
                 const count = prompt('Equal slices from C2', '16');
                 if (count) run(() => act('library:slice', 'sampler.slice', { asset: a.id, count: Number(count) }));
               } }, 'Slice'),
+              h('button.ui-button', { 'data-size': 'sm', title: 'Measure a sustained note in the first three seconds', onclick: async e => {
+                const button = e.currentTarget;
+                const r = await run(() => query('library:tuner', 'asset.tuner', { asset: a.id }));
+                if (r) button.textContent = r.result.note + ' · ' + r.result.hz.toFixed(2) + ' Hz · ' + r.result.cents.toFixed(1) + ' cents';
+              } }, 'Tune meter'),
               used.has(a.id) ? h('span.ui-muted', { title: 'Used by a clip, a transcription or a sampler zone' }, ' in use') :
                 h('button.ui-button', { 'data-size': 'sm', 'data-variant': 'quiet', title: 'Remove from the project list; the file stays on disk', onclick: () => run(() => act('library:remove', 'asset.remove', { asset: a.id })) }, 'Remove')));
         })))) : h('p.ui-muted', null, 'No audio yet. Record or import an audio file.'),
