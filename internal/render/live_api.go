@@ -507,7 +507,7 @@ func (s *Stream) PrepareLaunch(ctx context.Context, track, clip string, bpm floa
 	toFrame := func(b float64) int { return int(math.Round(b * 60 / bpm * s.fs)) }
 	l := &Launch{Clip: clip, Frames: max(64, toFrame(cc.Length))}
 	if t.Kind == "audio" {
-		budget := s.opt.SampleRate * 60
+		budget := tuneMemoryBytes
 		res := &Result{}
 		var err error
 		cache := map[string]*audio.Buffer{}

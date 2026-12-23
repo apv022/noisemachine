@@ -159,6 +159,8 @@ type delayBuf struct {
 	pos  int
 }
 
+const tuneMemoryBytes = 512 << 20
+
 // ClipAudio prepares a clip whose sound can't be read straight from its asset
 // (time stretch, formant-preserving pitch, warps, note edits, comps). It
 // returns stereo audio at the engine rate whose first frame is the clip start,
@@ -254,7 +256,7 @@ func newStream(ctx context.Context, p *model.Project, load AssetLoader, opt Opti
 	}
 	s.master = s.states["master"]
 	s.markDirect()
-	tuneBudget := opt.SampleRate * 60
+	tuneBudget := tuneMemoryBytes
 	for _, st := range s.order {
 		var old *trackState
 		if prev != nil {

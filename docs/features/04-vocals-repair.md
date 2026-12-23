@@ -6,7 +6,7 @@
 | MIDI-controlled pitch correction | x42-autotune | have | follows a key-input track |
 | Formant shift | x42-autotune, Audacity | partial | autotune insert only |
 | Graphical note editing: pitch, drift, vibrato, timing, gain | (Melodyne; none open) | partial | markers and one-semitone limit |
-| No length limit on tuning | x42-autotune | left | 10 s per clip |
+| No length limit on tuning | x42-autotune | have | overlapping windows, 512 MiB of corrected buffers per render |
 | Generated harmonies in key | LSP, Guitarix | partial | harmoniser insert, no harmony tracks |
 | Doubler and thickener | Calf, x42 | left |  |
 | Vocoder | Surge XT, Calf | left |  |

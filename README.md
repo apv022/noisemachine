@@ -131,7 +131,7 @@ Start the blank project above and select **Guided**. **Quick tour** can be repla
 3. **Sound** – choose **Guitar-like pluck** to change the sound and hear the hook. These are synthesizer presets. Changes apply to the entire instrument track. Try **Full editor** during playback, then select **Guided** to return to the same song.
 4. **Beat** – choose **Add tight drums**. The kit plays on its own first. Select **Hear together** for the combined song. Each click adds a new track. Undo before trying another kit.
 5. **Voice** – type or paste words and click **Save lyrics** (up to 4096 UTF-8 bytes). Put on headphones and click **Record vocal** to sing with the backing. Press **Keep take**. Each recording makes a new track. Use Mix to mute unwanted takes.
-6. **Tune** – check the selected audio clip. Compare **Before** with **Soft** or **Strong** and **After**. **Off** bypasses correction. The engine targets the nearest chromatic pitch within one semitone for sustained solo notes, leaving slides and unvoiced material alone. Guided settings replace existing tuning settings and cover at most the first ten seconds. Use Undo to restore earlier settings. The render-wide analysis limit is 60 seconds including padding.
+6. **Tune** – check the selected audio clip. Compare **Before** with **Soft** or **Strong** and **After**. **Off** bypasses correction. The engine targets the nearest chromatic pitch within one semitone for sustained solo notes, leaving slides and unvoiced material alone. Guided settings replace existing tuning settings and cover the entire clip. Use Undo to restore earlier settings.
 7. **Mix** – lower the vocal level and select **Play song from start** to hear the balance. **Settings** opens the full track controls. Edits are saved automatically, except unsubmitted form fields such as a lyrics draft.
 8. **Finish** – click **Reload saved song**, then **Export song WAV**. Use **Play export** to check it and **Download WAV** to keep a copy. The original export is in the project’s `renders/song-…/mix.wav` folder. To reopen after closing the server, run `./noisemachine serve -C mysong` again.
 
@@ -183,7 +183,7 @@ noisemachine clip set --clip c3 --pitchMode markers --pitchAmount 1 \
 - Use up to 128 markers in increasing time order. The first marker inside a detected note and the tuning range wins. Clear the field or pass `--pitchMarkers '[]'` to remove them. Trimming the start changes where the times fall on the source.
 - Only confident sustained notes within one semitone of the target (MIDI 36–84) are eligible. Unmarked notes, slides and unvoiced audio stay dry. Timing and the source WAV stay intact.
 - For automatic tuning, choose **Scale** and set **Clip scale**. The project key root still applies. Use `--pitchMode scale --pitchScale chromatic` or reset with `--pitchScale project`.
-- Use a forward clip without looping or varispeed. Limit the tuning region to ten seconds per clip. The render budget is sixty seconds including analysis padding.
+- Use a forward clip without looping or varispeed. Long takes are analysed in overlapping windows. A render can retain up to 512 MiB of tuned audio. Set Tune from and Tune to for a smaller region.
 
 **Write and play.**
 - Piano roll, and a drum step sequencer with Euclidean and typed rows.

@@ -1,7 +1,7 @@
 // A second view of the same project. Only transient controls live here.
 import { act, upload, fileURL } from './api.js';
 import { Recorder } from './audio.js';
-import { S, h, clear, findClip, noteName, beatToSec, r3 } from './state.js';
+import { S, h, clear, findClip, noteName, r3 } from './state.js';
 import { audio, trackSettings, run, unlockAudio, setView, toast, play } from './app.js';
 
 const steps = [
@@ -173,14 +173,12 @@ async function beat(preset) {
   if (r) await listen(findClip(r.result.results[1].id).clip);
 }
 function tune(c) {
-  const duration = beatToSec(c.start + c.length) - beatToSec(c.start);
   const unsupported = c.reverse || c.pitch || c.loopLength || c.hitMove;
-  return [hint('Only sustained solo notes within one semitone. Uses all twelve notes. ' +
-    (duration > 10 ? 'Only the first 10 seconds are corrected here.' : 'Slides and unvoiced sounds stay dry.')),
+  return [hint('Only sustained solo notes within one semitone. Uses all twelve notes. Slides and unvoiced sounds stay dry.'),
     unsupported ? hint('Remove looping, reverse, speed or hit edits in Full editor to tune this clip.') :
       row(...[['Off', 0], ['Soft', .45], ['Strong', 1]].map(([label, amount]) =>
         button(label, () => run(() => act('guide:tune', 'clip.set', {
-          clip: c.id, pitchAmount: amount, ...(amount ? { pitchMode: 'scale', pitchScale: 'chromatic', tuneStart: 0, tuneEnd: duration > 10 ? 10 : 0 } : {}),
+          clip: c.id, pitchAmount: amount, ...(amount ? { pitchMode: 'scale', pitchScale: 'chromatic', tuneStart: 0, tuneEnd: 0 } : {}),
         })), (c.pitchAmount || 0) === amount))),
     row(button('Before', () => listen(c, true)), button('After', () => listen(c))),
     hint('Soft and Strong replace the tuning settings on this clip. Undo restores them.')];

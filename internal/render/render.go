@@ -8,8 +8,8 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/apv022/noisemachine/internal/analysis"
 	"github.com/apv022/noisemachine/internal/audio"
+	"github.com/apv022/noisemachine/internal/clipfx"
 	"github.com/apv022/noisemachine/internal/dsp"
 	"github.com/apv022/noisemachine/internal/model"
 )
@@ -179,9 +179,6 @@ func buildRegions(ctx context.Context, p *model.Project, t *model.Track, toFrame
 			}
 			first := int(math.Ceil(min(limit, r.offsetF+c.TuneStart*fs)))
 			n := int(math.Floor(limit)) - first
-			if n > int(10*fs)+1 || n > *budget {
-				return nil, fmt.Errorf("clip %s: tuning is limited to 10 seconds per clip and 60 seconds per render", c.ID)
-			}
 			changed := 0
 			if n > 1 {
 				r.tuneLo, r.tuneHi, r.tuneFade = first, first+n, max(1, int(.01*fs))
@@ -189,10 +186,12 @@ func buildRegions(ctx context.Context, p *model.Project, t *model.Track, toFrame
 				last := min(b.Frames(), first+n+pad)
 				first = max(0, first-pad)
 				n = last - first
-				if n > *budget {
-					return nil, fmt.Errorf("clip %s: tuning exceeds the 60 second render analysis budget", c.ID)
+				// Charge the retained output by bytes, not elapsed time. Analysis
+				// uses bounded overlapping windows regardless of the clip length.
+				size := int64(n) * int64(len(b.Channels)) * 4
+				if size > int64(*budget) {
+					return nil, fmt.Errorf("clip %s: tuned audio exceeds the render memory budget", c.ID)
 				}
-				*budget -= n
 				window := &audio.Buffer{SampleRate: b.SampleRate}
 				for _, ch := range b.Channels {
 					window.Channels = append(window.Channels, ch[first:first+n])
@@ -213,7 +212,7 @@ func buildRegions(ctx context.Context, p *model.Project, t *model.Track, toFrame
 						}
 					}
 				}
-				tuned, count, err := analysis.CorrectSustained(ctx, window, func(start, end float64) []int {
+				tuned, count, err := clipfx.Correct(ctx, window, func(start, end float64) []int {
 					if c.PitchMode != "markers" {
 						return targets
 					}
@@ -233,6 +232,7 @@ func buildRegions(ctx context.Context, p *model.Project, t *model.Track, toFrame
 				}
 				changed = count
 				if count > 0 {
+					*budget -= int(size)
 					r.tuned, r.tunedFrom = tuned, first
 				}
 			}
