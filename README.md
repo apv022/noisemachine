@@ -67,7 +67,10 @@ the folder with the project you opened.
 
 The requested device period is separate from the output queue. At 48 kHz
 and 256 frames the player queues 3,072 frames for playback, or 1,280 with
-input enabled, plus device latency. Use `audio status` to check the negotiated
+input enabled, plus device latency. PulseAudio sessions with input enabled
+and blocks of 256 frames or fewer request six device periods for scheduling
+headroom. At 48 kHz and 256 frames this adds 10.7 ms per full device queue
+relative to four periods. Actual latency depends on the backend. Use `audio status` to check the negotiated
 device settings, queued target, meter readings and dropout counters. For a
 dedicated PulseAudio null sink, see [the live tests](tests/browser/README.md#native-playback).
 

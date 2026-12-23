@@ -194,3 +194,36 @@ func TestRecordInstrumentWithoutCapture(t *testing.T) {
 		t.Fatal(n)
 	}
 }
+
+func TestClockFilterIndependentUpdates(t *testing.T) {
+	var f clockFilter
+	for i := uint32(1); i <= 5; i++ {
+		f.update(.05, i, i)
+	}
+	// One lagging output observation must not dominate the clock estimate.
+	for i := uint32(6); i <= 12; i++ {
+		if v := f.update(.065, i, 6); v != .05 {
+			t.Fatal("reused output", v)
+		}
+	}
+	if f.count != 6 {
+		t.Fatal(f.count)
+	}
+	for i := uint32(7); i <= 14; i++ {
+		if v := f.update(.05, 13, i); v != .05 {
+			t.Fatal("reused input", v)
+		}
+	}
+	if f.count != 7 {
+		t.Fatal(f.count)
+	}
+	for i := uint32(15); i <= 19; i++ {
+		f.update(.051, i, i)
+	}
+	if f.value != .051 {
+		t.Fatal("did not follow drift", f.value)
+	}
+	if a := testing.AllocsPerRun(32, func() { f.update(.051, f.inputSeq+1, f.outputSeq+1) }); a != 0 {
+		t.Fatal("clock allocations", a)
+	}
+}

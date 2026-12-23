@@ -3,6 +3,7 @@ package live
 import (
 	"context"
 	"math"
+	"slices"
 	"time"
 
 	"github.com/apv022/noisemachine/internal/audio"
@@ -20,7 +21,8 @@ func (s *sessionDevice) testClick(ctx context.Context) (any, error) {
 	at := fs / 40
 	buf.Channels[0][at] = 0.4
 	var predicted, frame int64
-	var aligned bool
+	var estimates [16]int64
+	var count int
 	var started bool
 	until := time.NewTimer(4 * time.Second)
 	defer until.Stop()
@@ -55,17 +57,20 @@ func (s *sessionDevice) testClick(ctx context.Context) (any, error) {
 				started = true
 				return
 			}
-			// The estimate made when the click was queued predates playback.
-			// Allow one PulseAudio clock update after capture, then use the
-			// measured frame mapping, independently of the returned samples.
-			if !aligned && p.in.j >= predicted+int64(fs/20) {
-				predicted = p.inputFor(frame, p.tm.silence)
-				aligned = true
-			}
-			if !aligned || predicted < window {
-				return
+			// Use the median clock mapping across the capture interval. A
+			// single timing snapshot can straddle a delayed playback callback.
+			// The estimate never uses the position of the returned waveform.
+			if count < len(estimates) {
+				estimates[count] = p.inputFor(frame, p.tm.silence)
+				count++
 			}
 			if p.in.j < predicted+window {
+				return
+			}
+			samples := estimates
+			slices.Sort(samples[:count])
+			predicted = samples[count/2]
+			if predicted < window || p.in.j < predicted+window {
 				return
 			}
 			for i := range x {

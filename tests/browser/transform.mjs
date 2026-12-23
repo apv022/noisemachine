@@ -80,6 +80,19 @@ try {
     await open();
     await step(page, 'peak', () => click(page, '#clip-levels button', 'Normalize clip'));
   } else if (comp) {
+    await view(page, 'vocal');
+    const lane = '#v-vocal .nm-takelane';
+    await page.waitForSelector(lane + ' input');
+    await page.$$eval(lane + ' input', ([from,to]) => {
+      from.value = .5;
+      to.value = 1;
+    });
+    await step(page, 'add take section', () => click(page, lane + ' button', 'Add section'));
+    assert.deepEqual((await state(page)).tracks[0].clips[1].comp, edited.comp);
+    await step(page, 'remove take section', () => click(page, '#v-vocal button', 'Remove c1'));
+    assert.ok(!(await state(page)).tracks[0].clips[1].comp?.length);
+    await view(page, 'arrange');
+    await selectInspector(page, 'clip', 'c2');
     await stepType(page, 'Warp markers', await field(page, 'Warp markers'), '0.5=1.25');
     await stepType(page, 'Comp sections', await field(page, 'Comp sections'), 'c1 0.5-1');
   } else {

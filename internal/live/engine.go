@@ -158,6 +158,11 @@ func (h *Engine) open(ctx context.Context, a core.Args) error {
 	}
 	if cfg.Backend == native.Pulse || cfg.Backend == "" {
 		cfg.Periods = 4
+		// At small periods Pulse needs headroom on both streams. Keep the
+		// requested block size. Do not lengthen already large device queues.
+		if cfg.InChannels > 0 && cfg.Period <= 256 {
+			cfg.Periods = 6
+		}
 	}
 	d, err := native.Open(cfg)
 	if err != nil {
@@ -199,17 +204,18 @@ func (s *sessionDevice) queueFrames() int {
 	return 12 * s.period
 }
 
-// Ignore a single delayed clock reply without losing long-term clock drift.
+// Pulse returns timing updates independently. Count a pair only when both
+// endpoints advanced so a stalled callback cannot vote more than once.
 type clockFilter struct {
-	samples [3]float64
-	seq     uint32
-	count   int
-	value   float64
+	samples             [3]float64
+	inputSeq, outputSeq uint32
+	count               int
+	value               float64
 }
 
-func (f *clockFilter) update(x float64, seq uint32) float64 {
-	if seq != f.seq {
-		f.seq = seq
+func (f *clockFilter) update(x float64, input, output uint32) float64 {
+	if input != f.inputSeq && output != f.outputSeq {
+		f.inputSeq, f.outputSeq = input, output
 		f.samples[f.count%len(f.samples)] = x
 		f.count++
 		a := f.samples
@@ -253,7 +259,7 @@ func (s *sessionDevice) pump() {
 		// Filter the relative offset, not the two time origins independently.
 		// A delayed PulseAudio callback can move both clocks by the same amount.
 		if n != 0 && in != 0 {
-			iz = z - deltaClock.update(z-iz, in)
+			iz = z - deltaClock.update(z-iz, in, n)
 		}
 		p.tm = timing{valid: n != 0, outZero: z, inValid: in != 0, inZero: iz, silence: stats.Silence}
 		got := d.Read(raw)
