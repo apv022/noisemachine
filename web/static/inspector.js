@@ -119,6 +119,7 @@ function trackPanel(t, focusFx) {
         !t.frozen && t.kind === 'audio' ? h('button.ui-button', { onclick: () => run(() => act('track:join', 'clip.join', { track: t.id })) }, 'Join all clips') : null)));
   }
   if (t.kind === 'audio') {
+    wrap.append(generator(t));
     wrap.append(h('section.nm-isec', null, h('h3', null, 'Live recording'),
       field('Input', h('select.ui-select', { onchange: e => run(() => act('track:input', 'track.set', { track: t.id, input: e.target.value })) },
         ['1', '2', '1+2'].map(value => h('option', { value, selected: value === (t.input || '1') }, value)))),
@@ -281,6 +282,8 @@ function clipPanel(c, t) {
     c.kind === "audio" ? vocalPanel(c) : null,
     field('Name', h('input.ui-input', { value: c.name || '', onchange: e => clipSet('clip:rename', 'name', e.target.value) })),
     h('div.nm-grid2', null,
+      field('Start beat', h('input.ui-input', { type: 'number', min: 0, step: 'any', value: c.start, onchange: e => run(() => act('clip:align', 'clip.move', { ids: c.id, start: num(e.target) })) })),
+      c.kind === 'audio' ? field('Slip to source (s)', h('input.ui-input', { type: 'number', min: 0, step: 'any', value: c.offset || 0, onchange: e => clipSet('clip:slip', 'offset', num(e.target)) })) : null,
       field('Length (beats)', h('input.ui-input', { type: 'number', step: 0.25, min: 0.25, value: r3(c.length), onchange: e => clipSet('clip:length-drag', 'length', num(e.target)) })),
       field('Loop every (beats)', h('input.ui-input', { type: 'number', step: 0.25, min: 0, value: r3(c.loopLength || 0), onchange: e => clipSet('clip:loop', 'loopLength', num(e.target) || 0) }), '0 = play once'),
       c.kind === 'midi' ? field('Transpose', h('input.ui-input', { type: 'number', step: 1, value: c.transpose, onchange: e => clipSet('clip:transpose', 'transpose', parseInt(e.target.value, 10) || 0) })) : null,
@@ -487,4 +490,18 @@ function clipLevels(c, clipSet) {
     h('button.ui-button', { onclick: savePoints }, 'Set gain points'),
     field('Measure by', mode), field('Target', target),
     h('button.ui-button', { onclick: () => run(() => act('clip:normalize', 'clip.normalize', { clip: c.id, mode: mode.value, target: Number(target.value) })) }, 'Normalize clip'));
+}
+
+function generator(t) {
+  const number = (label, value) => h('input.ui-input', { type: 'number', step: 'any', 'aria-label': label, value });
+  const kind = h('select.ui-select', { 'aria-label': 'Signal' }, enumOf('clip.generate', 'type').map(value => h('option', { value }, value)));
+  const start = number('Signal start', 0), length = number('Signal length', 4), hz = number('Frequency', 440);
+  const endHz = number('Sweep end', 1760), level = number('Peak level', -12);
+  const digits = h('input.ui-input', { value: '123' });
+  return h('details#generator', null, h('summary', null, 'Generate sound'),
+    field('Signal', kind), field('Start beat', start), field('Beats', length), field('Peak dBFS', level),
+    field('Frequency (Hz)', hz), field('Sweep end (Hz)', endHz), field('DTMF keys', digits),
+    h('button.ui-button', { onclick: () => run(() => act('track:generate', 'clip.generate', {
+      track: t.id, type: kind.value, start: num(start), length: num(length), hz: num(hz), endHz: num(endHz), level: num(level), digits: digits.value,
+    })) }, 'Generate clip'));
 }

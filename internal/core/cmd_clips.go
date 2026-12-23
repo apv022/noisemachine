@@ -84,7 +84,7 @@ func init() {
 			}
 			return map[string]any{"removed": c.Args.IDs("ids")}, nil
 		}})
-	Register(&Command{Name: "clip.move", Summary: "Move clips in time or to another track", Mutates: true, UI: []string{"timeline:drag-clip", "key:arrows"},
+	Register(&Command{Name: "clip.move", Summary: "Move clips in time or to another track", Mutates: true, UI: []string{"timeline:drag-clip", "key:arrows", "clip:align"},
 		Params: []Param{req(pIDs("ids", "Clip ids")), pBeats("start", "New start of the first clip"), pNum("delta", "Shift by beats", -96000, 96000), pID("track", "Destination track"), pNum("snap", "Snap grid in beats (0 = off)", 0, 64)},
 		Run: func(c *Ctx) (any, error) {
 			ids := c.Args.IDs("ids")
@@ -135,7 +135,7 @@ func init() {
 			return moved, nil
 		}})
 	Register(&Command{Name: "clip.set", Summary: "Edit clip properties (length, loop, gain, fades, transpose, swing, reverse, pitch)", Mutates: true,
-		UI: []string{"clip:rename", "clip:length-drag", "clip:loop", "clip:gain", "clip:fade-handles", "clip:shape-in", "clip:shape-out", "clip:channels", "clip:invert", "clip:dc", "clip:envelope", "clip:transpose", "clip:swing", "clip:reverse", "clip:pitch", "clip:stretch", "clip:stretch-mode", "clip:semitones", "clip:formant", "clip:pitch-target", "clip:pitch-mode", "clip:pitch-markers", "clip:pitch-scale", "clip:pitch-amount", "clip:tune-start", "clip:tune-end", "guide:tune", "clip:mute", "clip:color"},
+		UI: []string{"clip:rename", "clip:slip", "clip:length-drag", "clip:loop", "clip:gain", "clip:fade-handles", "clip:shape-in", "clip:shape-out", "clip:channels", "clip:invert", "clip:dc", "clip:envelope", "clip:transpose", "clip:swing", "clip:reverse", "clip:pitch", "clip:stretch", "clip:stretch-mode", "clip:semitones", "clip:formant", "clip:pitch-target", "clip:pitch-mode", "clip:pitch-markers", "clip:pitch-scale", "clip:pitch-amount", "clip:tune-start", "clip:tune-end", "guide:tune", "clip:mute", "clip:color"},
 		Params: []Param{req(pID("clip", "Clip id")), pStr("name", "Name"), pBeats("length", "Length"), pBeats("loopLength", "Loop the first N beats (0 = off)"),
 			pInt("transpose", "Semitones (MIDI)", -48, 48), pNum("swing", "Clip swing (-1 = project)", -1, 0.75), pNum("gain", "Clip gain dB (audio)", -48, 24),
 			pEnum("fadeInShape", "Fade in curve", fadeShapes...), pEnum("fadeOutShape", "Fade out curve", fadeShapes...),

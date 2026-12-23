@@ -15,8 +15,8 @@
 | Edit while playing | all | partial | native transport adopts edits, browser preview still uses a fixed render |
 | Trim, split, fades, duplicate, loop, reverse | all | have |  |
 | Fade shapes and crossfades | Ardour, Audacity | have | clip.set curves and clip.crossfade for the next overlap |
-| Slip contents, nudge, align | Ardour | left |  |
-| Ripple edit | Ardour, Audacity | left |  |
+| Slip contents, nudge, align | Ardour | have | source offset, keyboard and Start beat |
+| Ripple edit | Ardour, Audacity | have | time.ripple across all tracks |
 | Join or consolidate, bounce in place, freeze | Ardour | partial | track.freeze/unfreeze, clip.join all audio clips on track, track.bounce to new track |
 | Strip silence, truncate silence | Ardour, Audacity | left |  |
 | Normalise by peak, RMS or loudness; clip gain envelope | Ardour, Audacity | have | clip.normalize and clip.set gainPoints |
@@ -30,7 +30,7 @@
 | Insert or cut time across the song | Ardour, Audacity | left |  |
 | Track groups, folders, colours, reorder | Ardour | partial | no groups |
 | Lock and hide tracks | Ardour | left |  |
-| Generators: tone, noise, chirp, DTMF, silence, rhythm | Audacity | left |  |
+| Generators: tone, noise, chirp, DTMF, silence, rhythm | Audacity | have | clip.generate, beat clicks and riser |
 | Import WAV, FLAC, MP3, Ogg, AIFF | all | have | original bytes retained, in-process decoding |
 | Labels and label export | Audacity | partial | markers |
 | Video timeline, timecode chase, surround | Ardour | out | not part of making a song |

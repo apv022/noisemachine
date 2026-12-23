@@ -410,3 +410,5 @@ The streaming target is −14 LUFS, podcast −16, CD −10, loud −9 and club 
 Select an audio clip and expand **Levels, channels and crossfade**. Enter one pair of seconds and dB per line to set a gain curve. Crossfade uses the overlap with the next clip on the track. Normalize measures the clip before track effects. RMS and LUFS targets can push peaks above full scale.
 
 Select the track name for **Render track**. Freeze renders clips and inserts and keeps the originals for unfreezing. Bounce creates an audio track and mutes the source. Join replaces every clip on an audio track with one clip before inserts. These actions support undo. Use an unlocked, ungrouped track with one output and no sidechained inserts.
+
+**Arrange → Ripple** inserts or cuts beats across all tracks. Clips crossing the boundaries split, and held notes restart after the edit. Move tempo changes out of cuts and print complex clips first. Enter a clip’s start beat to align it or change its source offset to slip audio. **Audio track Inspector → Generate sound** adds a tone, noise, chirp, DTMF sequence, silence, beat clicks or a riser, up to two minutes per clip.

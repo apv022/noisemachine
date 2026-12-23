@@ -37,6 +37,7 @@ export function renderArrange(pane) {
       S.zoom = Math.max(6, Math.min(200, (pane.clientWidth - HEAD - 28) / Math.max(4, end - 4 * bb)));
       renderArrange(pane);
     } }, 'Fit song'),
+    h('button.ui-button', { 'data-size': 'sm', onclick: rippleDialog }, 'Ripple…'),
     h('span.nm-zoom', { role: 'group', 'aria-label': 'Zoom' },
       h('button.ui-button', { 'data-size': 'sm', 'data-variant': 'quiet', 'aria-label': 'Zoom out', onclick: () => { S.zoom = Math.max(6, S.zoom / 1.4); renderArrange(pane); } }, '−'),
       h('button.ui-button', { 'data-size': 'sm', 'data-variant': 'quiet', 'aria-label': 'Zoom in', onclick: () => { S.zoom = Math.min(200, S.zoom * 1.4); renderArrange(pane); } }, '+')),
@@ -469,3 +470,27 @@ export function arrangeKey(e) {
 
 bus.addEventListener('rerender', () => {});
 export { emit, refresh };
+
+function rippleDialog() {
+  const input = (name, value) => h('input.ui-input', { type: 'number', step: 'any', min: 0, name, value, required: true });
+  const at = input('at', 0);
+  const length = input('length', barBeats());
+  const mode = h('select.ui-select', { name: 'mode' },
+    h('option', { value: 'insert' }, 'Insert time'), h('option', { value: 'cut' }, 'Cut time'));
+  const dialog = h('dialog#ripple.ui-dialog', { 'aria-labelledby': 'ripple-title' },
+    h('form.nm-card', { onsubmit: e => {
+      e.preventDefault();
+      const args = { mode: mode.value, at: Number(at.value), length: Number(length.value) };
+      dialog.close();
+      run(() => act('arrange:ripple', 'time.ripple', args));
+    } },
+    h('h2#ripple-title', null, 'Ripple across all tracks'),
+    h('p', null, 'Cuts remove the selected beats. Clips crossing the edges split. Sustained notes restart after the edit. Undo restores the song.'),
+    h('label.nm-field', null, 'Action', mode), h('label.nm-field', null, 'Start beat (0 is the beginning)', at),
+    h('label.nm-field', null, 'Length in beats', length),
+    h('div.nm-row', null, h('button.ui-button', { type: 'submit' }, 'Apply to all tracks'),
+      h('button.ui-button', { type: 'button', onclick: () => dialog.close() }, 'Cancel'))));
+  dialog.onclose = () => dialog.remove();
+  document.body.append(dialog);
+  dialog.showModal();
+}
