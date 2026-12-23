@@ -28,16 +28,16 @@
 | Vinyl and lo-fi | Calf | left |  |
 | Bitcrusher | all | have |  |
 | Tape delay, ping-pong, sync | all | have |  |
-| Multitap, reverse and ducking delay | LMMS, Guitarix | branch | wip/space |
+| Multitap, reverse and ducking delay | LMMS, Guitarix | have |  |
 | Algorithmic reverb | all | have |  |
-| Hall, room, plate, early reflections as separate models | Dragonfly | branch | wip/space |
-| Spring, shimmer, gated, reverse, infinite reverb | Guitarix, Surge XT | branch | wip/space |
-| Convolution reverb with your own impulse | LSP, Surge XT | branch | wip/space |
+| Hall, room, plate, early reflections as separate models | Dragonfly | have |  |
+| Spring, shimmer, gated, reverse, infinite reverb | Guitarix, Surge XT | have |  |
+| Convolution reverb with your own impulse | LSP, Surge XT | have |  |
 | Chorus, flanger, phaser | all | have |  |
-| Ensemble, dimension, uni-vibe | Surge XT, Guitarix | branch | wip/space; the ensemble is 0.4 dB too quiet for its test |
-| Tremolo, auto-pan, vibrato | Guitarix, Calf | branch | wip/space |
-| Rotary speaker | Surge XT, Calf | branch | wip/space |
-| Ring modulator, frequency shifter | Surge XT | branch | wip/space |
+| Ensemble, dimension, uni-vibe | Surge XT, Guitarix | have |  |
+| Tremolo, auto-pan, vibrato | Guitarix, Calf | have |  |
+| Rotary speaker | Surge XT, Calf | have |  |
+| Ring modulator, frequency shifter | Surge XT | have |  |
 | Pitch shifter, octaver, harmoniser, detune | Guitarix, LMMS | left | in-key harmoniser is on wip/vocal |
 | Vocoder, talk box, formant filter | Surge XT, Calf | left |  |
 | Comb, resonator, modal resonator | Surge XT | left |  |

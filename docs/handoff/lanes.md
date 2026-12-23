@@ -57,9 +57,7 @@ Merged into master. The saved state below describes the branch at handoff.
 
 **Exists.** 24 effects: `hall`, `room`, `plate`, `earlyref`, `spring`, `shimmer`, `gatedverb`, `reverseverb`, `freeze`, `convolution` with built-in impulses and an `ir` slot, `multitap`, `revdelay`, `duckdelay`, `dubdelay`, `ensemble`, `dimension`, `univibe`, `tremolo`, `autopan`, `vibrato`, `rotary`, `ringmod`, `freqshift`, `flanger`. All between 0.1 and 1.8% of a core.
 
-**Stopped** while testing the modulation effects.
-
-**Failing.** `TestWideningEffects`: the ensemble comes out 4.4 dB quieter than its input and the test allows 4. Raise its make-up gain.
+**Integrated.** Squashed to omit the old test executable. Ensemble wet gain is 1.45 per square root of the voice count. The original widening and level checks pass.
 
 **Missing.** `pitchshift`, `octaver`, `detune`, `vocoder`, `talkbox` or formant filter, `comb`, `resonator`, `granular`, spectral freeze and blur, `beatrepeat`, `stutter`, `tapestop`, `trancegate`, `stepfilter`, `reverser`, `lofi`, `radio`, `autowah`, `wah`, guitar `amp` models with tone stacks, `cabinet`, `overdrive`, `distortion`, `fuzz`, `booster`, `octavefuzz`, `nam` (Neural Amp Modeler files: WaveNet, LSTM, ConvNet and Linear in Go, checked against the MIT reference code), `tuner`. Effect presets, about 80. Guitar chains.
 
