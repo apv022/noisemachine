@@ -267,19 +267,20 @@ func (s *sessionDevice) pump() {
 }
 
 type Status struct {
-	Recording   bool         `json:"recording"`
-	Session     string       `json:"session,omitempty"`
-	Counting    bool         `json:"countingIn"`
-	QueueFrames int          `json:"queueFrames"`
-	Open        bool         `json:"open"`
-	Playing     bool         `json:"playing"`
-	Beat        float64      `json:"beat"`
-	Revision    int64        `json:"revision"`
-	Device      native.Info  `json:"device"`
-	Stats       native.Stats `json:"stats"`
-	Output      render.Level `json:"output"`
-	Tracks      []trackLevel `json:"tracks"`
-	Error       string       `json:"error,omitempty"`
+	Launched    map[string]string `json:"launched,omitempty"`
+	Recording   bool              `json:"recording"`
+	Session     string            `json:"session,omitempty"`
+	Counting    bool              `json:"countingIn"`
+	QueueFrames int               `json:"queueFrames"`
+	Open        bool              `json:"open"`
+	Playing     bool              `json:"playing"`
+	Beat        float64           `json:"beat"`
+	Revision    int64             `json:"revision"`
+	Device      native.Info       `json:"device"`
+	Stats       native.Stats      `json:"stats"`
+	Output      render.Level      `json:"output"`
+	Tracks      []trackLevel      `json:"tracks"`
+	Error       string            `json:"error,omitempty"`
 }
 
 func (s *sessionDevice) status() Status {
@@ -296,6 +297,14 @@ func (s *sessionDevice) status() Status {
 		}
 		st.Beat = p.s.BeatAt(max(0, f))
 		st.Output = p.met.output
+		for _, t := range p.s.Project().Tracks {
+			if clip, _, _, on := p.s.Launched(t.ID); on && clip != "" {
+				if st.Launched == nil {
+					st.Launched = map[string]string{}
+				}
+				st.Launched[t.ID] = clip
+			}
+		}
 		st.Tracks = st.Tracks[:copy(st.Tracks, p.met.tracks[:p.met.count])]
 		st.Stats = s.dev.Stats()
 	})
@@ -359,6 +368,10 @@ func (h *Engine) LiveCommand(ctx context.Context, name string, a core.Args) (any
 		return h.beginRecording(ctx, s, a)
 	case "audio.test":
 		return s.testClick(ctx)
+	case "launcher.play":
+		if err := s.launch(ctx, a); err != nil {
+			return nil, err
+		}
 	case "transport.play":
 		s.do(func(p *player) {
 			f := p.s.Frame()

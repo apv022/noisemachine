@@ -102,3 +102,33 @@ func TestMonitorInputRouting(t *testing.T) {
 		t.Fatal("automatic monitor stayed open during ordinary playback")
 	}
 }
+
+func TestLauncherBoundaryAndStop(t *testing.T) {
+	p := testPlayer(t, testProject())
+	l, err := p.s.PrepareLaunch(context.Background(), "t1", "c1", 120)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p.play(0)
+	p.block(256, nil, 0)
+	at := p.gridAfter(1)
+	if at != 24000 {
+		t.Fatal(at)
+	}
+	p.queueLaunch(launchReq{track: "t1", at: at, l: l})
+	for p.s.Frame()+256 <= at {
+		p.block(256, nil, 0)
+	}
+	if _, _, _, on := p.s.Launched("t1"); on {
+		t.Fatal("early launch")
+	}
+	p.block(256, nil, 0)
+	id, pos, _, on := p.s.Launched("t1")
+	if !on || id != "c1" || pos != p.s.Frame()-at {
+		t.Fatalf("late launch %s %d", id, pos)
+	}
+	p.stop()
+	if _, _, _, on := p.s.Launched("t1"); on {
+		t.Fatal("launch survived stop")
+	}
+}

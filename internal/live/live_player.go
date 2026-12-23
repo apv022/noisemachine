@@ -466,6 +466,11 @@ func (p *player) stop() {
 		p.s.SeekFrame(p.startF)
 	}
 	p.launchQ = p.launchQ[:0]
+	for _, t := range p.s.Project().Tracks {
+		if _, _, _, on := p.s.Launched(t.ID); on {
+			p.s.Unlaunch(t.ID)
+		}
+	}
 	p.addSeg(seg{k: p.k, f: p.s.Frame()})
 	p.monitorEdges()
 }

@@ -38,6 +38,7 @@ export function renderArrange(pane) {
       renderArrange(pane);
     } }, 'Fit song'),
     h('button.ui-button', { 'data-size': 'sm', onclick: rippleDialog }, 'Ripple…'),
+    h('button.ui-button', { 'data-size': 'sm', onclick: launchDialog }, 'Launcher'),
     h('span.nm-zoom', { role: 'group', 'aria-label': 'Zoom' },
       h('button.ui-button', { 'data-size': 'sm', 'data-variant': 'quiet', 'aria-label': 'Zoom out', onclick: () => { S.zoom = Math.max(6, S.zoom / 1.4); renderArrange(pane); } }, '−'),
       h('button.ui-button', { 'data-size': 'sm', 'data-variant': 'quiet', 'aria-label': 'Zoom in', onclick: () => { S.zoom = Math.min(200, S.zoom * 1.4); renderArrange(pane); } }, '+')),
@@ -493,4 +494,36 @@ function rippleDialog() {
   dialog.onclose = () => dialog.remove();
   document.body.append(dialog);
   dialog.showModal();
+}
+
+function launchDialog() {
+  const p = S.p;
+  const name = h('input.ui-input', { placeholder: 'Row name', 'aria-label': 'Row name' });
+  const tracks = p.tracks.filter(t => t.clips.length);
+  const cells = tracks.map(t => h('select.ui-select', { 'aria-label': t.name, name: t.id },
+    h('option', { value: '' }, 'Arrangement'),
+    t.clips.map(c => h('option', { value: c.id }, (c.name || c.id) + ' · ' + fmtPos(c.start)))));
+  const at = h('input.ui-input', { type: 'number', name: 'at', min: 0, step: 'any', value: Math.max(0, ...tracks.flatMap(t => t.clips.map(c => c.start + c.length))) });
+  const repeat = h('input.ui-input', { type: 'number', name: 'repeat', min: 1, max: 64, value: 1 });
+  const grid = h('select.ui-select', { 'aria-label': 'Launch grid' },
+    [[-1, 'Next bar'], [1, 'Next beat'], [0, 'Now']].map(([value, label]) => h('option', { value }, label)));
+  function edit(label, fn) {
+    return h('button.ui-button', { onclick: () => { dlg.close(); run(fn); } }, label);
+  }
+  const play = args => run(() => act('launch:play', 'launcher.play', { ...args, grid: Number(grid.value) }));
+  const dlg = h('dialog#launch.ui-dialog', { 'aria-labelledby': 'launch-title' },
+    h('section.nm-card', null, h('h2#launch-title', null, 'Clip launcher'),
+      h('p.ui-hint', null, 'Choose one clip per track. Live launch uses Mixer live output on the project server.'),
+      tracks.map((t, i) => h('label.nm-field', null, t.name, cells[i])),
+      h('div.nm-row', null, name, edit('Save row', () => act('launch:add', 'launcher.add', { name: name.value, clips: cells.map(c => c.value).filter(Boolean) }))),
+      h('div.nm-row', null, grid, h('button.ui-button', { onclick: () => play({ back: true }) }, 'Return to arrangement')),
+      h('div.nm-row', null, h('label.nm-field', null, 'Write at beat', at), h('label.nm-field', null, 'Copies per clip', repeat)),
+      (p.launcher?.rows || []).map(r => h('div.nm-row', null, h('strong', null, r.name),
+        h('button.ui-button', { onclick: () => play({ row: r.id }) }, 'Launch'),
+        edit('Write clips', () => act('launch:write', 'launcher.write', { row: r.id, at: Number(at.value), repeat: Number(repeat.value) })),
+        edit('Remove row', () => act('launch:remove', 'launcher.remove', { row: r.id })))),
+      h('button.ui-button', { onclick: () => dlg.close() }, 'Close')));
+  dlg.onclose = () => dlg.remove();
+  document.body.append(dlg);
+  dlg.showModal();
 }

@@ -18,7 +18,7 @@ Merged into master. The saved state below describes the branch at handoff.
 
 **Missing.**
 - Arrange: selective join and automatic crossfades, strip and truncate silence, visual comp lanes, copy and paste across tracks, edit groups, bounce in place, tempo ramps, tap tempo, time-signature points, lock, hide, folders.
-- Launcher grid commands, writing a launch performance to the timeline, looper takes. `wip/live` plays them.
+- Launcher follow actions, recording a sequence of row changes, looper takes. launcher.add/remove/play/write support single rows with quantized playback, return to arrangement and timeline copies.
 - Mixer: link clip edits to groups, LFO shapes, recorded automation (`automation.record`, thinned points, used by `wip/live`), per-piece drum outputs, strip templates.
 - Projects: templates that sound at once, named snapshots, save as, one-file archive with safe extraction, clean-up that moves unused audio to a trash folder, import tracks from another project, timed lyrics and LRC.
 - `internal/score`: measures, ties, beams, keys and lyrics; MusicXML, LilyPond, LRC and SRT export; an SVG score for the app.

@@ -7,7 +7,7 @@
 | Pattern length per row (polymeter) | Hydrogen | have |  |
 | Per-step chance, ratchet, micro-timing | Hydrogen | have |  |
 | Pattern chaining into a song | Hydrogen, LMMS | partial | clips and sections |
-| Clip launcher (cue grid, scenes, follow actions) | Ardour | left |  |
+| Clip launcher (cue grid, scenes, follow actions) | Ardour | partial | named rows, quantized native launch and arrangement write, no follow actions |
 | Looper with overdub | SooperLooper, Guitarix | left |  |
 | Synthesised drum kit, choke groups | Hydrogen, LMMS Kicker | have |  |
 | 808/909/acoustic-style kits | Hydrogen | partial | one synth kit, few presets |

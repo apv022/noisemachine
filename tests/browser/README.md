@@ -102,3 +102,5 @@ Run `NM=/tmp/nm node tests/browser/transform.mjs --levels` to compare clip level
 Run `NM=/tmp/nm node tests/browser/ripple.mjs` for sound generation, insert, cut and undo.
 
 Run `NM=/tmp/nm node tests/browser/groups.mjs` for VCA membership, gain and mixer scene recall.
+
+Run `NM=/tmp/nm node tests/browser/launcher.mjs` to exercise launcher rows, native null playback, arrangement return and undo.

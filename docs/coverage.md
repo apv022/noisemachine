@@ -84,6 +84,10 @@ Columns:
 | `job.cancel` | `status:cancel-job` | — | — | — |
 | `job.list` | CLI/API only | — | — | — |
 | `job.status` | CLI/API only | — | — | — |
+| `launcher.add` | `launch:add` | — | — | — |
+| `launcher.play` | `launch:play` | — | — | — |
+| `launcher.remove` | `launch:remove` | — | — | — |
+| `launcher.write` | `launch:write` | — | — | — |
 | `live.control` | CLI/API only | — | — | — |
 | `live.note` | `midi:live-note` | — | — | — |
 | `loop.set` | `timeline:loop-region` `transport:loop` | yes: loop on (L) | `transport:loop` | — |
@@ -207,6 +211,6 @@ Columns:
 | `zone.remove` | `sampler:zone-remove` | yes: remove sampler zone | `sampler:zone-remove` | — |
 | `zone.set` | `sampler:zone-edit` | yes: sampler zone gain −4 dB | `sampler:zone-edit` | — |
 
-**Totals:** 193 commands; 138 have UI controls; 78 were run through the UI in a browser test; 50 were checked UI-vs-CLI operation by operation; 28 ran in demo B; 63 were exercised both in the browser and from the CLI.
+**Totals:** 197 commands; 142 have UI controls; 78 were run through the UI in a browser test; 50 were checked UI-vs-CLI operation by operation; 28 ran in demo B; 63 were exercised both in the browser and from the CLI.
 
-**UI controls not yet driven by a browser test:** `asset.analyze`, `asset.remove`, `audio.close`, `audio.set`, `automation.set`, `chain.apply`, `chain.list`, `chain.remove`, `chain.save`, `clip.comp`, `clip.crossfade`, `clip.generate`, `clip.join`, `clip.normalize`, `device.list`, `group.add`, `group.remove`, `group.set`, `job.cancel`, `live.note`, `master.analyze`, `master.auto`, `master.chain`, `master.match`, `master.meters`, `master.reference`, `mix.auto`, `playback.clients`, `record.capture`, `record.measure-latency`, `recording.keep`, `render.ab`, `scene.recall`, `scene.remove`, `scene.save`, `tags.clear`, `tags.cover`, `tags.get`, `tags.set`, `take.select`, `time.ripple`, `track.bounce`, `track.freeze`, `track.unfreeze`, `transport.play`, `transport.record`, `transport.seek`, `transport.stop`, `vocal.align`, `vocal.chain`, `vocal.curve`, `vocal.detect`, `vocal.double`, `vocal.edit`, `vocal.harmony`, `vocal.merge`, `vocal.reset`, `vocal.snap`, `vocal.split`, `warp.set`.
+**UI controls not yet driven by a browser test:** `asset.analyze`, `asset.remove`, `audio.close`, `audio.set`, `automation.set`, `chain.apply`, `chain.list`, `chain.remove`, `chain.save`, `clip.comp`, `clip.crossfade`, `clip.generate`, `clip.join`, `clip.normalize`, `device.list`, `group.add`, `group.remove`, `group.set`, `job.cancel`, `launcher.add`, `launcher.play`, `launcher.remove`, `launcher.write`, `live.note`, `master.analyze`, `master.auto`, `master.chain`, `master.match`, `master.meters`, `master.reference`, `mix.auto`, `playback.clients`, `record.capture`, `record.measure-latency`, `recording.keep`, `render.ab`, `scene.recall`, `scene.remove`, `scene.save`, `tags.clear`, `tags.cover`, `tags.get`, `tags.set`, `take.select`, `time.ripple`, `track.bounce`, `track.freeze`, `track.unfreeze`, `transport.play`, `transport.record`, `transport.seek`, `transport.stop`, `vocal.align`, `vocal.chain`, `vocal.curve`, `vocal.detect`, `vocal.double`, `vocal.edit`, `vocal.harmony`, `vocal.merge`, `vocal.reset`, `vocal.snap`, `vocal.split`, `warp.set`.

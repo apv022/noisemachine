@@ -9,6 +9,7 @@ type LiveHub interface {
 
 func init() {
 	ui := map[string][]string{
+		"launcher.play":    {"launch:play"},
 		"live.note":        {"midi:live-note"},
 		"audio.status":     {"mixer:output"},
 		"audio.devices":    {"mixer:inputs"},
@@ -31,6 +32,7 @@ func init() {
 	add("audio.test", "Play a test click and measure its return through a loopback input", "audio test")
 	add("audio.close", "Release the native device", "audio close")
 	add("audio.status", "Read device, dropouts, playhead and meters", "audio status")
+	add("launcher.play", "Loop a launcher row on the native device or return to the arrangement", "launcher play --row row1", pID("row", "Row ID"), pBool("back", "Resume the arrangement"), def(pNum("grid", "Launch grid in beats, 0 immediate, -1 next bar", -1, 64), -1.))
 	add("transport.play", "Play through the native output from a beat or the current position", "transport play --beat 0", pBeats("beat", "Start position"), pBool("click", "Enable click during playback"))
 	add("transport.stop", "Stop native playback at the current beat", "transport stop")
 	add("transport.seek", "Move the native playhead", "transport seek --beat 4", req(pBeats("beat", "Destination")))
