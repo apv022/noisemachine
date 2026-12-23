@@ -388,10 +388,13 @@ func init() {
 	Register(&Command{Name: "render.export", Group: "render", Summary: "Export the mix, optional dry/processed stems and MIDI to renders/<name>/", Long: true,
 		UI: []string{"export:render"},
 		Params: append(append([]Param{}, renderParams...),
-			req(pStr("name", "Export folder name under renders/")), def(pInt("bits", "WAV bit depth (16, 24 or 32 float)", 16, 32), 24.0),
-			def(pStr("formats", "Comma-separated wav,aiff,flac,mp3,opus,ogg"), "wav"), def(pEnum("dither", "Lossless integer dither", codec.Dithers...), "tpdf"),
+			req(pStr("name", "Export folder name under renders/")), pInt("bits", "Bit depth (default 24)", 16, 32),
+			pStr("formats", "Comma-separated wav,aiff,flac,mp3,opus,ogg (default wav)"), def(pEnum("dither", "Lossless integer dither", codec.Dithers...), "tpdf"),
 			pNum("mp3Quality", "MP3 VBR quality, 0 best", 0, 9), pInt("mp3Kbps", "MP3 bitrate", 32, 320), pInt("opusKbps", "Opus bitrate", 32, 510), pNum("vorbisQuality", "Vorbis VBR quality", -1, 10),
-			pNum("lufs", "Integrated mix loudness target", -48, -5), def(pNum("ceiling", "Normalized mix ceiling in dBTP", -12, 0), -1.0),
+			pNum("lufs", "Integrated mix loudness target", -48, -5), pNum("ceiling", "Normalized mix ceiling in dBTP (default -1)", -12, 0),
+			pStr("preset", "Starting settings from render presets"), pID("section", "Section ID"), pID("marker", "From marker ID to next marker or song end"),
+			pNum("padStart", "Leading silence in seconds", 0, 60), pNum("padEnd", "Trailing silence in seconds", 0, 60), pNum("fadeIn", "Fade-in seconds", 0, 60), pNum("fadeOut", "Fade-out seconds", 0, 60),
+			pNum("trimDb", "Trim edge silence below dBFS", -120, -1), pBool("checksums", "Write SHA256SUMS"),
 			def(pEnum("stems", "Stems to write", "none", "processed", "dry", "both"), "none"), def(pBool("midi", "Also write song.mid"), true),
 			def(pBool("overwrite", "Replace an existing export folder of the same name"), false)),
 		Returns: "files with paths and measured stats, stem alignment check",
@@ -955,6 +958,9 @@ type fileStat struct {
 
 func exportRender(c *Ctx) (any, error) {
 	p := c.P
+	if err := exportSettings(c.Args, p); err != nil {
+		return nil, err
+	}
 	opt, err := renderOptions(c)
 	if err != nil {
 		return nil, err
@@ -1002,7 +1008,7 @@ func exportRender(c *Ctx) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	versions := c.P.Tags != nil || len(opts) != 1 || opts[0].Format != "wav" || c.Args.Has("lufs") || c.Args.String("dither") != "tpdf"
+	versions := c.Args.Has("trimDb") || c.Args.Float("padStart")+c.Args.Float("padEnd")+c.Args.Float("fadeIn")+c.Args.Float("fadeOut") > 0 || c.P.Tags != nil || len(opts) != 1 || opts[0].Format != "wav" || c.Args.Has("lufs") || c.Args.String("dither") != "tpdf"
 	stageBits := bits
 	if versions {
 		stageBits = 32
@@ -1052,6 +1058,11 @@ func exportRender(c *Ctx) (any, error) {
 	if err != nil {
 		return nil, Errf("io", "%v", err)
 	}
+	window, err := exportBounds(mixBuf, c.Args)
+	if err != nil {
+		return nil, err
+	}
+	mixBuf = window.apply(mixBuf)
 	if c.Args.Has("lufs") {
 		mixBuf, err = normalizeMix(c.Context, mixBuf, c.Args.Float("lufs"), c.Args.Float("ceiling"))
 		if err != nil {
@@ -1079,6 +1090,10 @@ func exportRender(c *Ctx) (any, error) {
 		if err != nil {
 			return nil, Errf("io", "%v", err)
 		}
+		if b.Frames() != res.Frames {
+			return nil, Errf("io", "unaligned stem %s", k)
+		}
+		b = window.apply(b)
 		kind, id, _ := strings.Cut(k, "/")
 		if versions {
 			variants, err := exportVersions(c, opts, stemPaths[k], b, kind, id, relF)
@@ -1102,7 +1117,7 @@ func exportRender(c *Ctx) (any, error) {
 		}
 	}
 	out := map[string]any{"folder": relF(dir), "absFolder": final, "sampleRate": opt.SampleRate, "bits": bits, "files": files,
-		"durationSec": r6(float64(res.Frames) / float64(opt.SampleRate)), "musicSec": r6(float64(res.MusicFrames) / float64(opt.SampleRate)),
+		"durationSec": r6(float64(mixBuf.Frames()) / float64(opt.SampleRate)), "musicSec": r6(float64(res.MusicFrames) / float64(opt.SampleRate)),
 		"tailSec": r6(float64(res.TailFrames) / float64(opt.SampleRate)), "renderSec": res.RenderSec, "latencyFrames": res.LatencyFrames,
 		"gainReductionDb": res.GainReduction}
 	if len(res.SkippedStems) > 0 {
@@ -1163,6 +1178,12 @@ func exportRender(c *Ctx) (any, error) {
 	rep, _ := json.MarshalIndent(map[string]any{"project": p.Name, "revision": p.Revision, "exported": time.Now().UTC().Format(time.RFC3339), "result": out}, "", "  ")
 	if err := store.WriteAtomic(filepath.Join(dir, "report.json"), rep); err != nil {
 		return nil, Errf("io", "%v", err)
+	}
+	if c.Args.Bool("checksums") {
+		if err := checksums(dir); err != nil {
+			return nil, Errf("io", "%v", err)
+		}
+		out["checksums"] = relF(filepath.Join(dir, "SHA256SUMS"))
 	}
 	out["report"] = relF(filepath.Join(dir, "report.json"))
 	if err := c.Err(); err != nil {

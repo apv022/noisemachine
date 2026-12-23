@@ -26,12 +26,22 @@ export function renderExport(pane) {
   clear(pane);
   const p = S.p;
   const formats = h('div.nm-row', { 'aria-label': 'Audio formats' });
-  query('export:formats', 'render.formats').then(r => {
+  const preset = h('select.ui-select', { name: 'preset', 'aria-label': 'Apply export preset' },
+    h('option', { value: '' }, 'Apply preset…'));
+  Promise.all([query('export:formats', 'render.formats'), query('export:presets', 'render.presets')]).then(([r, presets]) => {
+    for (const x of presets.result) preset.append(h('option', { value: x.name }, x.name));
+    preset.onchange = () => {
+      const x = presets.result.find(v => v.name === preset.value);
+      if (!x) return;
+      for (const box of formats.querySelectorAll('input')) box.checked = x.formats.split(',').includes(box.value);
+      for (const key of ['rate', 'bits', 'lufs', 'ceiling']) f.elements[key].value = x[key] ?? (key === 'ceiling' ? -1 : '');
+      preset.value = '';
+    };
     for (const fmt of r.result) formats.append(h('label.nm-inline', { title: fmt.encoder },
       h('input', { type: 'checkbox', name: 'formats', value: fmt.name, checked: fmt.name === 'wav' }), fmt.label));
   }).catch(e => toast(e.message, 'warn'));
   const f = h('form.nm-card', { onsubmit: e => { e.preventDefault(); doExport(f); }, 'aria-labelledby': 'exp-h' },
-    h('h2#exp-h', null, 'Export'), formats,
+    h('h2#exp-h', null, 'Export'), preset, formats,
     h('div.nm-row', null,
       h('label.nm-inline', null, 'Mix LUFS ', h('input.ui-input', { type: 'number', name: 'lufs', min: -48, max: -5, step: 'any', placeholder: 'Off' })),
       h('label.nm-inline', null, 'Ceiling dBTP ', h('input.ui-input', { type: 'number', name: 'ceiling', min: -12, max: 0, step: 'any', value: -1 })),
@@ -41,12 +51,18 @@ export function renderExport(pane) {
       h('label.nm-field', null, h('span.nm-field-label', null, 'Sample rate'), h('select.ui-select', { name: 'rate' }, [44100, 48000, 88200, 96000].map(r => h('option', { value: r, selected: r === p.sampleRate }, r + ' Hz')))),
       h('label.nm-field', null, h('span.nm-field-label', null, 'Bit depth'), h('select.ui-select', { name: 'bits' }, [[16, '16-bit (dithered)'], [24, '24-bit (dithered)'], [32, '32-bit float']].map(([v, l]) => h('option', { value: v, selected: v === 24 }, l)))),
       h('label.nm-field', null, h('span.nm-field-label', null, 'Stems'), h('select.ui-select', { name: 'stems' }, [['none', 'Mix only'], ['processed', 'Processed stems'], ['dry', 'Dry stems'], ['both', 'Processed and dry']].map(([v, l]) => h('option', { value: v, selected: v === 'both' }, l)))),
-      h('label.nm-field', null, h('span.nm-field-label', null, 'Range'), h('select.ui-select', { name: 'range' }, h('option', { value: 'song' }, 'Whole song'), p.loop.end > p.loop.start ? h('option', { value: 'loop' }, `Loop region ${fmtPos(p.loop.start)}–${fmtPos(p.loop.end)}`) : null)),
+      h('label.nm-field', null, h('span.nm-field-label', null, 'Range'), h('select.ui-select', { name: 'range' }, h('option', { value: 'song' }, 'Whole song'), p.loop.end > p.loop.start ? h('option', { value: 'loop' }, `Loop region ${fmtPos(p.loop.start)}–${fmtPos(p.loop.end)}`) : null,
+        (p.sections || []).map(s => h('option', { value: 'section:' + s.id }, 'Section · ' + s.name)),
+        (p.markers || []).map(m => h('option', { value: 'marker:' + m.id }, 'From marker · ' + m.name)))),
       h('label.nm-field', null, h('span.nm-field-label', null, 'Effect tails'), h('select.ui-select', { name: 'tail' }, [['auto', 'Until silent (auto)'], ['fixed', 'Fixed seconds'], ['none', 'Cut at the end']].map(([v, l]) => h('option', { value: v }, l))))),
     h('div.nm-row', null,
-      h('label.nm-inline', null, h('input', { type: 'checkbox', name: 'midi', checked: true }), ' Also write MIDI'),
+      h('label.nm-inline', null, h('input', { type: 'checkbox', name: 'midi', checked: true }), ' Also write whole-song MIDI'),
       h('label.nm-inline', null, h('input', { type: 'checkbox', name: 'overwrite' }), ' Replace an existing export with this name'),
       h('label.nm-inline', null, 'Tail seconds ', h('input.ui-input', { name: 'tailSeconds', type: 'number', min: 0, max: 60, step: 0.5, value: 4, size: 4 }))),
+    h('details', null, h('summary', null, 'Trim, fades and checksums'),
+      h('div.nm-grid2', null, [['trimDb', 'Trim below (dBFS)'], ['fadeIn', 'Fade in (s)'], ['fadeOut', 'Fade out (s)'], ['padStart', 'Leading silence (s)'], ['padEnd', 'Trailing silence (s)']].map(([name, label]) =>
+        h('label.nm-field', null, label, h('input.ui-input', { name, type: 'number', step: 'any', min: name === 'trimDb' ? -120 : 0, max: name === 'trimDb' ? -1 : 60 })))),
+      h('label.nm-inline', null, h('input', { type: 'checkbox', name: 'checksums' }), ' Write SHA256SUMS')),
     h('div.nm-row', null,
       h('button.ui-button', { 'data-variant': 'primary', type: 'submit' }, 'Render'),
       h('button.ui-button', { type: 'button', onclick: () => run(() => act('export:midi', 'midi.export', { name: f.elements.name.value + '.mid', overwrite: f.elements.overwrite.checked }), 'MIDI written') }, 'MIDI only'),
@@ -60,6 +76,10 @@ export function renderExport(pane) {
 async function doExport(f) {
   const el = f.elements;
   const args = { name: el.name.value, rate: parseInt(el.rate.value, 10), bits: parseInt(el.bits.value, 10), stems: el.stems.value, midi: el.midi.checked, overwrite: el.overwrite.checked, tail: el.tail.value };
+  const [kind, id] = el.range.value.split(':');
+  if (id) args[kind] = id;
+  if (el.checksums.checked) args.checksums = true;
+  for (const k of ['trimDb', 'fadeIn', 'fadeOut', 'padStart', 'padEnd']) if (el[k].value !== '') args[k] = Number(el[k].value);
   const formats = new FormData(f).getAll('formats');
   if (!formats.length) return toast('Choose at least one audio format.', 'warn');
   if (formats.join(',') !== 'wav') args.formats = formats.join(',');

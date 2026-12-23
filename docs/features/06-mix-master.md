@@ -25,5 +25,5 @@
 | Match a reference track | Matchering, LSP | left |  |
 | A/B against a reference at equal loudness | LSP A/B tester | left |  |
 | Loudness targets for streaming, club and CD | Ardour export | left |  |
-| Dither with noise shaping | Ardour, x42 | partial | not connected to export |
+| Dither with noise shaping | Ardour, x42 | have | render.export --dither shaped or shaped-strong |
 | Pre-flight check (clipping, phase, DC, silence, loudness) | Ardour export report | partial | clip count and loudness |

@@ -376,3 +376,15 @@ The reports behind these numbers, from the final run on this build, are in [docs
 Local-first, offline, private and free. A beginner should get a playable beat in minutes, then be able to open up every parameter. The sound leans experimental: evolving pads, granular textures, resonant filters, tape delay, reverse samples, polyrhythms and seeded variation. Genres are starting points, not rules. AI is optional and external: agents use the same commands as people, and the app stays fully useful without them.
 
 Non-goals for now: a plugin host, a big sample library, cloud accounts and polyphonic transcription.
+
+### Export a range
+
+In Export, apply a preset, choose a range and open **Trim, fades and checksums**. Or use the CLI with IDs from your project.
+
+```sh
+noisemachine -C "$song" render presets
+noisemachine -C "$song" render export --name verse --preset streaming --section sec1 --trimDb -65 --fadeOut .2 --padEnd .5 --checksums
+(cd "$song/renders/verse" && sha256sum -c SHA256SUMS)
+```
+
+Use `--marker m1` to end at the next marker or the song end. Effect tails still apply unless you choose `--tail none`. The mix determines trim points. Fades run inside those edges, followed by padding. Stems keep the same timing. Optional MIDI always covers the full song. Choose a fresh folder name for each delivery to avoid retaining earlier formats.

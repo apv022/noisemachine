@@ -9,6 +9,9 @@ await cmd('track', 'add', '--instrument', 'keys');
 await cmd('track', 'set', '--track', 't1', '--gain', '-8');
 await cmd('chord', 'add', '--name', 'Am7', '--start', '0', '--length', '8');
 await cmd('chord', 'to-clip', '--track', 't1', '--style', 'arpeggio');
+await cmd('section', 'add', '--name', 'Verse', '--start', '1', '--length', '3');
+await cmd('marker', 'add', '--name', 'Hook', '--beat', '1');
+await cmd('marker', 'add', '--name', 'End', '--beat', '4');
 const srv = await serve(dir, 8650 + Math.floor(Math.random() * 100));
 const { b, page, errors } = await browser();
 try {
@@ -45,6 +48,23 @@ try {
     console.log(f.path, f.stats.lufsIntegrated, f.stats.truePeakDbfs);
     assert.ok(Math.abs(f.stats.lufsIntegrated + 14) <= .3 && f.stats.truePeakDbfs <= -1);
   }
+  await page.select('#v-export select[name=preset]', 'cd');
+  await page.select('#v-export select[name=range]', 'section:sec1');
+  await page.evaluate(() => {
+    const el = document.querySelector('#v-export form').elements;
+    el.name.value = 'section';
+    el.tail.value = 'none';
+    el.checksums.checked = true;
+    el.fadeOut.value = '.2';
+    el.padStart.value = '.5';
+  });
+  await click(page, '#v-export button', 'Render');
+  await page.waitForFunction(() => window.nm.S.lastExport?.absFolder.endsWith('/section'));
+  const part = await page.evaluate(() => window.nm.S.lastExport);
+  assert.equal(part.alignment.mixFrames, 88200);
+  assert.ok(part.alignment.sameLength);
+  assert.equal(part.bits, 16);
+  assert.ok(fs.existsSync(dir + '/' + part.checksums));
   await view(page, 'library');
   const input = await page.waitForSelector('input[accept*=".flac"][multiple]');
   await input.uploadFile(...mixes.map(f => dir + '/' + f.path));
@@ -62,4 +82,6 @@ try {
   await srv.stop();
 }
 for (const a of JSON.parse(fs.readFileSync(dir + '/project.json')).assets.filter(x => x.kind !== 'blob')) await cmd('asset', 'analyze', '--asset', a.id);
+await cmd('render', 'export', '--name', 'marker', '--marker', 'm1', '--preset', 'cd', '--padStart', '.5', '--fadeOut', '.2', '--tail', 'none');
+assert.deepEqual(fs.readFileSync(dir + '/renders/marker/mix.wav'), fs.readFileSync(dir + '/renders/section/mix.wav'));
 console.log('Six mixes, twelve stems, unchanged originals, reload and CLI analysis passed.');

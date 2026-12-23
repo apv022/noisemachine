@@ -118,7 +118,7 @@ Columns:
 | `playback.clients` | `transport:clients` | — | — | — |
 | `playback.play` | `shortcut:space` `transport:play-button` | — | `shortcut:space` `transport:play-button` | — |
 | `playback.seek` | `timeline:ruler-click` | — | `timeline:ruler-click` | — |
-| `playback.stop` | `shortcut:space` `transport:stop` | — | `shortcut:space` | — |
+| `playback.stop` | `shortcut:space` `transport:stop` | — | `shortcut:space` `transport:stop` | — |
 | `preset.delete` | `instrument:delete-preset` | yes: delete user preset | `instrument:delete-preset` | — |
 | `preset.list` | `fx:preset` `instrument:preset` | — | `fx:preset` `instrument:preset` | — |
 | `preset.save` | `fx:save-preset` `instrument:save-preset` | yes: save preset (prompt) | `instrument:save-preset` | — |
@@ -136,6 +136,7 @@ Columns:
 | `render.export` | `export:render` | yes: render export mix | `export:render` | yes |
 | `render.formats` | `export:formats` | — | `export:formats` | — |
 | `render.list` | `export:list` | — | `export:list` | — |
+| `render.presets` | `export:presets` | — | `export:presets` | — |
 | `render.preview` | `capture:audition` `guide:listen` `pianoroll:audition` `transport:play` | — | `guide:listen` `transport:play` | yes |
 | `section.add` | `arrange:add-section` | yes: add section | `arrange:add-section` | yes |
 | `section.duplicate` | `arrange:duplicate-section` | — | `arrange:duplicate-section` | yes |
@@ -181,6 +182,6 @@ Columns:
 | `zone.remove` | `sampler:zone-remove` | yes: remove sampler zone | `sampler:zone-remove` | — |
 | `zone.set` | `sampler:zone-edit` | yes: sampler zone gain −4 dB | `sampler:zone-edit` | — |
 
-**Totals:** 167 commands; 112 have UI controls; 77 were run through the UI in a browser test; 50 were checked UI-vs-CLI operation by operation; 28 ran in demo B; 63 were exercised both in the browser and from the CLI.
+**Totals:** 168 commands; 113 have UI controls; 78 were run through the UI in a browser test; 50 were checked UI-vs-CLI operation by operation; 28 ran in demo B; 63 were exercised both in the browser and from the CLI.
 
 **UI controls not yet driven by a browser test:** `asset.analyze`, `asset.remove`, `audio.close`, `audio.set`, `automation.set`, `clip.comp`, `device.list`, `job.cancel`, `live.note`, `playback.clients`, `record.capture`, `record.measure-latency`, `recording.keep`, `render.ab`, `tags.clear`, `tags.cover`, `tags.get`, `tags.set`, `take.select`, `transport.play`, `transport.record`, `transport.seek`, `transport.stop`, `vocal.align`, `vocal.chain`, `vocal.curve`, `vocal.detect`, `vocal.double`, `vocal.edit`, `vocal.harmony`, `vocal.merge`, `vocal.reset`, `vocal.snap`, `vocal.split`, `warp.set`.

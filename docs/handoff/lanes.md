@@ -43,7 +43,9 @@ Merged into master. The saved state below describes the branch at handoff.
 
 **Integrated.** `tags.get/set/clear/cover/check` and the Export tag editor. New exports carry ID3v2.4, RIFF INFO or Vorbis comments as appropriate. A synthetic cover and accented artist name were read back with ffprobe in each format.
 
-**Missing.** Export trim and fades, range by loop, section or marker, each section as a file, stems in any format, instrumental and a cappella, naming pattern, checksums, CUE sheet, full report, presets, album and per-section exports. Read-only export already runs on a project snapshot. `album.export`. Extend internal/tag with existing-file reading, ID3v2.3 and 1.1, bext, ReplayGain, timed lyrics and tags.read/write/rename. Preserve unknown data and the encoded audio. `model.Tags` exists. Cover art generator.
+**Integrated.** Export by loop, section, marker or beats. Four built-in presets, shared trim, padding and fades for all stems, optional SHA256SUMS. MIDI is always the whole song. Use fresh export folders to avoid leftover files from earlier format selections.
+
+**Missing.** Instrumental and a cappella, naming pattern, CUE sheet, full report, user presets, album and automatic per-section exports. Read-only export already runs on a project snapshot. `album.export`. Extend internal/tag with existing-file reading, ID3v2.3 and 1.1, bext, ReplayGain, timed lyrics and tags.read/write/rename. Preserve unknown data and the encoded audio. `model.Tags` exists. Cover art generator.
 
 ## wip/dyn: dynamics, EQ, colour, mastering
 

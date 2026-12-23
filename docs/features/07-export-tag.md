@@ -10,11 +10,11 @@
 | Stems, dry and processed | Ardour | have |  |
 | Stems in every format | Ardour | have | tests/browser/formats.mjs |
 | MIDI export | all | have |  |
-| Export range, section, loop, or by marker | Ardour, Audacity | partial | whole song or range |
+| Export range, section, loop, or by marker | Ardour, Audacity | have | section or marker ID, loop or explicit beats |
 | Several formats in one pass | Ardour | have | tests/browser/formats.mjs |
-| Export presets | Ardour | left |  |
+| Export presets | Ardour | have | streaming, review, archive and CD |
 | Loudness-normalised export | Ardour | have | tests/browser/formats.mjs |
-| Trim silence, add silence, fade on export | Ardour | left |  |
+| Trim silence, add silence, fade on export | Ardour | have | common mix and stem edges |
 | Tags on MP3, FLAC, Ogg, WAV and AIFF | Picard | have | new exports, checked with ffprobe |
 | Full field set: artist, album, track, year, genre, BPM, key, ISRC, composer, lyrics, copyright, comment | Picard | partial | tags.set and plain lyrics, major and minor keys |
 | Cover art embedded | Picard | have | PNG and JPEG via CLI and Export |
