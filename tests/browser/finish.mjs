@@ -1,5 +1,5 @@
 // Extend two completed, compared demo songs on fresh copies. Requires FFmpeg/FFprobe.
-import { nmJSON, serve, browser, view, click, selectInspector, state, step } from './lib.mjs';
+import { recordUI, nmJSON, serve, browser, view, click, selectInspector, state, step } from './lib.mjs';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -73,6 +73,7 @@ try {
   await click(page, '#v-export button', 'Render');
   await page.waitForFunction(() => window.nm.S.lastExport?.absFolder.endsWith('/delivery'), {timeout:300000});
   assert.deepEqual(errors, []);
+  await recordUI(page);
 } catch (e) { console.error(errors); throw e; } finally {
   await b.close();
   await srv.stop();

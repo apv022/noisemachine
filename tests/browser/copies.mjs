@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { nm, nmJSON, serve, browser, click, step, view, state, sleep } from './lib.mjs';
+import { recordUI, nm, nmJSON, serve, browser, click, step, view, state, sleep } from './lib.mjs';
 
 const dir = fs.mkdtempSync('/tmp/nm-copies-') + '/song';
 await nm(['init', dir]);
@@ -31,6 +31,7 @@ try {
   await copy('Unpack into named copy', 'Third', 'Third/project.json');
   await step(page, 'remove', () => act('Remove snapshot'));
   assert.deepEqual(errors, []);
+  await recordUI(page);
 } finally {
   await b.close();
   await srv.stop();

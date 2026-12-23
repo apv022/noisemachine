@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { nm, nmJSON, serve, browser, click, view, state } from './lib.mjs';
+import { recordUI, nm, nmJSON, serve, browser, click, view, state } from './lib.mjs';
 
 const dir = fs.mkdtempSync('/tmp/nm-formats-') + '/song';
 await nm(['init', dir]);
@@ -77,6 +77,7 @@ try {
     assert.ok(fs.readFileSync(dir + '/' + a.file).equals(fs.readFileSync(dir + '/' + f.path)));
   }
   assert.deepEqual(errors, []);
+  await recordUI(page);
 } finally {
   await b.close();
   await srv.stop();

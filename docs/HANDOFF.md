@@ -44,7 +44,7 @@ The binary links the vendored LAME encoder. Review [distribution requirements](D
 
 ### Final song checks
 
-On December 23 the Debian run passed vet, formatting, Go tests, virtual capture, layout, projects, move-hit, 17 smoke checks and 80 browser/CLI comparisons. All 12 baseline demo B WAVs matched. The current [matrix](coverage.md) covers 222 commands. A UI binding alone does not certify full execution coverage.
+On December 23 the Debian run passed vet, formatting, Go tests, virtual capture, layout, projects, move-hit, 17 smoke checks and 80 browser/CLI comparisons. All 12 baseline demo B WAVs matched. The current [matrix](coverage.md) has bindings for 222 commands, runtime browser evidence for 143 and operation-by-operation equality checks for 50 distinct commands. The 19 successful feature reports include 3 transform variants, finish, open-song and the native browser test. Generate them using [the browser test instructions](../tests/browser/README.md#include-feature-checks-in-the-coverage-matrix).
 
 The UI kit update initially made the Swing slider 28 px high. Touch ranges now have a 36 px minimum. The unchanged smoke threshold passed on rerun. The 1280 px test now also checks that the five-track mixer and master fit side by side.
 
@@ -63,13 +63,13 @@ node compare.mjs "$base/a" "$base/b"
 node finish.mjs "$base/a" "$base/b"
 ```
 
-The last test prints the root containing ui and cli project copies. It switches the lead to Wave synth, writes Dm and Am7, detects and snaps the overdub, adds harmony and a pop chain, masters to streaming, sets title, artist and PNG art, and exports mixes plus dry and processed stems. All six decoded mixes were finite and below full scale. FFprobe found the tags and cover. Reopening and re-exporting gave identical mix bytes within each path. The two finished WAVs differed by 0.003 LU.
+The last test prints the root containing ui and cli project copies. It switches the lead to Wave synth, writes Dm and Am7, detects and snaps the overdub, adds harmony and a pop chain, masters to streaming, sets title, artist and PNG art, and exports mixes plus dry and processed stems. All six decoded mixes were finite and below full scale. FFprobe found the tags and cover. Reopening and re-exporting gave identical mix bytes within each path. The latest Debian comparison found 118 MIDI notes per song and a worst relative onset difference of 26.3 ms. The two finished WAVs differed by 0.001 LU.
 
 | Path | Format | LUFS | dBTP |
 |---|---|---:|---:|
-| Browser | WAV, FLAC | −14.005 | −1.64 |
+| Browser | WAV, FLAC | −14.007 | −1.83 |
 | CLI | WAV, FLAC | −14.008 | −1.72 |
-| Browser | MP3 | −14.193 | −2.18 |
+| Browser | MP3 | −14.195 | −1.96 |
 | CLI | MP3 | −14.195 | −2.27 |
 
 The browser uses a synthetic microphone. The final 60-second native audio stress check used a separate 20-track fixture. At 256 frames, 300 edits added no underruns after warmup. The largest absolute offset in five virtual loopback clicks was 10 frames (0.208 ms at 48 kHz). Neither test demonstrates real-world monitoring latency or sound quality.

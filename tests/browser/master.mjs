@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { nm, nmJSON, serve, browser, click, view } from './lib.mjs';
+import { recordUI, nm, nmJSON, serve, browser, click, view } from './lib.mjs';
 
 const dir = fs.mkdtempSync('/tmp/nm-master-') + '/song';
 await nm(['init', dir]);
@@ -59,6 +59,7 @@ try {
   await click(page, '#chains button', 'Remove saved chain');
   await page.waitForFunction(() => window.nm.S.p.userPresets.length === 0);
   assert.deepEqual(errors, []);
+  await recordUI(page);
 } finally {
   await b.close();
   await srv.stop();

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { nm, nmJSON, serve, browser, step, view, state, click } from './lib.mjs';
+import { recordUI, nm, nmJSON, serve, browser, step, view, state, click } from './lib.mjs';
 const dir = fs.mkdtempSync('/tmp/nm-commands-') + '/song';
 await nm(['init', dir]);
 const srv = await serve(dir, 8700 + Math.floor(Math.random() * 100));
@@ -19,6 +19,7 @@ try {
   await click(page, 'button', 'Run chord.list');
   await page.waitForFunction(() => [...document.querySelectorAll('pre')].some(x => x.textContent.includes('Am7')));
   assert.deepEqual(errors, []);
+  await recordUI(page);
 } finally {
   await b.close();
   await srv.stop();

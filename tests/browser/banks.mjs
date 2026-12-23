@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { nm, nmJSON, serve, browser, step, view, state } from './lib.mjs';
+import { recordUI, nm, nmJSON, serve, browser, step, view, state } from './lib.mjs';
 
 const dir = fs.mkdtempSync('/tmp/nm-banks-');
 execFileSync('python3', [fileURLToPath(new URL('../../scripts/test-banks.py', import.meta.url)), dir]);
@@ -37,6 +37,7 @@ try {
     await cmd('track', 'set', '--track', track.id, '--mute');
   }
   assert.deepEqual(errors, []);
+  await recordUI(page);
   console.log('SFZ, Hydrogen, SoundFont and slice controls matched CLI, undo and missing sample rejection passed.');
 } finally {
   await b.close();

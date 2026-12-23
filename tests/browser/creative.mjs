@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { nm, nmJSON, serve, browser, step, view, state, selectInspector } from './lib.mjs';
+import { recordUI, nm, nmJSON, serve, browser, step, view, state, selectInspector } from './lib.mjs';
 
 const dir = fs.mkdtempSync('/tmp/nm-creative-') + '/song';
 await nm(['init', dir]);
@@ -66,6 +66,7 @@ try {
   await step(page, 'model slot', () => page.select('#inspector [aria-label="Effect asset model"]', 'a2'));
   assert.equal((await state(page)).tracks[3].inserts[0].assets.model, 'a2');
   assert.deepEqual(errors, []);
+  await recordUI(page);
 } finally {
   await b.close();
   await srv.stop();

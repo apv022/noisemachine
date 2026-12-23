@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { nm, serve, browser, click, step, state } from './lib.mjs';
+import { recordUI, nm, serve, browser, click, step, state } from './lib.mjs';
 
 const dir = fs.mkdtempSync('/tmp/nm-launch-') + '/song';
 await nm(['init', dir]);
@@ -37,6 +37,7 @@ try {
   await open();
   await step(page, 'remove', () => click(page, '#launch button', 'Remove row'));
   assert.deepEqual(errors, []);
+  await recordUI(page);
 } finally {
   await b.close();
   await srv.stop();

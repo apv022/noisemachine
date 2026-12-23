@@ -135,3 +135,18 @@ node tests/browser/master.mjs
 ```
 
 The first uses ffprobe and a running project server. It adds bass through the CLI with Arrange open, checks the new clip, exports with and without the part, undoes both changes from the browser and verifies the dry source hash. The other checks exercise level matching, effect response, preset search, pitch dragging and mastering. No external agent account is involved.
+
+### Include feature checks in the coverage matrix
+
+Use a fresh directory for each run. A successful process records the actions still present in the browser log at the end of its UI checks. Reloading the tab can discard earlier actions. A missing entry means these reports supply no evidence. Only the equivalence runner can mark an operation as compared against the CLI.
+
+```sh
+export NM_UI_REPORTS="$(mktemp -d)"
+for test in transform vocal formats master ripple groups launcher copies score instruments creative banks repair commands open-song; do
+  node "tests/browser/$test.mjs" || exit 1
+done
+node tests/browser/transform.mjs --comp
+node tests/browser/transform.mjs --levels
+```
+
+Keep the variable set for finish.mjs and, in a dedicated null-sink test environment, live.mjs. Add `-features "$NM_UI_REPORTS"` to the existing covmatrix invocation after all tests finish. The live test requires NM_TEST_SINK and uses its monitor. Never point it at speakers.

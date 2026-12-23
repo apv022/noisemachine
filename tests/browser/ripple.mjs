@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { nm, nmJSON, serve, browser, click, step, state, selectInspector } from './lib.mjs';
+import { recordUI, nm, nmJSON, serve, browser, click, step, state, selectInspector } from './lib.mjs';
 
 const dir = fs.mkdtempSync('/tmp/nm-ripple-') + '/song';
 await nm(['init', dir]);
@@ -33,6 +33,7 @@ try {
     assert.equal(p.tracks[0].clips[1].start, mode === 'insert' ? 5 : 2);
   }
   assert.deepEqual(errors, []);
+  await recordUI(page);
 } finally {
   await b.close();
   await srv.stop();

@@ -1,7 +1,7 @@
 // Use a dedicated PulseAudio null sink as the default, never physical speakers.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { browser, nm, serve, view, state } from './lib.mjs';
+import { recordUI, browser, nm, serve, view, state } from './lib.mjs';
 
 if (!process.env.NM_TEST_SINK) throw new Error('Set NM_TEST_SINK to a dedicated PulseAudio null sink');
 process.env.PULSE_SINK = process.env.NM_TEST_SINK;
@@ -86,6 +86,7 @@ try {
     assert.ok(midi && midi.notes[0].pitch === 79 && midi.notes[0].length > 0 && midi.notes[0].length < 1.5);
     console.log('Armed recording and count-in survived reload', take.id, take.asset);
     assert.deepEqual(errors, []);
+    await recordUI(page);
     console.log('Live playback, meter, edit, reconnect, stop and return to browser passed');
   } finally {
     await b.close();

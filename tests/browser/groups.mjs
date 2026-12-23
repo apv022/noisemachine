@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { nm, nmJSON, serve, browser, click, step, view, state } from './lib.mjs';
+import { recordUI, nm, nmJSON, serve, browser, click, step, view, state } from './lib.mjs';
 
 const dir = fs.mkdtempSync('/tmp/nm-groups-') + '/song';
 await nm(['init', dir]);
@@ -40,6 +40,7 @@ try {
   await apply('Remove group');
   assert.ok(!(await state(page)).tracks[0].group);
   assert.deepEqual(errors, []);
+  await recordUI(page);
 } finally {
   await b.close();
   await srv.stop();

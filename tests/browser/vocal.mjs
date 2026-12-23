@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { nm, nmJSON, serve, browser, step, stepType, field, selectInspector, click, view, state } from './lib.mjs';
+import { recordUI, nm, nmJSON, serve, browser, step, stepType, field, selectInspector, click, view, state } from './lib.mjs';
 
 const dir = fs.mkdtempSync('/tmp/nm-vocal-');
 const cli = dir + '/cli', ui = dir + '/ui', src = dir + '/voice.wav';
@@ -79,6 +79,7 @@ try {
   await action('Append vocal chain');
   assert.equal((await state(page)).tracks[0].inserts.length, 5);
   assert.deepEqual(errors, []);
+  await recordUI(page);
 } finally {
   await b.close();
   await srv.stop();

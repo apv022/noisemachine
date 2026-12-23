@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { browser, nm, serve, step, state, view } from './lib.mjs';
+import { recordUI, browser, nm, serve, step, state, view } from './lib.mjs';
 
 const dir = fs.mkdtempSync('/tmp/nm-open-') + '/song';
 const fixture = fs.readFileSync(new URL('../../testdata/hum-hook.wav', import.meta.url));
@@ -44,5 +44,6 @@ try {
   assert.deepEqual((await cmd('state','get')).tracks,before.tracks);
   assert.equal(hash(file),dry);
   assert.deepEqual(errors,[]);
+  await recordUI(page);
   console.log('Server CLI → visible bass clip → stereo WAV → browser undo twice. SHA-256', {dry,mix});
 } finally { await b.close(); await srv.stop(); }

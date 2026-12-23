@@ -200,3 +200,16 @@ export async function stepSlide(page, label, el, value) {
   if (Math.abs(cur - value) < 1e-9) { if (process.env.VERBOSE) console.log(`  · ${label} (already ${value})`); return; }
   return step(page, label, () => slide(el, value));
 }
+
+// Capture only commands the app logged, without reading project files or
+// inferring equivalence from an action. A later assertion failure discards it.
+export async function recordUI(page) {
+  const dir = process.env.NM_UI_REPORTS;
+  if (!dir) return;
+  const uiActs = await page.evaluate(() => window.__nmActs);
+  if (!Array.isArray(uiActs)) throw new Error('No browser action log');
+  const name = path.basename(process.argv[1], '.mjs');
+  process.once('exit', code => {
+    if (code === 0) fs.writeFileSync(path.join(dir, name + '-' + process.pid + '.json'), JSON.stringify({ ok: true, uiActs }));
+  });
+}

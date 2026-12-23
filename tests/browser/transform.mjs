@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { nm, nmJSON, serve, browser, step, stepType, choose, field, selectInspector, click, view, state } from './lib.mjs';
+import { recordUI, nm, nmJSON, serve, browser, step, stepType, choose, field, selectInspector, click, view, state } from './lib.mjs';
 
 const levels = process.argv.includes('--levels');
 const comp = process.argv.includes('--comp');
@@ -112,6 +112,7 @@ try {
     assert.ok(tracks[0].mute && tracks[1].clips.length === 1);
   }
   assert.deepEqual(errors, []);
+  await recordUI(page);
 } finally {
   await b.close();
   await srv.stop();

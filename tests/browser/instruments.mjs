@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { nm, nmJSON, serve, browser, step, view, state, selectInspector } from './lib.mjs';
+import { recordUI, nm, nmJSON, serve, browser, step, view, state, selectInspector } from './lib.mjs';
 
 const dir = fs.mkdtempSync('/tmp/nm-instruments-') + '/song';
 await nm(['init', dir]);
@@ -52,6 +52,7 @@ try {
   assert.equal((await state(page)).tracks[0].outputs.kick, 't2');
   await step(page, 'back to FM', () => page.select('select[aria-label="Instrument type"]', 'fm6'));
   assert.deepEqual(errors, []);
+  await recordUI(page);
 } finally {
   await b.close();
   await srv.stop();

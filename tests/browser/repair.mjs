@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { nm, nmJSON, serve, browser, step, view, state, selectInspector } from './lib.mjs';
+import { recordUI, nm, nmJSON, serve, browser, step, view, state, selectInspector } from './lib.mjs';
 const dir = fs.mkdtempSync('/tmp/nm-repair-') + '/song';
 await nm(['init', dir]);
 const cmd = (...args) => nmJSON(dir, ...args);
@@ -30,6 +30,7 @@ try {
   assert.deepEqual(tracks.map(t => t.name), ['Vocals','Bass','Drums','Other','Karaoke']);
   assert.ok(tracks.every(t => t.mute));
   assert.deepEqual(errors, []);
+  await recordUI(page);
 } finally {
   await b.close();
   await srv.stop();
