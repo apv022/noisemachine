@@ -44,7 +44,9 @@ The binary links the vendored LAME encoder. Review [distribution requirements](D
 
 ### Final song checks
 
-On December 23 the Debian run passed vet, formatting, Go tests, virtual capture, layout, projects, move-hit, 17 smoke checks and 80 browser/CLI comparisons. All 12 baseline demo B WAVs matched. The current [matrix](coverage.md) covers 221 commands. A UI binding alone does not certify full execution coverage.
+On December 23 the Debian run passed vet, formatting, Go tests, virtual capture, layout, projects, move-hit, 17 smoke checks and 80 browser/CLI comparisons. All 12 baseline demo B WAVs matched. The current [matrix](coverage.md) covers 222 commands. A UI binding alone does not certify full execution coverage.
+
+The UI kit update initially made the Swing slider 28 px high. Touch ranges now have a 36 px minimum. The unchanged smoke threshold passed on rerun. The 1280 px test now also checks that the five-track mixer and master fit side by side.
 
 The initial fake microphone run during the Ubuntu build and multiple exports measured an incorrect Guided input and 78.8 ms worst hook onset error. Rerunning separately without changing thresholds measured 429.99 Hz before correction, 439.81 Hz after, and 29.7 ms worst relative hook error (40 ms limit).
 
@@ -83,7 +85,7 @@ go build -o /tmp/nm ./cmd/noisemachine
 NM=/tmp/nm python3 scripts/agent-check.py
 ```
 
-The script prints the new project path first. It uses the command manifest and checks required and allowed argument names against the public schemas. It uses the CLI's stdin adapter for the CC0 hum, reads IDs from state.get, raises one note two semitones, detects and snaps the vocal, adds delay, duplicates a section, mixes, pans and masters. It verifies a tag change and undo before exporting. No project file edits or browser interaction. On Debian 13 the latest run discovered 221 commands and exercised 15 schemas. FFprobe read Night tram by Lantern from all three mixes and FFmpeg measured −14.0 LUFS and −6.4 dBTP for WAV, FLAC and MP3.
+The script prints the new project path first. It uses the command manifest and checks required and allowed argument names against the public schemas. It uses the CLI's stdin adapter for the CC0 hum, reads IDs from state.get, raises one note two semitones, detects and snaps the vocal, adds delay, duplicates a section, mixes, pans and masters. It verifies a tag change and undo before exporting. No project file edits or browser interaction. On Debian 13 the latest run discovered 222 commands and exercised 15 schemas. FFprobe read Night tram by Lantern from all three mixes and FFmpeg measured −14.0 LUFS and −6.4 dBTP for WAV, FLAC and MP3.
 
 Browser microphone permission, Web MIDI device selection, view navigation and local browser monitoring depend on the browser. Headless callers can supply WAV on stdin, use record.capture or the native transport and send live.note. Native monitoring uses the server machine. See [coverage](coverage.md) for CLI/API-only routes and tested equivalences. An empty evidence cell means the generator has no corresponding run, even when a separate feature test exists.
 

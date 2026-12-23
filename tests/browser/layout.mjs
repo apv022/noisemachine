@@ -34,6 +34,7 @@ try {
       console.log(width,v,metrics);
       assert.ok(metrics[0]<=width);
       if (width >= 1280) assert.ok(await page.$eval(".nm-top", el => el.offsetHeight < 80 && el.scrollWidth <= el.clientWidth));
+      if (v === "mixer" && width >= 1280) assert.ok(await page.$eval(".nm-mixer-scroll", el => el.scrollWidth <= el.clientWidth));
       if (v==='arrange') assert.ok(metrics[1]>=metrics[2]-16);
       if (v==='mixer' && width>1000) assert.ok(metrics[1]>150);
     }

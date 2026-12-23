@@ -73,6 +73,7 @@ Columns:
 | `fx.move` | `fx:drag-reorder` | yes: move filter before delay | `fx:drag-reorder` | — |
 | `fx.param` | `fx:knob` `fx:preset` | — | `fx:preset` | yes |
 | `fx.remove` | `fx:remove` | yes: remove filter | `fx:remove` | — |
+| `fx.response` | `fx:response` | — | `fx:response` | — |
 | `fx.set` | `fx:bypass` `fx:mix` | yes: delay dry/wet 0.4; bypass delay | `fx:bypass` `fx:mix` | — |
 | `fx.sidechain` | `fx:key-input` | — | — | — |
 | `groove.apply` | `commands:groove-apply` | — | — | — |
@@ -93,7 +94,7 @@ Columns:
 | `launcher.play` | `launch:play` | — | — | — |
 | `launcher.remove` | `launch:remove` | — | — | — |
 | `launcher.write` | `launch:write` | — | — | — |
-| `live.control` | `commands:live-control` | — | — | — |
+| `live.control` | `commands:live-control` `mixer:preview` | — | — | — |
 | `live.note` | `midi:live-note` | — | — | — |
 | `loop.set` | `timeline:loop-region` `transport:loop` | yes: loop on (L) | `transport:loop` | — |
 | `lyrics.export` | `lyrics:export` | — | — | — |
@@ -102,7 +103,7 @@ Columns:
 | `marker.remove` | `timeline:remove-marker` | yes: remove marker | `timeline:remove-marker` | — |
 | `marker.set` | `timeline:edit-marker` | — | `timeline:edit-marker` | — |
 | `master.analyze` | `master:analyze` | — | — | — |
-| `master.auto` | `master:auto` | — | — | — |
+| `master.auto` | `master:auto` | — | `master:auto` | — |
 | `master.chain` | `master:chain` | — | — | — |
 | `master.match` | `master:match` | — | — | — |
 | `master.meters` | `master:meters` | — | — | — |
@@ -147,7 +148,7 @@ Columns:
 | `playback.clients` | `transport:clients` | — | — | — |
 | `playback.play` | `shortcut:space` `transport:play-button` | — | `shortcut:space` `transport:play-button` | — |
 | `playback.seek` | `timeline:ruler-click` | — | `timeline:ruler-click` | — |
-| `playback.stop` | `shortcut:space` `transport:stop` | — | `shortcut:space` | — |
+| `playback.stop` | `shortcut:space` `transport:stop` | — | `shortcut:space` `transport:stop` | — |
 | `preset.delete` | `instrument:delete-preset` | yes: delete user preset | `instrument:delete-preset` | — |
 | `preset.list` | `fx:preset` `instrument:preset` | — | `fx:preset` `instrument:preset` | — |
 | `preset.save` | `fx:save-preset` `instrument:save-preset` | yes: save preset (prompt) | `instrument:save-preset` | — |
@@ -199,7 +200,7 @@ Columns:
 | `tags.clear` | `tags:clear` | — | — | — |
 | `tags.cover` | `tags:cover` `tags:uncover` | — | — | — |
 | `tags.get` | `tags:get` | — | — | — |
-| `tags.set` | `tags:set` | — | — | — |
+| `tags.set` | `tags:set` | — | `tags:set` | — |
 | `take.select` | `timeline:take-select` | — | — | — |
 | `tempo.remove-point` | `timeline:tempo-point-remove` | yes: remove tempo change | `timeline:tempo-point-remove` | — |
 | `tempo.set-point` | `timeline:tempo-point` | yes: tempo change at bar 3 | `timeline:tempo-point` | — |
@@ -235,6 +236,6 @@ Columns:
 | `zone.remove` | `sampler:zone-remove` | yes: remove sampler zone | `sampler:zone-remove` | — |
 | `zone.set` | `sampler:zone-edit` | yes: sampler zone gain −4 dB; sampler zone velocity layer | `sampler:zone-edit` | — |
 
-**Totals:** 221 commands; 221 have UI controls; 78 were run through the UI in a browser test; 50 were checked UI-vs-CLI operation by operation; 28 ran in demo B; 63 were exercised both in the browser and from the CLI.
+**Totals:** 222 commands; 222 have UI controls; 81 were run through the UI in a browser test; 50 were checked UI-vs-CLI operation by operation; 28 ran in demo B; 63 were exercised both in the browser and from the CLI.
 
-**UI controls not yet driven by a browser test:** `asset.analyze`, `asset.beatbox`, `asset.music`, `asset.remove`, `asset.tuner`, `audio.close`, `audio.set`, `audio.test`, `automation.set`, `chain.apply`, `chain.list`, `chain.remove`, `chain.save`, `chord.add`, `chord.generate`, `chord.list`, `chord.remove`, `chord.set`, `chord.stamp`, `chord.to-clip`, `clip.comp`, `clip.crossfade`, `clip.generate`, `clip.join`, `clip.normalize`, `control.add`, `control.clear`, `control.draw`, `control.remove`, `control.set`, `device.list`, `drum.output`, `file.import`, `fm.import`, `fx.asset`, `fx.data`, `fx.sidechain`, `groove.apply`, `groove.extract`, `groove.list`, `group.add`, `group.remove`, `group.set`, `instrument.asset`, `instrument.data`, `job.cancel`, `job.list`, `job.status`, `launcher.add`, `launcher.play`, `launcher.remove`, `launcher.write`, `live.control`, `live.note`, `lyrics.export`, `lyrics.set`, `master.analyze`, `master.auto`, `master.chain`, `master.match`, `master.meters`, `master.reference`, `mix.auto`, `mod.add`, `mod.remove`, `mod.set`, `note.chop`, `note.duplicate`, `note.fill-gaps`, `note.humanize`, `note.invert`, `note.legato`, `note.limit-length`, `note.quantize`, `note.ramp-velocity`, `note.reverse`, `note.scale-velocity`, `note.stretch`, `note.strum`, `note.to-scale`, `note.transpose`, `notefx.add`, `notefx.data`, `notefx.move`, `notefx.param`, `notefx.remove`, `notefx.set`, `pattern.row-length`, `playback.clients`, `project.archive`, `project.info`, `project.save-as`, `project.template`, `project.unpack`, `punch.set`, `record.capture`, `record.measure-latency`, `recording.keep`, `recording.list`, `render.ab`, `repair.auto`, `repair.learn`, `repair.run`, `sampler.import`, `sampler.slice`, `scene.recall`, `scene.remove`, `scene.save`, `score.export`, `score.view`, `snapshot.remove`, `snapshot.restore`, `snapshot.save`, `stems.karaoke`, `stems.split`, `step.set`, `tags.check`, `tags.clear`, `tags.cover`, `tags.get`, `tags.set`, `take.select`, `time.ripple`, `track.bounce`, `track.freeze`, `track.unfreeze`, `transport.play`, `transport.record`, `transport.seek`, `transport.stop`, `tuning.set`, `vocal.align`, `vocal.chain`, `vocal.curve`, `vocal.detect`, `vocal.double`, `vocal.edit`, `vocal.harmony`, `vocal.merge`, `vocal.reset`, `vocal.snap`, `vocal.split`, `warp.set`.
+**UI controls not yet driven by a browser test:** `asset.analyze`, `asset.beatbox`, `asset.music`, `asset.remove`, `asset.tuner`, `audio.close`, `audio.set`, `audio.test`, `automation.set`, `chain.apply`, `chain.list`, `chain.remove`, `chain.save`, `chord.add`, `chord.generate`, `chord.list`, `chord.remove`, `chord.set`, `chord.stamp`, `chord.to-clip`, `clip.comp`, `clip.crossfade`, `clip.generate`, `clip.join`, `clip.normalize`, `control.add`, `control.clear`, `control.draw`, `control.remove`, `control.set`, `device.list`, `drum.output`, `file.import`, `fm.import`, `fx.asset`, `fx.data`, `fx.sidechain`, `groove.apply`, `groove.extract`, `groove.list`, `group.add`, `group.remove`, `group.set`, `instrument.asset`, `instrument.data`, `job.cancel`, `job.list`, `job.status`, `launcher.add`, `launcher.play`, `launcher.remove`, `launcher.write`, `live.control`, `live.note`, `lyrics.export`, `lyrics.set`, `master.analyze`, `master.chain`, `master.match`, `master.meters`, `master.reference`, `mix.auto`, `mod.add`, `mod.remove`, `mod.set`, `note.chop`, `note.duplicate`, `note.fill-gaps`, `note.humanize`, `note.invert`, `note.legato`, `note.limit-length`, `note.quantize`, `note.ramp-velocity`, `note.reverse`, `note.scale-velocity`, `note.stretch`, `note.strum`, `note.to-scale`, `note.transpose`, `notefx.add`, `notefx.data`, `notefx.move`, `notefx.param`, `notefx.remove`, `notefx.set`, `pattern.row-length`, `playback.clients`, `project.archive`, `project.info`, `project.save-as`, `project.template`, `project.unpack`, `punch.set`, `record.capture`, `record.measure-latency`, `recording.keep`, `recording.list`, `render.ab`, `repair.auto`, `repair.learn`, `repair.run`, `sampler.import`, `sampler.slice`, `scene.recall`, `scene.remove`, `scene.save`, `score.export`, `score.view`, `snapshot.remove`, `snapshot.restore`, `snapshot.save`, `stems.karaoke`, `stems.split`, `step.set`, `tags.check`, `tags.clear`, `tags.cover`, `tags.get`, `take.select`, `time.ripple`, `track.bounce`, `track.freeze`, `track.unfreeze`, `transport.play`, `transport.record`, `transport.seek`, `transport.stop`, `tuning.set`, `vocal.align`, `vocal.chain`, `vocal.curve`, `vocal.detect`, `vocal.double`, `vocal.edit`, `vocal.harmony`, `vocal.merge`, `vocal.reset`, `vocal.snap`, `vocal.split`, `warp.set`.

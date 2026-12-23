@@ -228,6 +228,7 @@ input.nm-pval { width: 100%; box-sizing: border-box; background: var(--ui-surfac
   .nm-transport span { display: none; }
 }
 @media (pointer: coarse) {
+  input.ui-range { min-block-size: 2.25rem; }
   .nm-handle { width: 16px; }
   .nm-nh { width: 14px; }
   .nm-tb { min-width: 2.2rem; height: 2rem; }
@@ -315,6 +316,8 @@ input.nm-pval { width: 100%; box-sizing: border-box; background: var(--ui-surfac
   .nm-save { white-space: nowrap; }
 }
 @media (min-width: 1280px) and (max-width: 1440px) {
+  .nm-strips { padding-inline: 6px; gap: 3px; }
+  .nm-strip { flex-basis: 152px; }
   .nm-top .nm-name { width: 7rem; }
   .nm-top .ui-button { padding-inline: .4rem; }
   .nm-swing .ui-range { width: 4rem; }

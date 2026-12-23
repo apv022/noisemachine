@@ -67,7 +67,7 @@ The 480–780 ms selection overlaps its destination in both moves. Both channels
 
 ### Guided mode and screen sizes
 
-Run `NM=/tmp/nm node guided.mjs` here. The test prints its temporary folder and saves screenshots, the local project, render files and the UI command log. The first microphone uses the generated hum fixture. A second browser uses a 430 Hz synthetic tone to measure pitch correction in exported preview PCM. It also checks a WAV import, note repair and undo, uninterrupted playback across modes, lyrics, mix, reload and playback of a 24-bit stereo WAV. See the [walkthrough](../../README.md#a-first-song-in-guided-mode).
+Run `NM=/tmp/nm node guided.mjs` here. The test prints its temporary folder and saves screenshots, the local project, render files and the UI command log. The first microphone uses the generated hum fixture. A second browser uses a 430 Hz synthetic tone to measure pitch correction in exported preview PCM. It also checks a WAV import, note repair and undo, uninterrupted playback across modes, lyrics, mix, reload and playback of a 24-bit stereo WAV, streaming master, saved credits and the WAV, FLAC and MP3 downloads. See the [walkthrough](../../README.md#a-first-song-in-guided-mode).
 
 Run `NM=/tmp/nm node layout.mjs` for 1440, 1920 and 390 pixel viewports, touch access to track settings and pointer and keyboard piano roll focus and scroll regression tests. On a disposable host with ports 7777 and 7788 initially free, run `NM=/tmp/nm python3 ../../scripts/port-check.py` to test coexistence, fallback, explicit addresses and unchanged saved settings.
 
@@ -121,3 +121,17 @@ node tests/browser/finish.mjs /tmp/demo-a /tmp/demo-b
 ```
 
 The browser uses the Inspector and Library forms to change the lead to Wave synth and add D minor and A minor seventh chords. It detects and tunes the overdub, adds a harmony, applies the pop chain and runs Auto master. The CLI performs the same edits. Both paths set a title, artist and PNG cover before rendering WAV, FLAC, MP3 and dry and processed stems. The script reopens each song from the CLI, compares mix bytes, decodes the six mixes to check each sample and checks tags, cover presence, integrated loudness and true peaks. This is an extension of the original demos. Keep heavy builds and other audio tests away from microphone capture and CPU benchmarks.
+
+### Shared song and device checks
+
+With NM set to the test binary, run from the repository root.
+
+```sh
+node tests/browser/open-song.mjs
+node tests/browser/instruments.mjs
+node tests/browser/creative.mjs
+node tests/browser/vocal.mjs
+node tests/browser/master.mjs
+```
+
+The first uses ffprobe and a running project server. It adds bass through the CLI with Arrange open, checks the new clip, exports with and without the part, undoes both changes from the browser and verifies the dry source hash. The other checks exercise level matching, effect response, preset search, pitch dragging and mastering. No external agent account is involved.

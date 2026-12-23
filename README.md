@@ -44,13 +44,13 @@ The same project from the terminal, with no browser:
 
 Run the [headless song check](docs/HANDOFF.md#headless-song-acceptance) to exercise discovery, editing, tuning, mixing, mastering, export and undo.
 
-While `serve` is running, CLI commands go through it and the open browser tab updates live. Add `--local` to work on the folder directly.
+While `serve` or `desktop` is running, point the CLI at the same project folder. Commands go through its server and update the open tab. Leave out `--local` when working alongside someone in the studio. Read `state get` before editing, use the returned IDs and undo unwanted edits in either client. The [open studio check](docs/HANDOFF.md#open-studio-and-cli-acceptance) exercises this workflow with a disposable song.
 
 ### Live playback on Linux
 
 In **Mixer**, choose **Use live output** to play the project through the
 server's sound device. Press Play or Space. Move a fader while playing to
-hear the edit. Choose **Use browser output** to close the device. Browser
+preview the edit. Gain, pan and continuous Inspector sliders commit once on release. The DSP percentage measures time spent rendering relative to each audio period. Choose **Use browser output** to close the device. Browser
 preview remains the default. This switch affects all tabs for that project.
 
 For a running project server, these commands use the same player. Replace
@@ -139,7 +139,7 @@ Start the blank project above and select **Guided**. **Quick tour** can be repla
 5. **Voice** – type or paste words and click **Save lyrics** (up to 4096 UTF-8 bytes). Put on headphones and click **Record vocal** to sing with the backing. Press **Keep take**. Each recording makes a new track. Use Mix to mute unwanted takes.
 6. **Tune** – check the selected audio clip. Compare **Before** with **Soft** or **Strong** and **After**. **Off** bypasses correction. The engine targets the nearest chromatic pitch within one semitone for sustained solo notes, leaving slides and unvoiced material alone. Guided settings replace existing tuning settings and cover the entire clip. Use Undo to restore earlier settings.
 7. **Mix** – lower the vocal level and select **Play song from start** to hear the balance. **Settings** opens the full track controls. Edits are saved automatically, except unsubmitted form fields such as a lyrics draft.
-8. **Finish** – click **Reload saved song**, then **Export song WAV**. Use **Play export** to check it and **Download WAV** to keep a copy. The original export is in the project’s `renders/song-…/mix.wav` folder. To reopen after closing the server, run `./noisemachine serve -C mysong` again.
+8. **Finish** – optionally choose **Master for streaming** (−14 LUFS), enter title and artist, then **Save credits**. Select **Export WAV, FLAC and MP3** or **Export song WAV**. Use **Play export** to check it and **Download WAV** to keep a copy. The original export is in the project’s `renders/song-…/mix.wav` folder. To reopen after closing the server, run `./noisemachine serve -C mysong` again.
 
 The standalone server defaults to loopback port 7788. If busy, it prints the actual free loopback URL. Explicit `--addr` choices are respected. Browser preferences such as zoom and mic choice belong to the browser origin, so changing port can start with fresh preferences. Project settings, lyrics, audio and edits live in the project folder. There is no account or remote analysis service.
 
@@ -243,21 +243,22 @@ noisemachine clip set --clip c3 --pitchMode markers --pitchAmount 1 \
 **Write and play.**
 - Piano roll, and a drum step sequencer with Euclidean and typed rows.
 - Tempo map, time signature, metronome, swing, velocity, loop and transpose.
-- Instruments: drum kit, keys (FM), bass, lead, pad, and a sampler with zones, reverse, loop and a granular mode. Each has envelopes, oscillators, a resonant filter, two LFOs, drift and tuning.
-- 25 original presets.
+- The instrument collection includes Wave synth, six-operator FM, organ, electric piano, drums and a layered sampler. Try **Library** for sample banks, FM banks and Scala scales.
+- Search 239 instrument presets and 86 effect presets by name or tag in the Inspector or use `preset list --search ambient`. Enable **Match preset levels** before selecting a factory instrument to apply a measured starting trim. The reference test uses fixed notes and samples. Check levels with your own music.
 - Seeded pattern generation and variation (humanize, thin, fill, ratchet, reverse, invert).
 - MIDI file import and export, and Web MIDI step input. For live notes, arm an instrument in Arrange, select **Use live output** and **MIDI in** in Mixer, then **Record armed tracks**. Stop and keep saves new clips alongside existing music. No microphone is required. MIDI is saved on stop and cannot be recovered after a crash.
 
 **Record and arrange.**
 - Multitrack timeline with audio and MIDI clips: loop, duplicate, move, trim, split, fades, snapping, markers, sections and section duplicate.
-- Overdubs land in take groups, so you can pick a take without deleting the others.
+- Overdubs land in take groups, so you can pick a take without deleting the others. **Vocal** shows the waveform and pitch trace. Detect notes, drag a note vertically and adjust drift or vibrato. Use song beats to comp take sections.
 - Edits never touch source audio. Assets are stored by content hash and made read-only.
 - Recording latency is explicit. Measure it with a click loopback (`record measure-latency`) or set it by hand; it is applied to each new take.
 
 **Mix and finish.**
 - Gain, pan, mute, solo, meters, insert reorder and bypass, dry/wet, sends to buses and a master bus.
 - Automation of any instrument or effect parameter.
-- Effects: EQ, filter, compressor, limiter, saturation, tape delay, reverb, chorus/flanger, phaser, bitcrusher and utility.
+- **Master** offers style chains, meter history, reference comparison and automatic leveling. Export retains these controls.
+- Inspector shows static EQ and compressor curves. Explore the talk box, spectral freeze and blur, or load a compatible mono .nam model into Amp model. See [model limits and reference checks](docs/handoff/lanes.md#amp-reference).
 - Gain-matched A/B of any insert (`render ab`).
 - Export renders the mix, dry and processed stems and MIDI at an explicit sample rate. It includes effect tails and reports peak, loudness and clipped-sample counts.
 
