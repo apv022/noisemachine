@@ -6,7 +6,7 @@ Written 22 December 2026, when the build moved from Claude to Codex. Everything 
 
 Run [Set up](#set-up) on a fresh clone. For a quick agent check use [Headless song acceptance](#headless-song-acceptance). For the two complete songs use [Final song checks](#final-song-checks). All seven saved branches have been integrated. The branch table and merge order below are historical.
 
-**Next work.** Item 10 needs additional model architectures, reference checks and presets. Follow the [lane limits](handoff/lanes.md) and [feature rows](features/README.md) for the remaining analysis and screen work. Test microphone, sound card and keyboard on APV's laptop only. Do not deploy Pages or publish binaries as part of verification.
+**Next work.** Item 10 needs spectral effects and presets. Follow the [lane limits](handoff/lanes.md) and [feature rows](features/README.md) for the remaining analysis and screen work. Test microphone, sound card and keyboard on APV's laptop only. Do not deploy Pages or publish binaries as part of verification.
 
 ### Studio status
 
@@ -28,7 +28,7 @@ Item 10. Rhythmic inserts and lo-fi effects use the standard fx.add path. TestRh
 
 Item 10. Amp and pedals includes four amp and cabinet chains, oversampled drive, manual and envelope wah. Inspector supports impulse and key inputs. Library Tune meter (asset.tuner) reads a recorded sustained note, not live hardware.
 
-Library imports .nam files. Use an Amp model insert and select its model slot. Only mono Linear and LSTM at matching rates are supported. Run tests/browser/creative.mjs and TestAmpModels. Reference parity remains open.
+Library imports .nam files. Use an Amp model insert and select its model slot. Mono Linear, LSTM, classic WaveNet and ConvNet run at matching rates. Run tests/browser/creative.mjs and TestAmpModels. See the [reference check](handoff/lanes.md#amp-reference).
 
 Item 11. Audio Inspector → Levels → Repair audio scans the entire source. Declip applies to this clip. Learn noise and Auto repair add track inserts. See tests/browser/repair.mjs.
 

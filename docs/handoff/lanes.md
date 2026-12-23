@@ -79,9 +79,19 @@ Merged into master. The saved state below describes the branch at handoff.
 
 **Integrated.** autowah, wah, cabinet, overdrive, distortion, fuzz, booster, octavefuzz. Amp and pedals includes four amp and cabinet chains, oversampled drive, manual and envelope wah. Inspector supports impulse and key inputs. Library Tune meter (asset.tuner) reads a recorded sustained note, not live hardware.
 
-**Amp files.** Import .nam using file.import or Library, add nam and select the model via fx.asset. Mono Linear up to 4096 taps and LSTM up to four layers of 32 units. One independent state per channel. Native sample rate only. Synthetic fixtures verify coefficients, state and channel independence. Weight layouts follow [Linear](https://github.com/sdatkinson/NeuralAmpModelerCore/blob/main/NAM/linear.cpp) and [LSTM](https://github.com/sdatkinson/NeuralAmpModelerCore/blob/main/NAM/lstm.cpp). Reference output parity, calibration metadata, WaveNet and ConvNet remain unverified or unsupported.
+**Amp files.** Import .nam using file.import or Library, add nam and select the model via fx.asset. Mono Linear up to 4096 taps and LSTM up to four layers of 32 units. One independent state per channel. Native sample rate only. Synthetic fixtures verify coefficients, state and channel independence. Weight layouts follow [Linear](https://github.com/sdatkinson/NeuralAmpModelerCore/blob/main/NAM/linear.cpp) and [LSTM](https://github.com/sdatkinson/NeuralAmpModelerCore/blob/main/NAM/lstm.cpp). Classic ConvNet and WaveNet support Tanh/ReLU, mono conditioning, up to 32 channels, 32768 weights and bounded history. ConvNet folds batch normalization, WaveNet supports gated residual blocks. Unsupported extensions include FiLM, grouped convolutions and custom heads. Calibration metadata is ignored. Large models may require offline rendering. The shared CPU test uses an empty model slot.
 
-**Missing.** `talkbox`, spectral freeze and blur, additional NAM architectures and reference checks. Effect presets, about 80.
+### Amp reference
+
+With the standalone [upstream v0.6.2](https://github.com/sdatkinson/NeuralAmpModelerCore/tree/v0.6.2) tools/render executable and example_models directory outside the project, run
+
+```sh
+NM_NAM_RENDER=/absolute/path/to/render NM_NAM_EXAMPLES=/absolute/path/to/example_models go test -count=1 -v ./internal/dsp -run TestAmpReference
+```
+
+All 4096 samples including startup matched within 4.1e-7 absolute error on four synthetic networks plus lstm.nam, wavenet.nam and my_model.nam. Without those variables the tests run synthetic models and check output and allocations locally.
+
+**Missing.** `talkbox`, spectral freeze and blur. Effect presets, about 80.
 
 ## wip/vocal: voice, repair, stretch, stems, analysis
 

@@ -14,6 +14,7 @@ type modelAmp struct {
 	ch                [2]modelChannel
 }
 type modelChannel struct {
+	network      *ampNetwork
 	fir, history []float64
 	pos          int
 	bias         float64
@@ -25,6 +26,7 @@ type recurrentLayer struct {
 }
 type ampFile struct {
 	Architecture string
+	raw          json.RawMessage
 	Rate         float64 `json:"sample_rate"`
 	Config       struct {
 		Size   int `json:"receptive_field"`
@@ -73,8 +75,18 @@ func parseAmp(data []byte, fs float64) (*ampFile, error) {
 			}
 			n += 4*h*(inputs+h+1) + 2*h
 		}
+	case "ConvNet", "WaveNet":
+		var src struct{ Config json.RawMessage }
+		if err := json.Unmarshal(data, &src); err != nil {
+			return nil, err
+		}
+		f.raw = src.Config
+		if _, err := newAmpNetwork(f.raw, f.Weights, f.Architecture == "WaveNet"); err != nil {
+			return nil, err
+		}
+		n = len(f.Weights)
 	default:
-		return nil, fmt.Errorf("unsupported NAM architecture %q, use Linear or LSTM", f.Architecture)
+		return nil, fmt.Errorf("unsupported NAM architecture %q", f.Architecture)
 	}
 	if len(f.Weights) != n {
 		return nil, fmt.Errorf("expected %d weights, got %d", n, len(f.Weights))
@@ -96,7 +108,13 @@ func (e *modelAmp) SetAssets(_ map[string]*audio.Buffer, blobs map[string][]byte
 		m := modelChannel{}
 		weights := f.Weights
 		take := func(n int) []float64 { a := weights[:n]; weights = weights[n:]; return a }
-		if f.Architecture == "Linear" {
+		if f.raw != nil {
+			m.network, err = newAmpNetwork(f.raw, weights, f.Architecture == "WaveNet")
+			if err != nil {
+				return err
+			}
+			weights = nil
+		} else if f.Architecture == "Linear" {
 			m.fir = take(f.Config.Size)
 			m.history = make([]float64, len(m.fir))
 		} else {
@@ -113,6 +131,12 @@ func (e *modelAmp) SetAssets(_ map[string]*audio.Buffer, blobs map[string][]byte
 		if len(weights) > 0 {
 			m.bias = weights[0]
 		}
+		// The reference resets recurrent state with half a second of silence.
+		if len(m.layers) > 0 {
+			for j := 0; j < int(e.fs/2); j++ {
+				m.sample(0)
+			}
+		}
 		e.ch[i] = m
 	}
 	return nil
@@ -124,6 +148,9 @@ func (e *modelAmp) SetParams(p Params, _ float64) {
 func (e *modelAmp) Tail() float64  { return .5 }
 func ampSigmoid(x float64) float64 { return 1 / (1 + math.Exp(-x)) }
 func (m *modelChannel) sample(x float64) float64 {
+	if m.network != nil {
+		return m.network.run(x, false)
+	}
 	y := m.bias
 	if len(m.fir) > 0 {
 		m.history[m.pos] = x

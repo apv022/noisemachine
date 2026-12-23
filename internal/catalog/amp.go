@@ -2,7 +2,7 @@ package catalog
 
 func init() {
 	const group = "Amp and pedals"
-	spcAdd(&Kind{Type: "nam", Label: "Amp model", Desc: "Select an imported Linear or LSTM .nam model. Empty slot passes audio through", Group: group, Assets: []string{"model"}, Params: []Param{lin("input", "Input", "dB", -24, 24, 0), lin("output", "Output", "dB", -36, 12, 0)}})
+	spcAdd(&Kind{Type: "nam", Label: "Amp model", Desc: "Select an imported Linear, LSTM, classic WaveNet or ConvNet .nam model. Empty slot passes audio through", Group: group, Assets: []string{"model"}, Params: []Param{lin("input", "Input", "dB", -24, 24, 0), lin("output", "Output", "dB", -36, 12, 0)}})
 	for _, d := range []struct{ key, label, desc string }{
 		{"overdrive", "Overdrive", "Soft asymmetric saturation"}, {"distortion", "Distortion", "Hard clipping"}, {"fuzz", "Fuzz", "Saturating square-wave drive"}, {"octavefuzz", "Octave fuzz", "Rectified fuzz with an octave above"}, {"booster", "Booster", "Adjustable preamp with soft headroom"}, {"amp", "Guitar amp", "Two gain stages and a three-band tone stack"},
 	} {
