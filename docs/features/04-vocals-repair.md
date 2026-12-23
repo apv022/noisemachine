@@ -7,10 +7,11 @@
 | Formant shift | x42-autotune, Audacity | have | clip inspector and autotune insert |
 | Graphical note editing: pitch, drift, vibrato, timing, gain | (Melodyne; none open) | partial | source pitch plot and note fields, no drag editing |
 | No length limit on tuning | x42-autotune | have | overlapping windows, 512 MiB of corrected buffers per render |
-| Generated harmonies in key | LSP, Guitarix | partial | harmoniser insert, no harmony tracks |
-| Doubler and thickener | Calf, x42 | left |  |
+| Generated harmonies in key | LSP, Guitarix | have | harmoniser insert and scale-step tracks |
+| Doubler and thickener | Calf, x42 | have | delayed, detuned double |
+| Align vocal onsets | Noise Machine | partial | ordered one-to-one note matching |
 | Vocoder | Surge XT, Calf | left |  |
-| One-click vocal chains | (all) | left |  |
+| One-click vocal chains | (all) | have | 14 editable chains |
 | De-esser | Calf, LSP | have |  |
 | Breath control | LSP gate | have |  |
 | Noise reduction from a profile | Audacity | partial | fx.data accepts a profile, learning command still missing |

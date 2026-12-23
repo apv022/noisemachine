@@ -75,7 +75,9 @@ Merged into master. The saved state below describes the branch at handoff.
 
 **Integrated.** `vocal.detect/edit/snap/split/merge/reset/curve` and the Vocal notes inspector. A synthetic singer test checks pitch, mute and timing. Detection is dry until edits change the sound. Legacy pitchMode controls remain available.
 
-**Missing.** `vocal.harmony`, `vocal.double`, `vocal.align`. Vocal chains: pop, rap, trap, indie, ballad, radio, whisper, robot, choir, telephone, podcast, metal, lo-fi, hyperpop. Commands `repair.run`, `repair.learn`, `repair.auto`. `internal/stems` with `stems.split` and `stems.karaoke`. Analysis commands for tempo, key, transients and chords, beatbox to drums, polyphonic transcription, `clip.fit-tempo`, `clip.quantize-audio`, `clip.split-transients`, `warp.*`.
+**Integrated.** `vocal.harmony`, `vocal.double`, `vocal.align` (pairing equal note counts in order). Vocal chains via `vocal.chain` include pop, rap, trap, indie, ballad, radio, whisper, robot, choir, telephone, podcast, metal, lo-fi, hyperpop.
+
+**Missing.** Commands `repair.run`, `repair.learn`, `repair.auto`. `internal/stems` with `stems.split` and `stems.karaoke`. Analysis commands for tempo, key, transients and chords, beatbox to drums, polyphonic transcription, `clip.fit-tempo`, `clip.quantize-audio`, `clip.split-transients`, `warp.*`.
 
 ## wip/live: sound devices, live engine, MIDI, window
 

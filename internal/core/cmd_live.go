@@ -27,7 +27,7 @@ func init() {
 	}
 	backend := pEnum("backend", "Linux audio backend", "pulse", "alsa", "jack", "null")
 	add("audio.devices", "List native playback or recording devices", "audio devices --backend pulse", def(backend, "pulse"), pBool("capture", "List inputs"))
-	add("audio.set", "Open the live device for this session", "audio set --backend pulse --period 256", backend, pStr("output", "Playback device ID from audio devices"), pStr("input", "Capture device ID, omit to disable capture"), def(pInt("period", "Frames per device period", 64, 2048), 256), pInt("rate", "Device sample rate in Hz", 8000, 192000))
+	add("audio.set", "Open the live device for this session", "audio set --backend pulse --period 256", backend, pStr("output", "Playback device ID from audio devices"), pStr("input", "Capture device ID, omit to disable capture"), def(pInt("period", "Frames per device period", 64, 2048), 256.0), pInt("rate", "Device sample rate in Hz", 8000, 192000))
 	add("audio.test", "Play a test click and measure its return through a loopback input", "audio test")
 	add("audio.close", "Release the native device", "audio close")
 	add("audio.status", "Read device, dropouts, playhead and meters", "audio status")

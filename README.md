@@ -183,6 +183,19 @@ noisemachine vocal reset --clip c1
 
 Use the note ID returned by detection. Split and merge adjust boundaries without another analysis pass. Merge keeps the first note’s pitch settings. These controls are for solo lines. Very large shifts, breaths, overlapping voices and extreme vibrato can produce artifacts.
 
+**Layer vocals**
+
+**Add harmony** builds a separate track two scale steps above the detected line. Set the project key and scale first. A chromatic scale gives whole tones. **Add double** creates a lower-level copy delayed by 18 ms and detuned by −7 cents. Both use the original asset. For an uncomped take with a matching guide, detect notes on both clips and choose **Align onsets**. It pairs notes in order, requires equal note counts and moves onsets without stretching note endings. Align before warping or stretching.
+
+In an audio track’s **Effects**, choose a vocal chain and click **Append vocal chain**. The inserts are editable and undo together. Listen for clipping with your own recording and adjust levels as needed.
+
+```sh
+noisemachine vocal harmony --clip c1 --steps 2
+noisemachine vocal double --clip c1 --delay 18 --cents -7
+noisemachine vocal align --clip c3 --guide c1 --strength 0.8
+noisemachine vocal chain --track t1 --name pop
+```
+
 **Warp and combine takes**
 
 In **Warp markers**, enter source seconds and a destination beat measured from the clip start, for example `0.5=1.25, 1.2=2`. The clip edges stay fixed. Both coordinates must increase. Clear the field before trimming or splitting. A small smoothing window at each join can soften sharp transients.

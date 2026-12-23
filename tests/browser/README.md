@@ -91,3 +91,4 @@ pactl unload-module "$module"
 Run `NM=/tmp/nm node transform.mjs` from this directory to compare Inspector and CLI pitch, duration and formant edits. This test creates its own tone and checks trim, split, undo, redo, reload and matching exports.
 Pass `--comp` to that test to compare Inspector and CLI warp and take-section edits.
 Run `NM=/tmp/nm node vocal.mjs` for source pitch, detection, split and merge, note editing, snap, reload, matching renders and reset.
+The vocal test also adds a harmony, a double, onset alignment and the pop insert chain.

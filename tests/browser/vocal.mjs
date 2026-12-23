@@ -53,11 +53,21 @@ try {
   await view(page, 'arrange');
   await selectInspector(page, 'clip', 'c1');
   await click(page, '#inspector summary', 'Vocal notes');
+  await action('Add harmony');
+  await action('Add double');
+  assert.equal((await state(page)).tracks.length, 3);
+  await stepType(page, 'Shift (s)', await field(page, 'Shift (s)'), .03);
+  await action('Align onsets');
+  assert.equal((await state(page)).tracks[0].clips[0].pitchEdits[0].shift || 0, 0);
   await action('Clear vocal edits');
   assert.ok(!(await state(page)).tracks[0].clips[0].pitchEdits?.length);
+  await selectInspector(page, 'track', 't1');
+  await page.select('[aria-label="Vocal chain"]', 'pop');
+  await action('Append vocal chain');
+  assert.equal((await state(page)).tracks[0].inserts.length, 5);
   assert.deepEqual(errors, []);
 } finally {
   await b.close();
   await srv.stop();
 }
-console.log('Vocal detection, curve, split, merge, edit, snap, reload, export and reset passed.');
+console.log('Vocal detection, curve, split, merge, edit, snap, reload, export reset, harmony, double, align and chain passed.');
