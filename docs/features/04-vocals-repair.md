@@ -10,7 +10,7 @@
 | Generated harmonies in key | LSP, Guitarix | have | harmoniser insert and scale-step tracks |
 | Doubler and thickener | Calf, x42 | have | delayed, detuned double |
 | Align vocal onsets | Noise Machine | partial | ordered one-to-one note matching |
-| Vocoder | Surge XT, Calf | left |  |
+| Vocoder | Surge XT, Calf | have | eight bands, optional key input |
 | One-click vocal chains | (all) | have | 14 editable chains |
 | De-esser | Calf, LSP | have |  |
 | Breath control | LSP gate | have |  |

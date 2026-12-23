@@ -110,3 +110,14 @@ Run `NM=/tmp/nm node tests/browser/copies.mjs` for named snapshots, a project co
 Run `NM=/tmp/nm node tests/browser/score.mjs` to start a band song, preview the staff, compare MusicXML, export LilyPond and check LRC and SRT timings.
 
 Run `NM=/tmp/nm node tests/browser/instruments.mjs` for synthetic FM voice import, preset selection and audio analysis.
+
+### Finish the two songs
+
+After demo A, demo B and compare have passed, use these same two project folders in that order. The runner works on fresh copies. It requires FFmpeg and FFprobe alongside the browser harness.
+
+```sh
+export NM=/tmp/nm
+node tests/browser/finish.mjs /tmp/demo-a /tmp/demo-b
+```
+
+The browser uses the Inspector and Library forms to change the lead to Wave synth and add D minor and A minor seventh chords. It detects and tunes the overdub, adds a harmony, applies the pop chain and runs Auto master. The CLI performs the same edits. Both paths set a title, artist and PNG cover before rendering WAV, FLAC, MP3 and dry and processed stems. The script reopens each song from the CLI, compares mix bytes, decodes the six mixes to check each sample and checks tags, cover presence, integrated loudness and true peaks. This is an extension of the original demos. Keep heavy builds and other audio tests away from microphone capture and CPU benchmarks.

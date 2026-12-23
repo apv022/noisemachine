@@ -9,7 +9,7 @@
 | Archive a project to one file | Ardour | have | project.archive and project.unpack, ZIP with asset hashes |
 | Clean up unused audio | Ardour | left |  |
 | Own desktop window, menu entry, icon | all | partial | Chromium app mode, menu installer and icon. GTK fallback and real desktop checks pending |
-| Guided path from hum to finished file | (Noise Machine) | partial | stops at mix |
+| Guided path from hum to finished file | (Noise Machine) | partial | Guided WAV export, use full editor for mastering and tags |
 | Command palette, shortcuts list | Ardour | partial | shortcuts and 52 manifest-driven forms under Library → Advanced commands |
 | Every action from the command line | (Noise Machine) | have |  |
 | Playback starts at once on long songs | all | partial | native stream available, long-song startup benchmark pending |
@@ -17,4 +17,4 @@
 | MIDI learn for knobs | LMMS, Ardour | left |  |
 | Themes, light and dark, zoom | LMMS, Ardour | partial | dark |
 | Autosave and crash recovery | all | have |  |
-| Builds and runs on a clean Ubuntu | all | have |  |
+| Builds and runs on a clean Ubuntu | all | have | Ubuntu 24.04 container, Go 1.27.5, gcc, g++ and libc6-dev, CLI transcription, mastering and three formats |

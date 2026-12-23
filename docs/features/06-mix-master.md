@@ -5,7 +5,7 @@
 | Gain, pan, mute, solo, meters, sends, buses, master | Ardour | have |  |
 | Insert order, bypass, wet/dry, A/B | Ardour | have |  |
 | Delay compensation | Ardour | have |  |
-| Real-time fader and knob moves while playing | Ardour | left | half written on wip/live |
+| Real-time fader and knob moves while playing | Ardour | partial | committed edits reach the native player. Continuous drag preview remains open |
 | VCA groups and mixer groups | Ardour | have | Mixer → Groups and scenes, VCA gain, mute and solo |
 | Polarity, input trim, stereo pan modes per channel | Ardour | partial | trim, width and polarity in track Inspector, no pan modes |
 | Pre-fader and post-fader sends | Ardour | have |  |

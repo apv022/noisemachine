@@ -9,7 +9,7 @@
 | Tempo and beat detection from audio | Audacity, Ardour | partial | median attack spacing and onset times |
 | Tap tempo | Ardour, LMMS, Hydrogen | left |  |
 | Key detection | Audacity (Vamp) | partial | global major or minor estimate |
-| Tuner | Guitarix, x42 | left | analysis detector available, no tuner control |
+| Tuner | Guitarix, x42 | partial | asset.tuner and Tune meter on recorded notes. No live display |
 | Live play from a MIDI keyboard with sound | Ardour, LMMS | have | Web MIDI to armed instruments with live output |
 | Live play from the computer keyboard | LMMS, Hydrogen | left |  |
 | Real-time MIDI recording, overdub, replace, count-in | Ardour, LMMS, Hydrogen | partial | count-in and layered clips, no replace mode |

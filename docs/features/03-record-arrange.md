@@ -23,11 +23,11 @@
 | Remove DC offset, invert, swap channels, mono/stereo | Audacity | have | clip.set and Inspector |
 | Time stretch keeping pitch | Ardour, Audacity | have | Duration ratio in Inspector, forward audio |
 | Pitch shift keeping time, with formants | Audacity, Ardour | have | Pitch only and Formant, vocal mode for solo voices |
-| Transient detection and split at transients | Ardour | left |  |
+| Transient detection and split at transients | Ardour | partial | asset.music reports attacks, no split |
 | Warp markers and quantise audio | Ardour (stretch) | partial | warp.set and isolated hits, no automatic quantise |
 | Tempo map, ramps, time-signature changes | Ardour | partial | ramps and time-signature changes work in the engine, no command or screen |
 | Markers, sections, section duplicate | Ardour | have |  |
-| Insert or cut time across the song | Ardour, Audacity | left |  |
+| Insert or cut time across the song | Ardour, Audacity | have | time.ripple and Arrange → Ripple |
 | Track groups, folders, colours, reorder | Ardour | partial | no groups |
 | Lock and hide tracks | Ardour | left |  |
 | Generators: tone, noise, chirp, DTMF, silence, rhythm | Audacity | have | clip.generate, beat clicks and riser |

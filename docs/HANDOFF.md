@@ -4,7 +4,9 @@ Written 22 December 2026, when the build moved from Claude to Codex. Everything 
 
 ## Start here
 
-Run [Set up](#set-up) on a fresh clone.
+Run [Set up](#set-up) on a fresh clone. For a quick agent check use [Headless song acceptance](#headless-song-acceptance). For the two complete songs use [Final song checks](#final-song-checks). All seven saved branches have been integrated. The branch table and merge order below are historical.
+
+**Next work.** Item 9 still needs a common loudness comparison across the whole preset library. Item 10 needs additional model architectures, reference checks and presets. Follow the [lane limits](handoff/lanes.md) and [feature rows](features/README.md) for the remaining analysis and screen work. Test microphone, sound card and keyboard on APV's laptop only. Do not deploy Pages or publish binaries as part of verification.
 
 ### Studio status
 
@@ -38,8 +40,37 @@ Item 12. Library → Advanced commands adds manifest-driven forms for 52 operati
 
 Item 13. See the [README](../README.md) for desktop, install and doctor. Chromium on Xvfb opened a disposable song, accepted CLI project.info, then Ctrl-W closed the window and server. Tested install only under a temporary XDG_DATA_HOME. No GTK/WebKit host, physical desktop or default menu verification.
 
-The binary now links the vendored LAME encoder. Review docs/DISTRIBUTION.md before any distribution. Grow the screens in parallel with the live work. The original merge list put live last, but the ranked list requires the player before the recording work. The original branch inventory and merge instructions below describe the December 22 starting point. See the feature matrix for current availability.
+The binary links the vendored LAME encoder. Review [distribution requirements](DISTRIBUTION.md) before any distribution.
 
+### Final song checks
+
+On December 23 the Debian run passed vet, formatting, Go tests, virtual capture, layout, projects, move-hit, 17 smoke checks and 80 browser/CLI comparisons. All 12 baseline demo B WAVs matched. The current [matrix](coverage.md) covers 221 commands. A UI binding alone does not certify full execution coverage.
+
+The initial fake microphone run during the Ubuntu build and multiple exports measured an incorrect Guided input and 78.8 ms worst hook onset error. Rerunning separately without changing thresholds measured 429.99 Hz before correction, 439.81 Hz after, and 29.7 ms worst relative hook error (40 ms limit).
+
+After browser setup run from the repository root with fresh output folders. The finishing step requires FFmpeg and FFprobe.
+
+```sh
+export NM=/tmp/nm
+go build -o "$NM" ./cmd/noisemachine
+base="$(mktemp -d)"
+scripts/demo-b.sh "$base/b"
+cd tests/browser
+node demo-a.mjs "$base/a"
+node compare.mjs "$base/a" "$base/b"
+node finish.mjs "$base/a" "$base/b"
+```
+
+The last test prints the root containing ui and cli project copies. It switches the lead to Wave synth, writes Dm and Am7, detects and snaps the overdub, adds harmony and a pop chain, masters to streaming, sets title, artist and PNG art, and exports mixes plus dry and processed stems. All six decoded mixes were finite and below full scale. FFprobe found the tags and cover. Reopening and re-exporting gave identical mix bytes within each path. The two finished WAVs differed by 0.003 LU.
+
+| Path | Format | LUFS | dBTP |
+|---|---|---:|---:|
+| Browser | WAV, FLAC | −14.005 | −1.64 |
+| CLI | WAV, FLAC | −14.008 | −1.72 |
+| Browser | MP3 | −14.193 | −2.18 |
+| CLI | MP3 | −14.195 | −2.27 |
+
+The browser uses a synthetic microphone. The final 60-second native audio stress check used a separate 20-track fixture. At 256 frames, 300 edits added no underruns after warmup. The largest absolute offset in five virtual loopback clicks was 10 frames (0.208 ms at 48 kHz). Neither test demonstrates real-world monitoring latency or sound quality.
 
 ### Headless song acceptance
 
@@ -52,21 +83,25 @@ go build -o /tmp/nm ./cmd/noisemachine
 NM=/tmp/nm python3 scripts/agent-check.py
 ```
 
-The script prints the new project path first. It uses the command manifest and checks required and allowed argument names against the public schemas. It uses the CLI's stdin adapter for the CC0 hum, reads IDs from state.get, raises one note two semitones, detects and snaps the vocal, adds delay, duplicates a section, mixes, pans and masters. It verifies a tag change and undo before exporting. No project file edits or browser interaction. On Debian 13 the first run through all checks exercised 15 schemas. FFprobe read Night tram by Lantern from all three mixes and FFmpeg measured −14.0 LUFS and −6.4 dBTP for WAV, FLAC and MP3.
+The script prints the new project path first. It uses the command manifest and checks required and allowed argument names against the public schemas. It uses the CLI's stdin adapter for the CC0 hum, reads IDs from state.get, raises one note two semitones, detects and snaps the vocal, adds delay, duplicates a section, mixes, pans and masters. It verifies a tag change and undo before exporting. No project file edits or browser interaction. On Debian 13 the latest run discovered 221 commands and exercised 15 schemas. FFprobe read Night tram by Lantern from all three mixes and FFmpeg measured −14.0 LUFS and −6.4 dBTP for WAV, FLAC and MP3.
 
 Browser microphone permission, Web MIDI device selection, view navigation and local browser monitoring depend on the browser. Headless callers can supply WAV on stdin, use record.capture or the native transport and send live.note. Native monitoring uses the server machine. See [coverage](coverage.md) for CLI/API-only routes and tested equivalences. An empty evidence cell means the generator has no corresponding run, even when a separate feature test exists.
+
+### Ubuntu 24.04 container
+
+A fresh ubuntu:24.04 image with Go 1.27.5 mounted read-only and gcc, g++, libc6-dev installed built the CLI with GOPROXY=off, GOSUMDB=off and GOFLAGS=-buildvcs=false. The CLI transcribed the hum, mastered the song, set tags and exported WAV, FLAC and MP3 before Python or FFmpeg was installed. The first concurrent suite run during exports measured 9.6% CPU for convolution against the 6% test limit. A fresh container with `go test -p 1 ./...` passed the suite with unchanged limits. Python 3 was installed afterwards for demo B. All 12 generated WAVs matched the baseline hashes. The browser, FFmpeg, Xvfb and virtual PulseAudio checks ran separately on Debian. A real Ubuntu laptop remains untested.
 
 ### Latest verification
 
 On disposable copies of both demo songs, `master auto` followed by an ordinary WAV export measured −14.0 LUFS and −4.6 dB true peak independently with FFmpeg ebur128. The browser test in tests/browser/master.mjs matches a −16 LUFS generated reference, then reaches −14 LUFS and verifies the result via CLI. The effects are editable and undoable. A reference match uses two broad shelves and a limiter. It does not match detailed spectra or dynamics.
 
-The seven saved lanes are integrated. Space was squashed to leave out an old executable. The browser and CLI tests cover the new editing paths on Linux with generated signals. Per-note snap took a 430 Hz tone to 439.78 Hz. A separate full-clip correction test at 61 seconds measured 439.80 Hz. The 14 vocal chains rendered the synthetic singer without clipping. These are signal checks. Listen on a real system before judging the sound. No physical devices, clean Ubuntu installation or desktop packaging have been verified.
+The seven saved lanes are integrated. Space was squashed to leave out an old executable. The browser and CLI tests cover the new editing paths on Linux with generated signals. Per-note snap took a 430 Hz tone to 439.78 Hz. A separate full-clip correction test at 61 seconds measured 439.80 Hz. The 14 vocal chains rendered the synthetic singer without clipping. These are signal checks. Listen on a real system before judging the sound. A clean Ubuntu container and Xvfb were tested separately. Physical devices and a real Ubuntu desktop remain unverified.
 
 ### Integration checks
 
 Go 1.27.5 on Debian 13, with the repository's pinned headless Chromium and PulseAudio. After each of the first four merges, I ran vet, gofmt, Go tests, capture-check, the five setup browser scripts, UI/CLI equivalence and both demos with compare. Each time, all 12 WAV files under the CLI demo's renders directory matched the a396eb1 build byte for byte. Run the timing-sensitive tests away from other heavy jobs. During setup, concurrent runs exceeded the large-song edit and fake microphone tolerances. The same checks passed with less contention and unchanged thresholds.
 
-Additional CLI checks used an Am7 chord converted to an arpeggio, both new synths and a comp2/truepeak chain. Undoing both inserts restored the exact original mix. A clean Ubuntu install and physical devices remain unverified.
+Additional CLI checks used an Am7 chord converted to an arpeggio, both new synths and a comp2/truepeak chain. Undoing both inserts restored the exact original mix. The later Ubuntu container run covers the CLI. Physical devices remain unverified.
 
 ### Where audio runs
 
