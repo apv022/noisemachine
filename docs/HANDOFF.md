@@ -87,6 +87,10 @@ The script prints the new project path first. It uses the command manifest and c
 
 Browser microphone permission, Web MIDI device selection, view navigation and local browser monitoring depend on the browser. Headless callers can supply WAV on stdin, use record.capture or the native transport and send live.note. Native monitoring uses the server machine. See [coverage](coverage.md) for CLI/API-only routes and tested equivalences. An empty evidence cell means the generator has no corresponding run, even when a separate feature test exists.
 
+### Open studio and CLI acceptance
+
+With a test Chromium and ffprobe, run `NM=/tmp/nm node tests/browser/open-song.mjs`. The test imports the CC0 hum, opens Arrange, checks server-only audio status, adds a bass track and notes through the CLI without --local, waits for the clip to appear without refreshing and exports stereo PCM. Undo in the browser removes the clip and changes the rendered WAV, then removes the track and restores both original tracks. The dry SHA-256 stayed 62bdc400d8449c2fd2e60de1f8c358bc33a959ecf6287c530413bc46bd1a97a8. Backed WAV SHA-256 was 41e36a3c94135b09f8a7290ca3794b11d8cc5b234ebb9853211b0b9f0015c966. The isolated environment has no installed Raygent or scoped Coder route. Verify that separate integration on the user's machine.
+
 ### Ubuntu 24.04 container
 
 A fresh ubuntu:24.04 image with Go 1.27.5 mounted read-only and gcc, g++, libc6-dev installed built the CLI with GOPROXY=off, GOSUMDB=off and GOFLAGS=-buildvcs=false. The CLI transcribed the hum, mastered the song, set tags and exported WAV, FLAC and MP3 before Python or FFmpeg was installed. The first concurrent suite run during exports measured 9.6% CPU for convolution against the 6% test limit. A fresh container with `go test -p 1 ./...` passed the suite with unchanged limits. Python 3 was installed afterwards for demo B. All 12 generated WAVs matched the baseline hashes. The browser, FFmpeg, Xvfb and virtual PulseAudio checks ran separately on Debian. A real Ubuntu laptop remains untested.
@@ -214,7 +218,7 @@ The existing Mixer and transport now have optional native playback, live meters 
 4. Device panels generated from the catalog, with visible and advanced parameters, and special widgets where a slider is wrong: EQ curve, compressor curve with gain reduction, drawn curves, step patterns, modulation matrix, wavetable view, drum pads, amp face.
 5. Vocal editor: pitch blobs over the waveform, drag to retune, snap, drift and vibrato handles, take lanes for comping.
 6. Mixer with effect slots, sends, groups and meters. Master page with loudness, spectrum, reference compare and the style buttons. Export page with formats, tags, cover and checks.
-7. Extend Guided mode through mastering, tags and export, so a first song never needs the full editor.
+7. Guided → Finish now calls master.auto, tags.set and render.export. Save title and artist before downloading WAV, FLAC and MP3. Quick WAV is still available. tests/browser/guided.mjs covers both paths including dry audio integrity.
 
 Rules: every control calls `act('<ui-id>', '<command>', …)`, and the command lists that id in `UI`. `go test ./web` checks both directions.
 

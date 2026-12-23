@@ -9,9 +9,9 @@
 | Archive a project to one file | Ardour | have | project.archive and project.unpack, ZIP with asset hashes |
 | Clean up unused audio | Ardour | left |  |
 | Own desktop window, menu entry, icon | all | partial | Chromium app mode, menu installer and icon. GTK fallback and real desktop checks pending |
-| Guided path from hum to finished file | (Noise Machine) | partial | Guided WAV export, use full editor for mastering and tags |
+| Guided path from hum to finished file | (Noise Machine) | have | Guided Finish offers streaming master, title, artist and WAV, FLAC and MP3 |
 | Command palette, shortcuts list | Ardour | partial | shortcuts and 52 manifest-driven forms under Library → Advanced commands |
-| Every action from the command line | (Noise Machine) | have |  |
+| Every action from the command line | (Noise Machine) | have | Project operations via manifest. open-song.mjs checks server-backed CLI edits and browser undo. Browser capture and local display interactions are client-specific |
 | Playback starts at once on long songs | all | partial | native stream available, long-song startup benchmark pending |
 | Edits stay fast on large songs | all | have | 480-clip engine regression test and browser smoke test |
 | MIDI learn for knobs | LMMS, Ardour | left |  |

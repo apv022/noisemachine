@@ -126,6 +126,16 @@ with wave.open('${root}/voice.wav','wb') as f:
   await hit('Export song WAV');
   await wait('Download WAV');
   await hear('Play export');
+  await hit('Master for streaming');
+  await wait('Last master');
+  await page.type('#v-guided [aria-label="Artist"]', 'Test singer');
+  await hit('Save credits');
+  await wait('Saved credits · First song / Test singer');
+  await hit('Export WAV, FLAC and MP3');
+  await wait('Download MP3');
+  await wait('Download FLAC');
+  assert.equal((await state(page)).tags.artist, 'Test singer');
+  assert.deepEqual(original,fs.readFileSync(path.join(song,p.assets[0].file)));
   await shot('finish');
   assert.deepEqual(br.errors,[]);
   console.log(execFileSync('python3',['-c',`

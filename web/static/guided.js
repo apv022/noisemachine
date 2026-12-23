@@ -12,7 +12,7 @@ const steps = [
   ['Voice', 'Sing over your song', 'Write your words here and use headphones so the backing stays out of the microphone.'],
   ['Tune', 'Steady a solo voice', 'Correction nudges confident sustained notes toward the nearest pitch without changing the timing.'],
   ['Mix', 'Make room for each part', 'A track is one layer of your song. Lower a loud layer to hear the quieter ones.'],
-  ['Finish', 'Take your song with you', 'Edits save on this computer. Export a WAV to play the song outside Noise Machine.'],
+  ['Finish', 'Take your song with you', 'Edits save on this computer. Master for streaming, add credits and download the mix. You can also skip straight to WAV.'],
 ];
 let rec, timer, busy = false, tutorial = false, draft, hookID, voiceID, output;
 export const recording = () => !!rec;
@@ -195,17 +195,38 @@ function mix() {
         button('Settings', () => { setView('mixer'); trackSettings(t.id); }));
     })];
 }
+let masterResult, credits;
 function finish() {
-  return [hint('Saved locally · revision ' + S.p.revision + '. Reopen this project by serving the same project folder again.'),
-    row(button('Reload saved song', () => {
+  const tags = S.p.tags || {};
+  const entry = (name, label, fallback) => h('label.ui-field', null, label, h('input.ui-input', {
+    'aria-label': label, value: credits?.[name] ?? tags[name] ?? fallback,
+    oninput: e => { credits = { ...credits, [name]: e.target.value }; },
+  }));
+  const title = entry('title', 'Song title', S.p.name);
+  const artist = entry('artist', 'Artist', '');
+  async function render(formats) {
+    if (credits) return toast('Save your credits first.');
+    const r = await run(() => act('export:render', 'render.export', { name: 'song-' + Date.now(), bits: 24, rate: 48000, formats }));
+    if (r) { output = r.result.files.filter(f => f.kind === 'mix'); redraw(); }
+  }
+  return [hint('Optional · Aim for −14 LUFS. Adds a limiter. Use Undo before trying another master.'),
+    row(button('Master for streaming', async () => {
+      const r = await run(() => act('master:auto', 'master.auto', { target: 'streaming' }));
+      if (r) { masterResult = r.result.after.stats; redraw(); }
+    }), masterResult && hint('Last master · ' + masterResult.lufsIntegrated.toFixed(1) + ' LUFS · ' + masterResult.truePeakDbfs.toFixed(1) + ' dBTP')),
+    row(title, artist, button('Save credits', async () => {
+      const r = await run(() => act('tags:set', 'tags.set', { title: title.lastChild.value, artist: artist.lastChild.value }));
+      if (r) { credits = undefined; redraw(); }
+    })),
+    hint(credits ? 'Save your credits before exporting or reloading.' : 'Saved credits · ' + [tags.title, tags.artist].filter(Boolean).join(' / ')),
+    row(button('Export song WAV', () => render('wav')), button('Export WAV, FLAC and MP3', () => render('wav,flac,mp3'), true)),
+    output?.length && row(button('Play export', async () => { await unlockAudio(); await audio.playFile({ file: output[0].path }); }),
+      output.map(f => h('a.ui-button', { href: fileURL(f.path, true) }, 'Download ' + f.path.split('.').pop().toUpperCase()))),
+    row(hint('Saved locally · revision ' + S.p.revision), button('Reload saved song', () => {
+      if (credits) return toast('Save the credits before reloading.');
       if (draft !== undefined && draft !== (S.p.lyrics || '')) return toast('Save the words in Voice before reloading.');
       location.reload();
-    }), button('Export song WAV', async () => {
-      const r = await run(() => act('export:render', 'render.export', { name: 'song-' + Date.now(), bits: 24, rate: 48000 }));
-      if (r) { output = r.result.files.find(f => f.kind === 'mix'); redraw(); }
-    }, true)),
-    output && row(button('Play export', async () => { await unlockAudio(); await audio.playFile({ file: output.path }); }),
-      h('a.ui-button', { href: fileURL(output.path, true) }, 'Download WAV'), hint(output.path))];
+    }))];
 }
 export function renderGuided(pane) {
   clear(pane);
