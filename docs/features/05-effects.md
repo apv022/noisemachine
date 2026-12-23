@@ -3,7 +3,7 @@
 | Feature | Reference | Status | Notes |
 |---|---|---|---|
 | EQ, five fixed bands | all | have |  |
-| Parametric EQ, eight free bands, mid/side, spectrum | LSP, x42 fil4 | partial | no spectrum yet |
+| Parametric EQ, eight free bands, mid/side, spectrum | LSP, x42 fil4 | partial | Inspector plots static channel curves via fx.response, spectrum history in Master, no real-time analyzer |
 | Graphic EQ | LSP, Audacity | have |  |
 | Dynamic EQ | LSP | have |  |
 | Tilt EQ, Pultec-style EQ, bass enhancer | Calf, LMMS BassBooster | have |  |

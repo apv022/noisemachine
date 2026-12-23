@@ -255,6 +255,7 @@ function effectsPanel(t, focusFx) {
       h('div.nm-row', null,
         h('label.nm-inline', null, 'Dry/wet ', h('input.ui-range', { type: 'range', min: 0, max: 1, step: 0.01, value: fx.mix, 'aria-label': 'Dry/wet', onchange: e => run(() => act('fx:mix', 'fx.set', { effect: fx.id, mix: parseFloat(e.target.value) })) })),
         searchPresets(fx.type, presetSel), presetSel),
+      responsePlot(fx),
       def ? paramGroup(def.params, fx.params || {}, (name, value) => run(() => act('fx:knob', 'fx.param', { effect: fx.id, param: name, value })), 'f' + fx.id, t.id, 'fx/' + fx.id + '/') : null,
       h('div.nm-row', null,
         h('button.ui-button', { 'data-size': 'sm', disabled: i === 0, 'aria-label': 'Move effect earlier', onclick: () => run(() => act('fx:drag-reorder', 'fx.move', { effect: fx.id, index: i - 1 })) }, '↑'),
@@ -624,4 +625,40 @@ function scoreControls(t) {
     ['musicxml', 'ly'].map(format => h('button.ui-button', { onclick: () =>
       run(() => act('score:export', 'score.export', { track: t.id, name: name.value, format }), 'Wrote score to renders/') },
     format === 'ly' ? 'LilyPond' : 'MusicXML')));
+}
+
+// A static wet curve, computed from the same coefficients as the renderer.
+function responsePlot(fx) {
+  if (!['eq','filter','parameq','graphiceq','matcheq','tilteq','passiveeq','dyneq','compressor'].includes(fx.type)) return null;
+  const comp = fx.type === 'compressor';
+  const canvas = h('canvas', { width:290, height:114, 'aria-label':comp?'Compressor transfer':'EQ frequency response', style:{ maxWidth:'100%' } });
+  const readout = h('output.ui-hint');
+  const channel = h('select.ui-select', { 'aria-label':'EQ channel', onchange:draw },
+    ['Mid','Side','Left','Right'].map(label=>h('option',null,label)));
+  const point = h('input.ui-range', { 'aria-label':'Inspect curve', type:'range', min:0, max:comp?60:180, value:comp?48:102, oninput:draw });
+  const box = h('div', null, h('p.ui-hint',null,comp?'Steady input → output, including makeup':'Static wet response · 20 Hz to 20 kHz'),
+    canvas, h('div.nm-row', null, !comp && channel, point), readout);
+  let result;
+  function draw() {
+    if (!result) return;
+    const g = canvas.getContext('2d');
+    const i = Number(point.value);
+    const curve = result.db[comp?'Output':channel.value];
+    const x = j => 1 + 288*j/(curve.length-1);
+    const y = db => 112 - 110*(comp?(db+60)/90:(db+30)/60);
+    g.clearRect(0,0,290,114);
+    g.strokeStyle = getComputedStyle(box).color;
+    g.globalAlpha = .4;
+    g.beginPath();
+    g.moveTo(1,y(comp?-60:0));g.lineTo(289,y(0));
+    g.moveTo(x(i),0);g.lineTo(x(i),114);g.stroke();
+    g.globalAlpha = 1;
+    g.strokeStyle = getComputedStyle(box).getPropertyValue('--ui-accent');
+    g.beginPath();
+    curve.forEach((value,j)=>g.lineTo(x(j),y(value)));
+    g.stroke();
+    readout.value = Math.round(result.x[i])+' '+result.axis+' → '+curve[i].toFixed(2)+' dB'+(comp?'FS':'');
+  }
+  query('fx:response','fx.response',{effect:fx.id}).then(r=>{ result=r.result; draw(); }).catch(e=>{readout.value=e.message;});
+  return box;
 }

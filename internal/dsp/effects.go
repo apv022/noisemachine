@@ -778,3 +778,8 @@ func (u *Utility) Process(l, r []float32) {
 }
 
 func (u *Utility) Tail() float64 { return 0 }
+
+// StaticOutput returns the settled output in dB for a steady RMS level in dB.
+func (c *Compressor) StaticOutput(input float64) float64 {
+	return input + c.gainComputer(input) + c.makeup
+}

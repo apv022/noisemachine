@@ -48,6 +48,11 @@ try {
     await step(page, type, () => page.select('#inspector [aria-label="Add effect"]', type));
     assert.equal((await state(page)).tracks[0].inserts.at(-1).type, type);
   }
+  await selectInspector(page, 'track', 't2');
+  for (const type of ['eq','compressor']) {
+    await step(page, type, () => page.select('#inspector [aria-label="Add effect"]', type));
+    await page.waitForFunction(type => [...document.querySelectorAll('#inspector output.ui-hint')].some(el=>el.value.includes(type==='eq'?' Hz →':' dBFS →')), {}, type);
+  }
   await view(page, 'library');
   await page.waitForFunction(() => [...document.querySelectorAll('button')].some(x => x.textContent === 'Tune meter'));
   await page.evaluate(() => [...document.querySelectorAll('button')].find(x => x.textContent === 'Tune meter').click());
