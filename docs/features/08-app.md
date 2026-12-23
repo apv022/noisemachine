@@ -4,7 +4,7 @@
 |---|---|---|---|
 | Undo and redo of everything, saved history | all | have |  |
 | Projects list, recent, rename | all | have |  |
-| Song templates (beat, vocal, band, lo-fi and others) | Ardour, LMMS | left |  |
+| Song templates (beat, vocal, band, lo-fi and others) | Ardour, LMMS | have | four playable starters in Library |
 | Snapshots and save as | Ardour | have | Library, snapshot.save/restore/remove and project.save-as |
 | Archive a project to one file | Ardour | have | project.archive and project.unpack, ZIP with asset hashes |
 | Clean up unused audio | Ardour | left |  |

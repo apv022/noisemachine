@@ -108,6 +108,7 @@ function trackPanel(t, focusFx) {
       h('button.ui-button', { 'data-size': 'sm', 'data-variant': 'quiet', 'data-tone': 'danger', onclick: () => { if (confirm(`Remove track “${t.name}”? Undo brings it back; recorded audio files stay in assets/.`)) { select(null, null); run(() => act('tracks:remove', 'track.remove', { ids: t.id })); } } }, 'Remove')));
   }
 
+  if (t.kind === 'instrument') wrap.append(scoreControls(t));
   wrap.append(h('details#channel-input', null, h('summary', null, 'Trim and stereo width'),
     field('Input trim dB', h('input.ui-input', { type: 'number', min: -40, max: 40, step: .1, value: t.trim || 0, onchange: e => run(() => act('track:trim', 'track.set', { track: t.id, trim: num(e.target) })) })),
     field('Width', h('input.ui-input', { type: 'number', min: 0, max: 2, step: .01, value: t.width ?? 1, onchange: e => run(() => act('track:width', 'track.set', { track: t.id, width: num(e.target) })) })),
@@ -509,4 +510,59 @@ function generator(t) {
     h('button.ui-button', { onclick: () => run(() => act('track:generate', 'clip.generate', {
       track: t.id, type: kind.value, start: num(start), length: num(length), hz: num(hz), endHz: num(endHz), level: num(level), digits: digits.value,
     })) }, 'Generate clip'));
+}
+
+function scoreControls(t) {
+  async function preview() {
+    const res = await run(() => act('score:view', 'score.view', { track: t.id }));
+    if (!res) return;
+    const s = res.result;
+    const page = h('div.nm-card');
+    const draw = (tag, attrs, text) => {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, String(value));
+      if (text) el.textContent = text;
+      return el;
+    };
+    const barWidth = 270;
+    const svg = draw('svg', { width: 860, height: 170 * Math.ceil(Math.min(s.Bars, 64) / 3), role: 'img', 'aria-label': t.name + ' treble staff' });
+    const line = (x1, y1, x2, y2) => svg.append(draw('line', { x1, y1, x2, y2, stroke: 'currentColor' }));
+    const label = (x, y, text) => svg.append(draw('text', { x, y, fill: 'currentColor', 'font-size': 13 }, text));
+    for (let i = 0; i < Math.min(s.Bars, 64); i++) {
+      const x = 25 + i % 3 * barWidth, y = 62 + Math.floor(i / 3) * 170;
+      for (let j = 0; j < 5; j++) line(x, y + j * 10, x + barWidth, y + j * 10);
+      line(x, y, x, y + 40);
+      line(x + barWidth, y, x + barWidth, y + 40);
+      label(x + 2, y - 42, String(i + 1));
+    }
+    for (const n of s.Notes) {
+      const bar = Math.floor(n.Start / s.Bar);
+      if (bar >= 64) break;
+      const x = 42 + bar % 3 * barWidth + n.Start % s.Bar / s.Bar * (barWidth - 22);
+      const base = 102 + Math.floor(bar / 3) * 170;
+      const pitch = n.Pitch % 12;
+      const step = (Math.floor(n.Pitch / 12) - 5) * 7 + [0,0,1,1,2,3,3,4,4,5,5,6][pitch] - 2;
+      const y = base - step * 5;
+      for (let i = -2; i >= step; i -= 2) line(x - 8, base - i * 5, x + 8, base - i * 5);
+      for (let i = 10; i <= step; i += 2) line(x - 8, base - i * 5, x + 8, base - i * 5);
+      if ([1,3,6,8,10].includes(pitch)) label(x - 15, y + 4, '♯');
+      svg.append(draw('ellipse', { cx: x, cy: y, rx: 5, ry: 4, fill: 'currentColor' }));
+      line(x + 5, y, x + 5, y - 22);
+      if (n.Lyric) label(x, base + 54, n.Lyric);
+    }
+    page.append(svg);
+    const dialog = h('dialog#score.ui-dialog', { 'aria-label': 'Score preview' },
+      h('button.ui-button', { onclick: () => dialog.close() }, 'Close'),
+      h('h2', null, s.Title + ' · ' + s.Num + '/' + s.Den),
+      h('p.ui-hint', null, 'Treble staff · pitch and onset preview, first 64 bars. Export for exact durations and ties.'), page);
+    dialog.onclose = () => dialog.remove();
+    document.body.append(dialog);
+    dialog.showModal();
+  }
+  const name = h('input.ui-input', { value: t.id, 'aria-label': 'Score file name' });
+  return h('details#score-tools', null, h('summary', null, 'Score'),
+    h('button.ui-button', { onclick: preview }, 'View score'), name,
+    ['musicxml', 'ly'].map(format => h('button.ui-button', { onclick: () =>
+      run(() => act('score:export', 'score.export', { track: t.id, name: name.value, format }), 'Wrote score to renders/') },
+    format === 'ly' ? 'LilyPond' : 'MusicXML')));
 }

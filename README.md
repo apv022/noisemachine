@@ -427,3 +427,7 @@ noisemachine -C "$song" project archive --name session
 noisemachine -C "$song" project unpack --archive session.zip --name reopened
 noisemachine -C "$song/renders/reopened" snapshot restore --name First
 ```
+
+### Start a song and export notation
+
+In an empty project open Library and pick a four-bar starter. Select an instrument track in Arrange and expand **Score** in Inspector. The treble staff previews pitch and onset for the first 64 bars. MusicXML and LilyPond files use the expanded MIDI events, one instrument and a constant time signature. MusicXML includes note lyrics. Files are written to `renders/` with a fresh name. In **Export → Timed lyrics**, enter a starting beat and text per line, save and export LRC or SRT.

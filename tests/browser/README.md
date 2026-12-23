@@ -106,3 +106,5 @@ Run `NM=/tmp/nm node tests/browser/groups.mjs` for VCA membership, gain and mixe
 Run `NM=/tmp/nm node tests/browser/launcher.mjs` to exercise launcher rows, native null playback, arrangement return and undo.
 
 Run `NM=/tmp/nm node tests/browser/copies.mjs` for named snapshots, a project copy, a ZIP round trip and render parity.
+
+Run `NM=/tmp/nm node tests/browser/score.mjs` to start a band song, preview the staff, compare MusicXML, export LilyPond and check LRC and SRT timings.

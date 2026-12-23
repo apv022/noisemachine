@@ -91,6 +91,8 @@ Columns:
 | `live.control` | CLI/API only | — | — | — |
 | `live.note` | `midi:live-note` | — | — | — |
 | `loop.set` | `timeline:loop-region` `transport:loop` | yes: loop on (L) | `transport:loop` | — |
+| `lyrics.export` | `lyrics:export` | — | — | — |
+| `lyrics.set` | `lyrics:set` | — | — | — |
 | `marker.add` | `key:m` `timeline:add-marker` | yes: marker at playhead (M) | `key:m` `timeline:add-marker` | yes |
 | `marker.remove` | `timeline:remove-marker` | yes: remove marker | `timeline:remove-marker` | — |
 | `marker.set` | `timeline:edit-marker` | — | `timeline:edit-marker` | — |
@@ -148,6 +150,7 @@ Columns:
 | `project.info` | CLI/API only | — | — | yes |
 | `project.save-as` | `library:save-as` | — | — | — |
 | `project.set` | `guide:lyrics` `project:name` `settings:latency` `transport:key` `transport:scale` `transport:swing` `transport:tempo` `transport:timesig` | yes: tempo 100; swing 0.2; key E | `guide:lyrics` `settings:latency` `transport:key` `transport:scale` `transport:swing` `transport:tempo` | yes |
+| `project.template` | `library:template` | — | — | — |
 | `project.unpack` | `library:unpack` | — | — | — |
 | `punch.set` | CLI/API only | — | — | — |
 | `record.add-take` | `capture:keep-take` | — | `capture:keep-take` | yes |
@@ -166,6 +169,8 @@ Columns:
 | `scene.recall` | `scene:recall` | — | — | — |
 | `scene.remove` | `scene:remove` | — | — | — |
 | `scene.save` | `scene:save` | — | — | — |
+| `score.export` | `score:export` | — | — | — |
+| `score.view` | `score:view` | — | — | — |
 | `section.add` | `arrange:add-section` | yes: add section | `arrange:add-section` | yes |
 | `section.duplicate` | `arrange:duplicate-section` | — | `arrange:duplicate-section` | yes |
 | `section.remove` | `arrange:remove-section` | yes: remove section | `arrange:remove-section` | — |
@@ -217,6 +222,6 @@ Columns:
 | `zone.remove` | `sampler:zone-remove` | yes: remove sampler zone | `sampler:zone-remove` | — |
 | `zone.set` | `sampler:zone-edit` | yes: sampler zone gain −4 dB | `sampler:zone-edit` | — |
 
-**Totals:** 203 commands; 148 have UI controls; 78 were run through the UI in a browser test; 50 were checked UI-vs-CLI operation by operation; 28 ran in demo B; 63 were exercised both in the browser and from the CLI.
+**Totals:** 208 commands; 153 have UI controls; 78 were run through the UI in a browser test; 50 were checked UI-vs-CLI operation by operation; 28 ran in demo B; 63 were exercised both in the browser and from the CLI.
 
-**UI controls not yet driven by a browser test:** `asset.analyze`, `asset.remove`, `audio.close`, `audio.set`, `automation.set`, `chain.apply`, `chain.list`, `chain.remove`, `chain.save`, `clip.comp`, `clip.crossfade`, `clip.generate`, `clip.join`, `clip.normalize`, `device.list`, `group.add`, `group.remove`, `group.set`, `job.cancel`, `launcher.add`, `launcher.play`, `launcher.remove`, `launcher.write`, `live.note`, `master.analyze`, `master.auto`, `master.chain`, `master.match`, `master.meters`, `master.reference`, `mix.auto`, `playback.clients`, `project.archive`, `project.save-as`, `project.unpack`, `record.capture`, `record.measure-latency`, `recording.keep`, `render.ab`, `scene.recall`, `scene.remove`, `scene.save`, `snapshot.remove`, `snapshot.restore`, `snapshot.save`, `tags.clear`, `tags.cover`, `tags.get`, `tags.set`, `take.select`, `time.ripple`, `track.bounce`, `track.freeze`, `track.unfreeze`, `transport.play`, `transport.record`, `transport.seek`, `transport.stop`, `vocal.align`, `vocal.chain`, `vocal.curve`, `vocal.detect`, `vocal.double`, `vocal.edit`, `vocal.harmony`, `vocal.merge`, `vocal.reset`, `vocal.snap`, `vocal.split`, `warp.set`.
+**UI controls not yet driven by a browser test:** `asset.analyze`, `asset.remove`, `audio.close`, `audio.set`, `automation.set`, `chain.apply`, `chain.list`, `chain.remove`, `chain.save`, `clip.comp`, `clip.crossfade`, `clip.generate`, `clip.join`, `clip.normalize`, `device.list`, `group.add`, `group.remove`, `group.set`, `job.cancel`, `launcher.add`, `launcher.play`, `launcher.remove`, `launcher.write`, `live.note`, `lyrics.export`, `lyrics.set`, `master.analyze`, `master.auto`, `master.chain`, `master.match`, `master.meters`, `master.reference`, `mix.auto`, `playback.clients`, `project.archive`, `project.save-as`, `project.template`, `project.unpack`, `record.capture`, `record.measure-latency`, `recording.keep`, `render.ab`, `scene.recall`, `scene.remove`, `scene.save`, `score.export`, `score.view`, `snapshot.remove`, `snapshot.restore`, `snapshot.save`, `tags.clear`, `tags.cover`, `tags.get`, `tags.set`, `take.select`, `time.ripple`, `track.bounce`, `track.freeze`, `track.unfreeze`, `transport.play`, `transport.record`, `transport.seek`, `transport.stop`, `vocal.align`, `vocal.chain`, `vocal.curve`, `vocal.detect`, `vocal.double`, `vocal.edit`, `vocal.harmony`, `vocal.merge`, `vocal.reset`, `vocal.snap`, `vocal.split`, `warp.set`.

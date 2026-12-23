@@ -24,6 +24,6 @@
 | Pitch bend, mod wheel, sustain, aftertouch, CC lanes | Ardour, LMMS | partial | clip data and commands, no lane editor |
 | Per-note chance, micro-timing, slide | Hydrogen, Surge XT | have |  |
 | MIDI file import and export | all | have |  |
-| Score view | MuseScore | left |  |
-| MusicXML and LilyPond export | MuseScore, Hydrogen | left |  |
-| Lyrics under notes and karaoke timing (LRC) | MuseScore | partial | free-text lyrics only |
+| Score view | MuseScore | partial | first 64 bars on treble staff, onset preview |
+| MusicXML and LilyPond export | MuseScore, Hydrogen | partial | single staff, constant meter, ties and voices |
+| Lyrics under notes and karaoke timing (LRC) | MuseScore | partial | timed lyrics with LRC and SRT, note lyrics in MusicXML |

@@ -18,7 +18,7 @@
 | Tags on MP3, FLAC, Ogg, WAV and AIFF | Picard | have | new exports, checked with ffprobe |
 | Full field set: artist, album, track, year, genre, BPM, key, ISRC, composer, lyrics, copyright, comment | Picard | partial | tags.set and plain lyrics, major and minor keys |
 | Cover art embedded | Picard | have | PNG and JPEG via CLI and Export |
-| Synced lyrics | Picard | left |  |
+| Synced lyrics | Picard | partial | LRC and SRT sidecars only |
 | ReplayGain tags | Picard | left |  |
 | Edit tags on an existing file, batch | Picard, Kid3 | left |  |
 | File naming from tags | Picard | left |  |

@@ -69,7 +69,7 @@ export function renderExport(pane) {
       h('progress#exp-progress.nm-progress', { max: 1, value: job ? job.progress : 0, hidden: !job })),
     h('p.ui-hint', null, 'Renders run in the Go engine, the same one the CLI uses: `noisemachine render export NAME --stems both`. Nothing is overwritten unless you tick the box.'));
 
-  pane.append(h('div.nm-scroll.nm-export', null, f, mastering(p), tagEditor(p.tags || {}), resultCard(), filesCard()));
+  pane.append(h('div.nm-scroll.nm-export', null, f, mastering(p), tagEditor(p.tags || {}), timedLyrics(p), resultCard(), filesCard()));
   if (!renders) loadRenders().then(() => { if (S.view === 'export') renderExport(pane); });
 }
 
@@ -153,6 +153,11 @@ export function renderLibrary(pane) {
   }
   const audioAssets = (p.assets || []).filter(a => a.kind !== 'blob');
   pane.append(h('div.nm-scroll.nm-library', null,
+    !p.tracks.length ? h('section.nm-card', { id: 'starters' },
+      h('h2', null, 'Start with four bars'),
+      h('p.ui-hint', null, 'Pick a starter and press Play. Undo removes the tracks and restores the tempo.'),
+      h('div.nm-row', null, ['beat', 'vocal', 'band', 'lo-fi'].map(style =>
+        h('button.ui-button', { onclick: () => run(() => act('library:template', 'project.template', { style })) }, style)))) : null,
     projectCopies(p),
     h('section.nm-card', { 'aria-labelledby': 'lib-h' },
       h('h2#lib-h', null, 'Audio in this project'),
@@ -314,4 +319,15 @@ function projectCopies(p) {
       action('Remove snapshot', () => act('snapshot:remove', 'snapshot.remove', { name: selected.value }))) : null,
     h('div.nm-row', null, archive, action('Unpack into named copy', () =>
       act('library:unpack', 'project.unpack', { archive: archive.value, name: name.value }))));
+}
+
+function timedLyrics(p) {
+  const lines = h('textarea.ui-input', { rows: 6, 'aria-label': 'Timed lyrics', placeholder: '0 First line\n4 Second line',
+    value: (p.lyricLines || []).map(x => x.beat + ' ' + x.text).join('\n') });
+  const name = h('input.ui-input', { value: 'lyrics', 'aria-label': 'Lyrics file name' });
+  return h('details#timed-lyrics.nm-card', null, h('summary', null, 'Timed lyrics'),
+    h('p.ui-hint', null, 'Enter the starting beat and text of each line. Save before exporting.'), lines,
+    h('button.ui-button', { onclick: () => run(() => act('lyrics:set', 'lyrics.set', { lines: lines.value })) }, 'Save timing'),
+    name, ['lrc', 'srt'].map(format => h('button.ui-button', { onclick: () =>
+      run(() => act('lyrics:export', 'lyrics.export', { name: name.value, format }), 'Saved subtitles under renders/') }, format.toUpperCase())));
 }
