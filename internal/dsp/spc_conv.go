@@ -27,10 +27,8 @@ type spcStage struct {
 	running       bool
 }
 
-var spcPlans = map[int]*spcFFT{64: newSpcFFT(64), 512: newSpcFFT(512), 4096: newSpcFFT(4096), 1024: newSpcFFT(1024), 2048: newSpcFFT(2048)}
-
 func newSpcStage(n, off, end int, delayed bool) *spcStage {
-	s := &spcStage{n: n, off: off, delayed: delayed, fft: spcPlans[n]}
+	s := &spcStage{n: n, off: off, delayed: delayed, fft: newSpcFFT(n)}
 	s.parts = (end - off + n - 1) / n
 	for c := 0; c < 2; c++ {
 		s.hr[c], s.hi[c] = make([]float32, s.parts*(n+1)), make([]float32, s.parts*(n+1))

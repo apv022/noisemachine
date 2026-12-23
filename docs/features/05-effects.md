@@ -38,7 +38,7 @@
 | Tremolo, auto-pan, vibrato | Guitarix, Calf | have |  |
 | Rotary speaker | Surge XT, Calf | have |  |
 | Ring modulator, frequency shifter | Surge XT | have |  |
-| Pitch shifter, octaver, harmoniser, detune | Guitarix, LMMS | left | in-key harmoniser is on wip/vocal |
+| Pitch shifter, octaver, harmoniser, detune | Guitarix, LMMS | partial | in-key harmoniser only |
 | Vocoder, talk box, formant filter | Surge XT, Calf | left |  |
 | Comb, resonator, modal resonator | Surge XT | left |  |
 | Granular freeze and texture | Surge XT Nimbus | left |  |

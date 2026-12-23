@@ -1,6 +1,7 @@
 package dsp
 
 import (
+	"github.com/apv022/noisemachine/internal/vfft"
 	"math"
 	"math/rand"
 	"testing"
@@ -109,10 +110,10 @@ func spcPeakHz(x []float32, lo, hi float64) float64 {
 		n *= 2
 	}
 	f := newSpcFFT(n / 2)
-	w := spcHann(n)
+	w := vfft.Hann(n)
 	y := make([]float32, n)
 	for i := range y {
-		y[i] = x[i] * w[i]
+		y[i] = x[i] * float32(w[i])
 	}
 	re, im := make([]float32, n/2+1), make([]float32, n/2+1)
 	f.real(y, re, im)

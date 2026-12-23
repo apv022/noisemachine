@@ -12,3 +12,4 @@ The licence files below are kept alongside the vendored sources.
 | [libogg](https://xiph.org/ogg/) | Bundled subset, version unspecified | [BSD](internal/codec/vorbis/COPYING.ogg) | Vorbis bit packing and headers |
 | [miniaudio](https://miniaud.io/) | 0.11.26 | [Public domain or MIT-0](internal/native/miniaudio/LICENSE) | Linux sound device I/O, with a local patch to request the full PulseAudio playback buffer and use its negotiated minimum write size |
 | [Gorilla WebSocket](https://github.com/gorilla/websocket) | 1.5.3 | [BSD-2-Clause](vendor/github.com/gorilla/websocket/LICENSE) | Local live meters and performance controls |
+| [RNNoise](https://github.com/xiph/rnnoise) | 0.1.1 (6cbfd53) | [BSD-3-Clause](internal/rnnoise/src/COPYING) | Voice denoising, including bundled weights |

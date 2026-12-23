@@ -65,17 +65,7 @@ Merged into master. The saved state below describes the branch at handoff.
 
 **Exists.** `autotune` (project key or own scale, retune speed, humanise, throat, added vibrato, following a key-input track, low-delay mode) and `harmoniser` (four parts in key), both tested on a synthetic singer (`internal/analysis/sing.go`). A live pitch detector and an offline pitch curve with note segmentation (`internal/analysis/detector.go`, `track.go`). `internal/repair`: declip, click mending, hum finder, noise profile learning. RNNoise. Repair effects: `denoise`, `voicedenoise`, `dehum`, `declick`, `dereverb`, `debreath`, `deplosive`.
 
-**Stopped** in the middle of tuning the repair effects against their tests.
-
-**Failing**, all in `internal/dsp/voc_repair_test.go`:
-
-| Test | Result when saved |
-|---|---|
-| `TestDenoiseProfileAndListening` | Noise in gaps falls 16.5 dB with a learned profile, short of the test's limit |
-| `TestVoiceDenoise` | Noise falls only 1 to 3 dB. Look first at the level and format RNNoise is fed (it expects 16-bit scale at 48 kHz) and at how the test noise is made |
-| `TestDehumNotches` | 75 Hz loses 2.9 dB and 220 Hz loses 3.6 dB. The notches are too wide |
-| `TestDereverbShortensTail` | The tail falls 18 dB but the voice loses 8.4 dB |
-| `TestDeplosive` | A pop falls only 5.2 dB |
+**Integrated.** All five original repair checks pass. The adaptive and learned modes use a stronger noise estimate. Voice denoise adds a quiet hiss detector to the RNNoise gate (set gate to zero to bypass gating). Dehum accounts for cut depth when calculating notch bandwidth. Dereverb estimates late power and pop removal crossfades to a high-pass filter. The space and vocal code share internal/vfft, with private scratch buffers per convolution stage. TestMonitorThroughAutotune checks an armed track with synthetic input in low-delay mode.
 
 **Missing.** `internal/clipfx`, wired in through `render.ClipAudio`: stretch, pitch, formants, warps, per-note edits and comps for any clip, cached, with vocal, drum and music modes. Signalsmith Stretch (MIT) may be vendored for music. It replaces the 10 and 60 second tuning limits, and the old `pitchMode` fields must keep working. `vocal.detect/edit/snap/split/merge/reset/curve`, `vocal.harmony`, `vocal.double`, `vocal.align`. Vocal chains: pop, rap, trap, indie, ballad, radio, whisper, robot, choir, telephone, podcast, metal, lo-fi, hyperpop. Commands `repair.run`, `repair.learn`, `repair.auto`. `internal/stems` with `stems.split` and `stems.karaoke`. Analysis commands for tempo, key, transients and chords, beatbox to drums, polyphonic transcription, `clip.fit-tempo`, `clip.quantize-audio`, `clip.split-transients`, `warp.*`.
 

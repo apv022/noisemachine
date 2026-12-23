@@ -37,13 +37,11 @@ func TestSpcFFTAgainstDFT(t *testing.T) {
 }
 
 func BenchmarkSpcFFT4096(b *testing.B) {
-	f := newSpcFFT(4096)
-	re, im := make([]float32, 4096), make([]float32, 4096)
-	re[3] = 1
+	f := newSpcFFT(2048)
+	x, re, im := make([]float32, 4096), make([]float32, 2049), make([]float32, 2049)
+	x[3] = 1
+	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		f.forward(re, im)
-		clear(re)
-		clear(im)
-		re[3] = 1
+		f.real(x, re, im)
 	}
 }
