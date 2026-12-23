@@ -35,7 +35,9 @@ Merged into master. The saved state below describes the branch at handoff.
 
 **Integrated.** drumkit2 with added sub, strike, pitch scatter, seven kits, drum.output to a bus or main, and 14 pieces. Instrument engines include organ, epiano, pluck, bell, mallet, strings, brass, choir, chip and sub808. Twenty calibrated settings per type (five tone variants by four envelopes). Built-in preset Mods and Data are copied on instrument creation and selection. Shared random, tuning and allocation tests cover these engines.
 
-**Missing.** `wavetable.from-asset`, riser and impact instrument (clip.generate supports risers). Sampler: velocity layers, round robin, random layers, choke, zone envelopes, loop crossfade, release triggers, better interpolation; the project fields and `dsp.SampleZone` fields exist but the sampler ignores them. Importers: SFZ, SoundFont 2, Hydrogen `.h2drumkit`, Scala tunings. `sampler.slice`. About 250 presets, matched in loudness. Old instruments must stay bit-identical.
+Sampler zone.set and Inspector support velocity, per-key cycles, deterministic random selection, choke, one-shot and release triggers, ADSR, pan, tuning and forward loop crossfade. The first matching zone wins. Use disjoint layers. The crossfade is bypassed in reverse and grain playback.
+
+**Missing.** `wavetable.from-asset`, riser and impact instrument (clip.generate supports risers). Sampler interpolation beyond cubic. Importers: SFZ, SoundFont 2, Hydrogen `.h2drumkit`, Scala tunings. `sampler.slice`. About 250 presets, matched in loudness. Old instruments must stay bit-identical.
 
 ## wip/export: formats, export, tags
 

@@ -144,7 +144,7 @@ Columns:
 | `playback.clients` | `transport:clients` | — | — | — |
 | `playback.play` | `shortcut:space` `transport:play-button` | — | `shortcut:space` `transport:play-button` | — |
 | `playback.seek` | `timeline:ruler-click` | — | `timeline:ruler-click` | — |
-| `playback.stop` | `shortcut:space` `transport:stop` | — | `shortcut:space` `transport:stop` | — |
+| `playback.stop` | `shortcut:space` `transport:stop` | — | `shortcut:space` | — |
 | `preset.delete` | `instrument:delete-preset` | yes: delete user preset | `instrument:delete-preset` | — |
 | `preset.list` | `fx:preset` `instrument:preset` | — | `fx:preset` `instrument:preset` | — |
 | `preset.save` | `fx:save-preset` `instrument:save-preset` | yes: save preset (prompt) | `instrument:save-preset` | — |
@@ -222,7 +222,7 @@ Columns:
 | `warp.set` | `clip:warp` | — | — | — |
 | `zone.add` | `sampler:add-zone` `sampler:drop-wav` | yes: sampler zone from project audio | `sampler:add-zone` | — |
 | `zone.remove` | `sampler:zone-remove` | yes: remove sampler zone | `sampler:zone-remove` | — |
-| `zone.set` | `sampler:zone-edit` | yes: sampler zone gain −4 dB | `sampler:zone-edit` | — |
+| `zone.set` | `sampler:zone-edit` | yes: sampler zone gain −4 dB; sampler zone velocity layer | `sampler:zone-edit` | — |
 
 **Totals:** 210 commands; 155 have UI controls; 78 were run through the UI in a browser test; 50 were checked UI-vs-CLI operation by operation; 28 ran in demo B; 63 were exercised both in the browser and from the CLI.
 

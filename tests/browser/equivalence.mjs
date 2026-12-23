@@ -294,6 +294,12 @@ try {
     await g.asElement().evaluate(e => { let d = e.closest('details'); while (d) { d.open = true; d = d.parentElement.closest('details'); } e.scrollIntoView({ block: 'center' }); });
     await stepType(page, 'zgain', g.asElement(), -4);
   }, ['zone', 'set', '--track', smp2, '--zone', zid, '--gain', '-4']);
+  await op('sampler zone velocity layer', 'sampler:zone-edit', 'zone.set', async () => {
+    await selectInspector(page, 'track', smp2);
+    const g = await page.evaluateHandle(() => [...document.querySelectorAll('#inspector .nm-zone label.nm-zf')].find(l => l.firstChild.textContent === 'velocity min').querySelector('input'));
+    await g.asElement().evaluate(e => { let d = e.closest('details'); while (d) { d.open = true; d = d.parentElement.closest('details'); } e.scrollIntoView({ block: 'center' }); });
+    await stepType(page, 'zvel', g.asElement(), 0.4);
+  }, ['zone', 'set', '--track', smp2, '--zone', zid, '--vel-low', '0.4']);
   await op('remove sampler zone', 'sampler:zone-remove', 'zone.remove', async () => step(page, 'rmz', async () => (await aria(page, 'Remove zone', '#inspector')).click()), ['zone', 'remove', '--track', smp2, '--zone', zid]);
   await op('recording latency 25 ms', 'capture:latency', 'record.set-latency', async () => {
     await view(page, 'capture');

@@ -293,7 +293,22 @@ func init() {
 		}})
 	Register(&Command{Name: "zone.set", Summary: "Edit a sample zone (non-destructive trim, loop, key range)", Mutates: true, UI: []string{"sampler:zone-edit"},
 		Params: []Param{req(pID("track", "Sampler track id")), req(pID("zone", "Zone id")), pPitch("root", "Root note"), pPitch("low", "Lowest note"), pPitch("high", "Highest note"),
-			pNum("start", "Start (s)", 0, 36000), pNum("end", "End (s)", 0, 36000), pNum("loopStart", "Loop start (s)", 0, 36000), pNum("loopEnd", "Loop end (s)", 0, 36000), pNum("gain", "Gain dB", -48, 24)},
+			pNum("start", "Start (s)", 0, 36000), pNum("end", "End (s)", 0, 36000), pNum("loopStart", "Loop start (s)", 0, 36000), pNum("loopEnd", "Loop end (s)", 0, 36000), pNum("gain", "Gain dB", -48, 24),
+			pNum("velLow", "velocity min", 0, 1),
+			pNum("velHigh", "velocity max (0 = full)", 0, 1),
+			pNum("randLow", "random min", 0, 1),
+			pNum("randHigh", "random max (0 = full)", 0, 1),
+			pInt("seqLen", "cycle length", 0, 128),
+			pInt("seq", "cycle position", 0, 128),
+			pInt("choke", "choke group", 0, 128),
+			pNum("tune", "tune cents", -9600, 9600),
+			pNum("keyTrack", "cents per key", -1200, 1200),
+			pNum("pan", "pan", -1, 1),
+			pNum("crossfade", "loop fade s", 0, 30),
+			pNum("attack", "attack s", 0, 30),
+			pNum("decay", "decay s", 0, 30),
+			pNum("sustain", "sustain", 0, 1),
+			pNum("release", "release s", 0, 30), pBool("oneShot", "Ignore note-off"), pEnum("trigger", "Trigger event", "attack", "release"), pBool("resetEnv", "Use instrument envelope")},
 		Run: func(c *Ctx) (any, error) {
 			t, err := track(c, "track")
 			if err != nil {
@@ -328,6 +343,73 @@ func init() {
 					}
 					if a.Has("gain") {
 						z.Gain = a.Float("gain")
+					}
+					if a.Bool("resetEnv") {
+						z.Env = nil
+					}
+					if a.Has("oneShot") {
+						z.OneShot = a.Bool("oneShot")
+					}
+					if a.Has("trigger") {
+						z.Trigger = a.String("trigger")
+					}
+					if a.Has("velLow") {
+						z.VelLow = a.Float("velLow")
+					}
+					if a.Has("velHigh") {
+						z.VelHigh = a.Float("velHigh")
+					}
+					if a.Has("randLow") {
+						z.RandLow = a.Float("randLow")
+					}
+					if a.Has("randHigh") {
+						z.RandHigh = a.Float("randHigh")
+					}
+					if a.Has("seqLen") {
+						z.SeqLen = a.Int("seqLen")
+					}
+					if a.Has("seq") {
+						z.Seq = a.Int("seq")
+					}
+					if a.Has("choke") {
+						z.Choke = a.Int("choke")
+					}
+					if a.Has("tune") {
+						z.Tune = a.Float("tune")
+					}
+					if a.Has("keyTrack") {
+						v := a.Float("keyTrack")
+						z.KeyTrack = &v
+					}
+					if a.Has("pan") {
+						z.Pan = a.Float("pan")
+					}
+					if a.Has("crossfade") {
+						z.Crossfade = a.Float("crossfade")
+					}
+					if a.Has("attack") {
+						if z.Env == nil {
+							z.Env = map[string]float64{}
+						}
+						z.Env["attack"] = a.Float("attack")
+					}
+					if a.Has("decay") {
+						if z.Env == nil {
+							z.Env = map[string]float64{}
+						}
+						z.Env["decay"] = a.Float("decay")
+					}
+					if a.Has("sustain") {
+						if z.Env == nil {
+							z.Env = map[string]float64{}
+						}
+						z.Env["sustain"] = a.Float("sustain")
+					}
+					if a.Has("release") {
+						if z.Env == nil {
+							z.Env = map[string]float64{}
+						}
+						z.Env["release"] = a.Float("release")
 					}
 					return z, nil
 				}

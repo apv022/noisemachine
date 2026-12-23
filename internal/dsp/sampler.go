@@ -28,12 +28,23 @@ type SampleZone struct {
 
 // Sampler plays zones with envelopes, filter, reverse, loop and granular mode.
 type Sampler struct {
+	steps        [128]uint64
+	held         map[int]heldSample
+	releaseZones bool
+
 	fs     float64
 	p      Params
 	zones  []SampleZone
 	voices []*sampVoice
 	seed   uint64
 	count  uint64
+}
+
+type heldSample struct {
+	pitch  int
+	vel    float64
+	step   uint64
+	random float64
 }
 
 type grain struct {
@@ -53,6 +64,7 @@ type sampVoice struct {
 	fl, fr   SVF
 	active   bool
 	released bool
+	choked   bool
 	rng      *Rand
 	grains   []grain
 	nextGr   float64
@@ -62,7 +74,15 @@ type sampVoice struct {
 
 // NewSampler creates a sampler with zones.
 func NewSampler(fs float64, seed uint64, zones []SampleZone) *Sampler {
-	return &Sampler{fs: fs, seed: seed, zones: zones, p: Params{}}
+	s := &Sampler{fs: fs, seed: seed, zones: zones, p: Params{}}
+	for _, z := range zones {
+		if z.Release {
+			s.releaseZones = true
+			s.held = make(map[int]heldSample)
+			break
+		}
+	}
+	return s
 }
 
 // SetParams updates parameters.
@@ -70,13 +90,49 @@ func (s *Sampler) SetParams(p Params) { s.p = p }
 
 // NoteOn starts a voice on the zone that covers pitch.
 func (s *Sampler) NoteOn(id, pitch int, vel float64) {
-	var z *SampleZone
-	for i := range s.zones {
-		if pitch >= s.zones[i].Low && pitch <= s.zones[i].High {
-			z = &s.zones[i]
-			break
-		}
+	if pitch < 0 || pitch > 127 {
+		return
 	}
+	step := s.steps[pitch]
+	s.steps[pitch]++
+	rng := NewRand(Hash(s.seed, step, uint64(pitch)))
+	h := heldSample{pitch, vel, step, rng.Float()}
+	if s.releaseZones {
+		if len(s.held) >= 1024 {
+			clear(s.held)
+		}
+		s.held[id] = h
+	}
+	s.trigger(id, h, false)
+}
+
+func (s *Sampler) trigger(id int, h heldSample, release bool) {
+	for i := range s.zones {
+		z := &s.zones[i]
+		if h.pitch < z.Low || h.pitch > z.High || release != z.Release || h.vel < z.VelLow || z.VelHigh > 0 && h.vel > z.VelHigh {
+			continue
+		}
+		if z.SeqLen > 0 && z.Seq > 0 && int(h.step%uint64(z.SeqLen))+1 != z.Seq {
+			continue
+		}
+		if h.random < z.RandLow || z.RandHigh > 0 && h.random >= z.RandHigh {
+			continue
+		}
+		if z.Choke > 0 {
+			for _, v := range s.voices {
+				if v.active && v.zone.Choke == z.Choke {
+					v.released = true
+					v.choked = true
+					v.amp.Release()
+				}
+			}
+		}
+		s.startVoice(id, h.pitch, h.vel, z)
+		return // preserve the first matching zone in older projects
+	}
+}
+
+func (s *Sampler) startVoice(id, pitch int, vel float64, z *SampleZone) {
 	if z == nil || z.Buf == nil || z.Buf.Frames() == 0 {
 		return
 	}
@@ -102,7 +158,7 @@ func (s *Sampler) NoteOn(id, pitch int, vel float64) {
 			}
 		}
 	}
-	semis := float64(pitch-z.Root) + s.p.Get("tune", 0) + s.p.Get("fine", 0)/100
+	semis := float64(pitch-z.Root)*z.KeyTrack/100 + z.Tune/100 + s.p.Get("tune", 0) + s.p.Get("fine", 0)/100
 	*v = sampVoice{id: id, zone: z, vel: vel, active: true, rng: NewRand(Hash(s.seed, s.count, uint64(pitch))), order: s.count}
 	v.inc = math.Pow(2, semis/12) * float64(z.Buf.SampleRate) / s.fs
 	end := z.End
@@ -122,11 +178,15 @@ func (s *Sampler) NoteOn(id, pitch int, vel float64) {
 
 // NoteOff releases (unless one-shot).
 func (s *Sampler) NoteOff(id int) {
+	if h, ok := s.held[id]; ok {
+		delete(s.held, id)
+		s.trigger(id, h, true)
+	}
 	if s.p.Get("oneShot", 0) >= 0.5 && s.p.Get("grain.enabled", 0) < 0.5 {
 		return
 	}
 	for _, v := range s.voices {
-		if v.active && v.id == id && !v.released {
+		if v.active && v.id == id && !v.released && !v.zone.OneShot && !v.zone.Release {
 			v.released = true
 			v.amp.Release()
 		}
@@ -135,6 +195,7 @@ func (s *Sampler) NoteOff(id int) {
 
 // AllOff releases all voices.
 func (s *Sampler) AllOff() {
+	clear(s.held)
 	for _, v := range s.voices {
 		if v.active {
 			v.released = true
@@ -197,13 +258,29 @@ func (s *Sampler) Process(l, r []float32) {
 		if end <= 0 || end > buf.Frames() {
 			end = buf.Frames()
 		}
+		za, zd, zs, zr := a, d, su, rel
+		if z.Env != nil {
+			e := Params(z.Env)
+			za, zd, zs, zr = e.Get("attack", a), e.Get("decay", d), e.Get("sustain", su), e.Get("release", rel)
+		}
+		if v.choked {
+			zr = .004
+		}
+		panL, panR := 1., 1.
+		if z.Pan != 0 {
+			panL, panR = PanGains(z.Pan)
+		}
+		cross := min(z.Crossfade, (z.LoopEnd-z.LoopStart)/2)
 		g0 := DBToGain(z.Gain) * (1 - velAmt + velAmt*v.vel) * level
 		for i := range l {
-			env := v.amp.Tick(a, d, su, rel, fs)
+			env := v.amp.Tick(za, zd, zs, zr, fs)
 			var xl, xr float64
 			if gran {
 				xl, xr = s.grainSample(v, chL, chR, z.Start, end)
 			} else {
+				if loop && cross > 0 && !v.released && v.inc > 0 && v.pos >= float64(z.LoopEnd) {
+					v.pos = float64(z.LoopStart+cross) + math.Mod(v.pos-float64(z.LoopEnd), float64(z.LoopEnd-z.LoopStart-cross))
+				}
 				if v.pos < float64(z.Start) || v.pos >= float64(end-1) {
 					if loop && z.LoopEnd > z.LoopStart && !v.released {
 						if v.inc > 0 {
@@ -217,10 +294,17 @@ func (s *Sampler) Process(l, r []float32) {
 					}
 				}
 				if loop && z.LoopEnd > z.LoopStart && !v.released && v.inc > 0 && v.pos >= float64(z.LoopEnd) {
-					v.pos -= float64(z.LoopEnd - z.LoopStart)
+					v.pos -= float64(z.LoopEnd - z.LoopStart - max(0, cross))
 				}
 				xl = cubic(chL, v.pos)
 				xr = cubic(chR, v.pos)
+				if loop && cross > 0 && !v.released && v.inc > 0 && v.pos >= float64(z.LoopEnd-cross) && v.pos < float64(z.LoopEnd) {
+					offset := v.pos - float64(z.LoopEnd-cross)
+					weight := offset / float64(cross)
+					alt := float64(z.LoopStart) + offset
+					xl += weight * (cubic(chL, alt) - xl)
+					xr += weight * (cubic(chR, alt) - xr)
+				}
 				v.pos += v.inc
 			}
 			if ftype > 0 {
@@ -228,8 +312,8 @@ func (s *Sampler) Process(l, r []float32) {
 				xr = v.fr.Process(xr, coef, ftype)
 			}
 			g := env * g0
-			l[i] += float32(xl * g)
-			r[i] += float32(xr * g)
+			l[i] += float32(xl * g * panL)
+			r[i] += float32(xr * g * panR)
 			v.t++
 			if v.amp.Idle() {
 				v.active = false

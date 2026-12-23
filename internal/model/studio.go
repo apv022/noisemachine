@@ -359,7 +359,7 @@ func (p *Project) validateStudio(assets map[string]bool, bad func(string, ...any
 				}
 			}
 			for _, z := range in.Zones {
-				if !inRange(z.VelLow, 0, 1) || !inRange(z.VelHigh, 0, 1) || !inRange(z.Pan, -1, 1) || !inRange(z.Tune, -9600, 9600) || !inRange(z.Crossfade, 0, 30) || z.Seq < 0 || z.SeqLen < 0 || z.Seq > max(1, z.SeqLen) {
+				if z.VelHigh > 0 && z.VelHigh < z.VelLow || z.RandHigh > 0 && z.RandHigh <= z.RandLow || !inRange(z.RandLow, 0, 1) || !inRange(z.RandHigh, 0, 1) || !inRange(z.VelLow, 0, 1) || !inRange(z.VelHigh, 0, 1) || !inRange(z.Pan, -1, 1) || !inRange(z.Tune, -9600, 9600) || !inRange(z.Crossfade, 0, 30) || z.Seq < 0 || z.SeqLen < 0 || z.Seq > max(1, z.SeqLen) {
 					bad("zone %s layer settings invalid", z.ID)
 				}
 			}
