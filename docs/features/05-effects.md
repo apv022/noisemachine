@@ -9,7 +9,7 @@
 | Tilt EQ, Pultec-style EQ, bass enhancer | Calf, LMMS BassBooster | have |  |
 | Match EQ | LSP | partial | applies a curve, nothing learns one yet |
 | Resonant filter, envelope follower | Calf, LMMS | have |  |
-| Auto-wah | Guitarix, Audacity | partial | through the filter |
+| Auto-wah | Guitarix, Audacity | have | autowah envelope pedal |
 | Compressor | all | have |  |
 | Sidechain input (duck, pump) | LSP, LMMS | have |  |
 | FET, opto, VCA, bus compressor characters | Guitarix, Airwindows | have |  |
@@ -39,9 +39,9 @@
 | Rotary speaker | Surge XT, Calf | have |  |
 | Ring modulator, frequency shifter | Surge XT | have |  |
 | Pitch shifter, octaver, harmoniser, detune | Guitarix, LMMS | have | pitchshift, octaver, detune and in-key harmoniser |
-| Vocoder, talk box, formant filter | Surge XT, Calf | partial | eight-band vocoder and vowel filter |
+| Vocoder, talk box, formant filter | Surge XT, Calf | have | eight-band vocoder, spectral talk box and vowel filter |
 | Comb, resonator, modal resonator | Surge XT | have | tunable comb and three damped modes |
-| Granular freeze and texture | Surge XT Nimbus | have | four overlapping grains and hold |
+| Granular freeze and texture | Surge XT Nimbus | have | grain hold, spectral freeze and spectral blur |
 | Beat repeat, stutter, tape stop, reverse | Calf | have | sync divisions or free rate, maximum two seconds |
 | Trance gate and step filter | LSP, Calf | have | tempo-synchronised gate and four-step filter |
 | Guitar amps: clean, crunch, lead, bass, with tone stacks | Guitarix | have | amp and four built-in chains |

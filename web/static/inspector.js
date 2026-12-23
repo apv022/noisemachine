@@ -145,21 +145,34 @@ function trackPanel(t, focusFx) {
   return wrap;
 }
 
+function searchPresets(kind, select, current) {
+  let patches = [];
+  const filter = h('input.ui-input', { type: 'search', placeholder: 'Name or tag…', 'aria-label': 'Search ' + kind + ' presets', oninput: update });
+  function update() {
+    select.options.length = 1;
+    const term = filter.value.trim().toLowerCase();
+    for (const p of patches) {
+      if (![p.name, p.label, ...(p.tags || [])].join(' ').toLowerCase().includes(term)) continue;
+      select.append(h('option', { value: p.name, selected: p.name === current }, (p.label || p.name) + (p.source === 'project' ? ' (yours)' : '')));
+    }
+    select.disabled = select.options.length === 1;
+  }
+  presets(kind).then(list => { patches = list; filter.hidden = !list.length; update(); });
+  return filter;
+}
+
 let matchLevel = false;
 function instrumentPanel(t) {
   const inst = t.instrument;
   const def = S.catalog.instruments.find(i => i.type === inst.type);
   const presetSel = h('select.ui-select', { 'aria-label': 'Preset', onchange: e => { if (e.target.value) run(() => act('instrument:preset', 'instrument.set', { track: t.id, preset: e.target.value, matchLevel: matchLevel && !e.target.value.startsWith("user/") })); } },
     h('option', { value: '' }, inst.preset ? inst.preset : '(custom)'));
-  presets(inst.type).then(list => {
-    for (const p of list) presetSel.append(h('option', { value: p.name, selected: p.name === inst.preset }, `${p.label || p.name}${p.source === 'user' ? ' (yours)' : ''}`));
-  });
   const sec = h('section.nm-isec', { 'aria-label': 'Instrument' },
     h('h3', null, 'Instrument'),
     h('div.nm-row', null,
       h('select.ui-select', { 'aria-label': 'Instrument type', onchange: e => run(() => act('instrument:type', 'instrument.set', { track: t.id, type: e.target.value })) },
         S.catalog.instruments.map(i => h('option', { value: i.type, selected: i.type === inst.type }, i.label))),
-      presetSel,
+      searchPresets(inst.type, presetSel, inst.preset), presetSel,
       h('label.nm-inline', { title: 'Applies to the next built-in preset. Sampler levels depend on the loaded audio.' },
         h('input', { type: 'checkbox', checked: matchLevel, onchange: e => { matchLevel = e.target.checked; } }), 'Match preset levels'),
       inst.presetTrim ? h('span.ui-hint', null, inst.presetTrim.toFixed(2) + ' dB before inserts') : null),
@@ -233,14 +246,13 @@ function effectsPanel(t, focusFx) {
   list.forEach((fx, i) => {
     const def = S.catalog.effects.find(e => e.type === fx.type);
     const presetSel = h('select.ui-select', { 'aria-label': 'Effect preset', onchange: e => { if (e.target.value) run(() => act('fx:preset', 'fx.param', { effect: fx.id, preset: e.target.value })); } }, h('option', { value: '' }, 'Preset…'));
-    presets(fx.type).then(ps => ps.forEach(p => presetSel.append(h('option', { value: p.name }, p.label || p.name))));
     const d = h('details.nm-fx', { open: focusFx ? fx.id === focusFx : list.length <= 2, dataset: { id: fx.id, bypass: String(fx.bypass) } },
       h('summary', null,
         h('span.nm-fxname', null, `${i + 1}. ${def ? def.label : fx.type}`),
         h('button.nm-tb', { 'aria-pressed': String(!fx.bypass), title: fx.bypass ? 'Bypassed' : 'On', 'aria-label': `${fx.type} on/off`, onclick: e => { e.preventDefault(); run(() => act('fx:bypass', 'fx.set', { effect: fx.id, bypass: !fx.bypass })); } }, '⏻')),
       h('div.nm-row', null,
         h('label.nm-inline', null, 'Dry/wet ', h('input.ui-range', { type: 'range', min: 0, max: 1, step: 0.01, value: fx.mix, 'aria-label': 'Dry/wet', onchange: e => run(() => act('fx:mix', 'fx.set', { effect: fx.id, mix: parseFloat(e.target.value) })) })),
-        presetSel),
+        searchPresets(fx.type, presetSel), presetSel),
       def ? paramGroup(def.params, fx.params || {}, (name, value) => run(() => act('fx:knob', 'fx.param', { effect: fx.id, param: name, value })), 'f' + fx.id) : null,
       h('div.nm-row', null,
         h('button.ui-button', { 'data-size': 'sm', disabled: i === 0, 'aria-label': 'Move effect earlier', onclick: () => run(() => act('fx:drag-reorder', 'fx.move', { effect: fx.id, index: i - 1 })) }, '↑'),

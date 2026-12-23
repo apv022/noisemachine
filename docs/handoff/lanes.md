@@ -65,7 +65,7 @@ Merged into master. The saved state below describes the branch at handoff.
 
 **Integrated.** master.meters and Meter history use internal/meter, with preallocated stereo analysis, 2048-point FFT, scope, K-14 and VU estimates, momentary and short-term loudness, R128 range, integrated loudness and true peak. Mixer → Effect chains with chain.apply/list/save/remove, 14 vocal chains and six drum, bass, bus and master chains. Export → Mastering and master.analyze/chain/auto/reference/match, mix.auto. Rendered loudness statistics, correlation, DC and findings, three editable chains, five delivery targets, bounded reference shelves and gain balancing for direct faders. Both demo projects measured −14.0 LUFS and −4.6 dB true peak in FFmpeg after automatic mastering.
 
-**Missing.** Tests of time behaviour: attack, release, hold, gate hysteresis, multiband sum, limiter ceiling on real material. Effect presets. `fx.response` for drawing EQ curves. Live spectrum and loudness history. Full channel strip presets remain.
+**Missing.** Tests of time behaviour: attack, release, hold, gate hysteresis, multiband sum, limiter ceiling on real material. `fx.response` for drawing EQ curves. Live spectrum and loudness history. Full channel strip presets remain.
 
 ## wip/space: reverb, delay, modulation, creative, guitar
 
@@ -91,7 +91,7 @@ NM_NAM_RENDER=/absolute/path/to/render NM_NAM_EXAMPLES=/absolute/path/to/example
 
 All 4096 samples including startup matched within 4.1e-7 absolute error on four synthetic networks plus lstm.nam, wavenet.nam and my_model.nam. Without those variables the tests run synthetic models and check output and allocations locally.
 
-**Missing.** `talkbox`, spectral freeze and blur. Effect presets, about 80.
+**Integrated.** 512-sample overlap-add talk box (spectral envelope transfer), freeze and blur. TestSpectralMemory checks hold, release, tails and channel separation. TestSpaceCPU measured 0.59–0.65% on these three. Inspector and preset.list filter names and tags across 86 effect and 239 instrument patches.
 
 ## wip/vocal: voice, repair, stretch, stems, analysis
 

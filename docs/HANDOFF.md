@@ -6,7 +6,7 @@ Written 22 December 2026, when the build moved from Claude to Codex. Everything 
 
 Run [Set up](#set-up) on a fresh clone. For a quick agent check use [Headless song acceptance](#headless-song-acceptance). For the two complete songs use [Final song checks](#final-song-checks). All seven saved branches have been integrated. The branch table and merge order below are historical.
 
-**Next work.** Item 10 needs spectral effects and presets. Follow the [lane limits](handoff/lanes.md) and [feature rows](features/README.md) for the remaining analysis and screen work. Test microphone, sound card and keyboard on APV's laptop only. Do not deploy Pages or publish binaries as part of verification.
+**Next work.** Follow the [lane limits](handoff/lanes.md) and [feature rows](features/README.md) for the remaining analysis and screen work. Test microphone, sound card and keyboard on APV's laptop only. Do not deploy Pages or publish binaries as part of verification.
 
 ### Studio status
 
@@ -22,7 +22,7 @@ Item 8 now has commands across the listed areas. See the matrix for the remainin
 
 Item 9 starts with 32 FM algorithm tests, twelve patches and .syx import via Library and fm.import. Run tests/browser/instruments.mjs. The FM triad test measured 2.31 dB RMS spread. Ten additional instruments offer 200 presets. TestStudioLevels measures the same triad over 1.2 seconds. RMS spread was 0.10 dB and peak below 0.80. Those numbers do not guarantee equal perceived loudness on other material. Studio drum kit has seven styles and separate outputs, tested with a muted kick bus. Sampler zones now handle layers and release samples. Library → Import Scala scale or tuning.set --scl "$(cat scale.scl)" sets the project tuning. Pass --reset to return to equal temperament. Library → Import sample bank and Slice call sampler.import and sampler.slice. Run tests/browser/banks.mjs with Python 3 to compare generated banks and slices against CLI. See the [instrument lane](handoff/lanes.md) for format limits. Inspector → Match preset levels or instrument.set / track.add --match-level loads measured pre-insert trim. TestLibraryLevels measured 239 factory patches at −27 LUFS with a worst peak of −2.94 dBTP (48 kHz, 1.2 s, velocity .85, C major triad, C2 bass, eight drum hits, fixed sampler fixture). Real songs, separate kit outputs and user samples will vary. Reload reverse sampler presets to enable the corrected end position. Existing saves retain legacy playback. See [lanes](handoff/lanes.md) for workflow extensions.
 
-Item 10. Pitch and voice includes delay-head shifting, an eight-band vocoder with optional carrier input, a vowel filter and resonators. Grain hold captures delay history. Run tests/browser/creative.mjs and the shared TestSpace tests.
+Item 10. Pitch and voice includes delay-head shifting, an eight-band vocoder with optional carrier input, a vowel filter and resonators. Grain hold captures delay history. Try talkbox with speech and a guitar key, spectralfreeze or spectralblur. Search Inspector presets by name or tag, or use preset list --search ambient. TestFactoryEffects checks 86 effect presets for parameter bounds and audible output. Run tests/browser/creative.mjs and the shared TestSpace tests.
 
 Item 10. Rhythmic inserts and lo-fi effects use the standard fx.add path. TestRhythmFX checks exact gate, repeat, stutter, reverse and bit reduction behavior.
 

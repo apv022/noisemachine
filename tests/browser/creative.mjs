@@ -34,6 +34,20 @@ try {
   await selectInspector(page, 'track', 't1');
   await step(page, 'carrier', () => page.select('#inspector [aria-label="Key input for vocoder"]', 't4'));
   assert.equal((await state(page)).tracks[0].inserts.at(-1).sidechain, 't4');
+  await page.$eval('[aria-label="Search vocoder presets"]', el => { el.closest("details").open = true; });
+  await page.type('[aria-label="Search vocoder presets"]', 'robot');
+  const fx = '[aria-label="Effect preset"]';
+  await page.waitForFunction(sel => document.querySelectorAll(sel)[7].options.length === 2, {}, fx);
+  await step(page, 'vocoder preset', () => page.evaluate(sel => {
+    const el = document.querySelectorAll(sel)[7];
+    el.value = 'vocoder/robot-bass';
+    el.dispatchEvent(new Event('change'));
+  }, fx));
+  assert.equal((await state(page)).tracks[0].inserts[7].params.frequency, 55);
+  for (const type of ['spectralblur','spectralfreeze','talkbox']) {
+    await step(page, type, () => page.select('#inspector [aria-label="Add effect"]', type));
+    assert.equal((await state(page)).tracks[0].inserts.at(-1).type, type);
+  }
   await view(page, 'library');
   await page.waitForFunction(() => [...document.querySelectorAll('button')].some(x => x.textContent === 'Tune meter'));
   await page.evaluate(() => [...document.querySelectorAll('button')].find(x => x.textContent === 'Tune meter').click());

@@ -449,7 +449,7 @@ func init() {
 		}})
 
 	Register(&Command{Name: "preset.list", Summary: "List presets for an instrument or effect type", UI: []string{"instrument:preset", "fx:preset"},
-		Params: []Param{pStr("kind", "Instrument or effect type (empty = all)")},
+		Params: []Param{pStr("kind", "Instrument or effect type (empty = all)"), pStr("search", "Filter by name, label or tag")},
 		Run: func(c *Ctx) (any, error) {
 			kinds := []string{c.Args.String("kind")}
 			if kinds[0] == "" {
@@ -462,12 +462,16 @@ func init() {
 				}
 			}
 			out := []map[string]any{}
+			term := strings.ToLower(strings.TrimSpace(c.Args.String("search")))
 			for _, k := range kinds {
 				for _, pr := range catalog.Presets(k) {
+					if !strings.Contains(strings.ToLower(pr.Name+" "+pr.Label+" "+strings.Join(pr.Tags, " ")), term) {
+						continue
+					}
 					out = append(out, map[string]any{"name": pr.Name, "label": pr.Label, "kind": pr.Kind, "desc": pr.Desc, "tags": pr.Tags, "source": "builtin"})
 				}
 				for _, up := range c.P.UserPresets {
-					if up.Kind == k {
+					if up.Kind == k && strings.Contains(strings.ToLower(up.Name), term) {
 						out = append(out, map[string]any{"name": up.Name, "kind": up.Kind, "source": "project"})
 					}
 				}
