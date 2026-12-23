@@ -108,6 +108,14 @@ function trackPanel(t, focusFx) {
       h('button.ui-button', { 'data-size': 'sm', 'data-variant': 'quiet', 'data-tone': 'danger', onclick: () => { if (confirm(`Remove track “${t.name}”? Undo brings it back; recorded audio files stay in assets/.`)) { select(null, null); run(() => act('tracks:remove', 'track.remove', { ids: t.id })); } } }, 'Remove')));
   }
 
+  if (t.kind === 'audio') {
+    wrap.append(h('section.nm-isec', null, h('h3', null, 'Live recording'),
+      field('Input', h('select.ui-select', { onchange: e => run(() => act('track:input', 'track.set', { track: t.id, input: e.target.value })) },
+        ['1', '2', '1+2'].map(value => h('option', { value, selected: value === (t.input || '1') }, value)))),
+      field('Monitor', h('select.ui-select', { onchange: e => run(() => act('track:monitor', 'track.set', { track: t.id, monitor: e.target.value })) },
+        ['auto', 'on', 'off'].map(value => h('option', { value, selected: value === (t.monitor || 'auto') }, value)))),
+      h('p.ui-hint', null, 'Use headphones for monitoring. Choose off for a loopback input.')));
+  }
   if (t.instrument) wrap.append(instrumentPanel(t));
   wrap.append(effectsPanel(t, focusFx));
   if (!isMaster) wrap.append(automationPanel(t));

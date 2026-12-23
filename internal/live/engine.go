@@ -34,6 +34,8 @@ type sessionDevice struct {
 	period     int
 	quit, done chan struct{}
 	current    *render.Stream
+	rec        *recorder
+	meta       *session
 }
 
 func New(e *core.Engine) *Engine {
@@ -78,6 +80,9 @@ func (h *Engine) Close() {
 
 func (h *Engine) stopDevice() {
 	if s := h.session; s != nil {
+		if s.rec != nil {
+			_, _ = s.finishRecording()
+		}
 		close(s.quit)
 		s.dev.Wake()
 		<-s.done
@@ -98,6 +103,11 @@ func (h *Engine) build(ctx context.Context, pr *model.Project, fs int, prev *ren
 	st := h.project.Store
 	load := func(id string) (*audio.Buffer, error) { return st.LoadAsset(pr, id) }
 	opt := render.Options{Live: true, SampleRate: fs, Blob: func(id string) ([]byte, error) { return st.LoadBlob(pr, id) }}
+	for _, t := range pr.Tracks {
+		if t.Kind == "audio" && (t.Monitor == "on" || t.Armed && t.Monitor != "off") {
+			opt.Direct = append(opt.Direct, t.ID)
+		}
+	}
 	if prev == nil {
 		return render.NewStream(ctx, pr, load, opt)
 	}
@@ -113,6 +123,9 @@ func (h *Engine) syncProject(ctx context.Context, s *sessionDevice) error {
 		p.next.Store(next)
 		p.adopt()
 		p.notes.setTargets(p)
+		if p.in.ch > 0 {
+			p.in.setRoutes(p)
+		}
 	})
 	s.current = next
 	h.lastError = ""
@@ -162,6 +175,7 @@ func (h *Engine) open(ctx context.Context, a core.Args) error {
 	p.set.StopAtEnd = true
 	if ch := d.Info.InChannels; ch > 0 {
 		p.in.open(ch, newInputBuffers(ch, d.Info.Rate))
+		p.in.setRoutes(p)
 	}
 	s := &sessionDevice{dev: d, p: p, period: cfg.Period, current: st, quit: make(chan struct{}), done: make(chan struct{})}
 	p.k = int64(d.Write(make([]float32, 2*s.queueFrames())))
@@ -243,6 +257,7 @@ func (s *sessionDevice) pump() {
 		}
 		p.tm = timing{valid: n != 0, outZero: z, inValid: in != 0, inZero: iz, silence: stats.Silence}
 		got := d.Read(raw)
+		p.notes.last, p.notes.now = p.notes.now, native.Now()
 		p.block(s.period, raw[:got*ch], ch)
 		for i := 0; i < s.period; i++ {
 			out[2*i], out[2*i+1] = p.outL[i], p.outR[i]
@@ -252,6 +267,9 @@ func (s *sessionDevice) pump() {
 }
 
 type Status struct {
+	Recording   bool         `json:"recording"`
+	Session     string       `json:"session,omitempty"`
+	Counting    bool         `json:"countingIn"`
 	QueueFrames int          `json:"queueFrames"`
 	Open        bool         `json:"open"`
 	Playing     bool         `json:"playing"`
@@ -268,6 +286,7 @@ func (s *sessionDevice) status() Status {
 	st := Status{QueueFrames: s.queueFrames(), Open: true, Device: s.dev.Info, Revision: s.current.Project().Revision, Tracks: make([]trackLevel, model.MaxTracks)}
 	s.do(func(p *player) {
 		st.Playing = p.playing
+		st.Recording, st.Counting = p.recording, p.countLeft > 0
 		f, _ := p.heard(p.k)
 		if p.playing && p.tm.valid {
 			f, _ = p.heard(min(p.k, p.outAt(native.Now())))
@@ -306,6 +325,14 @@ func (h *Engine) LiveCommand(ctx context.Context, name string, a core.Args) (any
 	if h.closed {
 		return nil, errors.New("live engine closed")
 	}
+	if h.session != nil && h.session.rec != nil {
+		switch name {
+		case "transport.stop":
+			return h.session.finishRecording()
+		case "audio.close", "audio.set", "transport.record", "transport.play", "transport.seek":
+			return nil, core.Errf("invalid", "stop the recording with transport stop first")
+		}
+	}
 	if name == "audio.close" {
 		h.stopDevice()
 		return Status{}, nil
@@ -328,6 +355,8 @@ func (h *Engine) LiveCommand(ctx context.Context, name string, a core.Args) (any
 	t := s.current.Project().Track(id)
 	switch name {
 	case "audio.set":
+	case "transport.record":
+		return h.beginRecording(ctx, s, a)
 	case "audio.test":
 		return s.testClick(ctx)
 	case "transport.play":

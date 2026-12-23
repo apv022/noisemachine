@@ -3,7 +3,7 @@
 // master meter reads the live Web Audio output.
 import { act, query, liveUpdates } from './api.js';
 import { S, h, clear, findTrack } from './state.js';
-import { run, select, trackSettings, audio, toast } from './app.js';
+import { run, select, trackSettings, audio, toast, stop } from './app.js';
 
 const meters = new Map(); // track id -> element
 
@@ -13,18 +13,24 @@ function syncOutput() {
   const button = document.getElementById('live-output');
   if (!button) return;
   button.textContent = S.live ? 'Use browser output' : 'Use live output';
+  const record = document.getElementById('live-record');
+  record.hidden = !S.live?.device.hasIn;
+  record.textContent = S.live?.recording ? 'Stop and keep' : 'Record armed tracks';
+  button.disabled = !!S.live?.recording;
+  document.getElementById('live-input').hidden = !!S.live;
   const label = document.getElementById('output-state');
   label.textContent = S.live
-    ? [S.live.device.backend, S.live.device.rate + ' Hz', S.live.device.outPeriod + ' frames', S.live.stats.Underruns + ' underruns', S.live.error].filter(Boolean).join(' · ')
+    ? [S.live.countingIn ? 'Count-in' : S.live.recording ? 'Recording' : '', S.live.device.backend, S.live.device.rate + ' Hz', S.live.device.outPeriod + ' frames', S.live.stats.Underruns + ' underruns', S.live.error].filter(Boolean).join(' · ')
     : 'Browser preview';
 }
 
 async function toggleOutput(e) {
   const button = e.currentTarget;
   button.disabled = true;
+  const input = document.getElementById('live-input').value;
   const r = S.live
     ? await run(() => act('mixer:live-off', 'audio.close', {}))
-    : await run(() => act('mixer:live-on', 'audio.set', { period: 256 }));
+    : await run(() => act('mixer:live-on', 'audio.set', { period: 256, ...(input ? { input } : {}) }));
   button.disabled = false;
   if (r) connectOutput(r.result);
 }
@@ -56,6 +62,24 @@ function connectOutput(result) {
   };
 }
 
+function inputSelector() {
+  const select = h('select.ui-select', { id: 'live-input', 'aria-label': 'Live capture device' },
+    h('option', { value: '' }, 'No live input'));
+  query('mixer:inputs', 'audio.devices', { backend: 'pulse', capture: true }).then(r => {
+    for (const d of r.result || []) select.append(h('option', { value: d.id }, d.name));
+  }).catch(() => { select.disabled = true; });
+  return select;
+}
+
+async function recordArmed() {
+  if (S.live?.recording) return stop();
+  if (!S.p.tracks.some(t => t.kind === 'audio' && t.armed)) {
+    toast('Arm an audio track in Arrange first.', 'warn');
+    return;
+  }
+  await run(() => act('mixer:record', 'transport.record', { beat: S.cursor, countIn: S.p.metronome.countInBars }));
+}
+
 export function renderMixer(pane) {
   clear(pane);
   meters.clear();
@@ -67,6 +91,8 @@ export function renderMixer(pane) {
   pane.append(
     h('div.nm-toolbar', { role: 'toolbar' },
       h('button.ui-button', { 'data-size': 'sm', onclick: async () => { const r = await run(() => act('tracks:add', 'track.add', { kind: 'bus', name: 'Bus ' + (buses.length + 1) })); if (r) select('track', r.result.id, r.result.id); } }, '+ Effect bus'),
+      inputSelector(),
+      h('button.ui-button', { id: 'live-record', 'data-size': 'sm', onclick: recordArmed }),
       h('button.ui-button', { id: 'live-output', 'data-size': 'sm', onclick: toggleOutput }),
       h('span.ui-muted', { id: 'output-state' })),
     h('div.nm-scroll.nm-mixer-scroll', null, strips));

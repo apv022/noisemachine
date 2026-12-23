@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/apv022/noisemachine/internal/core"
+	"github.com/apv022/noisemachine/internal/model"
 	"github.com/apv022/noisemachine/internal/store"
 )
 
@@ -117,5 +118,50 @@ func TestPulseClick(t *testing.T) {
 		if math.Abs(r["offsetMs"].(float64)) > 1 {
 			t.Errorf("click %d landed outside 1 ms", i)
 		}
+	}
+}
+
+func TestRecordingLoopPunchAndUndo(t *testing.T) {
+	e := liveProject(t, 1)
+	for _, input := range []string{"1", "1+2"} {
+		tr := execLive(t, e, "track.add", map[string]any{"kind": "audio"})
+		id := tr.(*model.Track).ID
+		execLive(t, e, "track.set", map[string]any{"track": id, "armed": true, "monitor": "off", "input": input})
+	}
+	execLive(t, e, "loop.set", map[string]any{"enabled": true, "start": 0, "end": .5})
+	execLive(t, e, "punch.set", map[string]any{"start": .05, "end": .2})
+	execLive(t, e, "audio.set", map[string]any{"backend": "null", "input": "null:default"})
+	st := execLive(t, e, "transport.record", map[string]any{"beat": 0}).(Status)
+	if !st.Recording || st.Session == "" {
+		t.Fatalf("record not started: %+v", st)
+	}
+	time.Sleep(720 * time.Millisecond)
+	end := execLive(t, e, "transport.stop", nil).(Status)
+	if end.Session != st.Session || end.Recording {
+		t.Fatalf("bad stop: %+v", end)
+	}
+	execLive(t, e, "recording.keep", map[string]any{"session": st.Session})
+	pr := e.Project()
+	for i, tr := range pr.Tracks[1:] {
+		if len(tr.Clips) < 2 {
+			t.Fatalf("too few passes: %d", len(tr.Clips))
+		}
+		for j, cl := range tr.Clips {
+			if cl.Start != .05 || cl.Length != .15 || cl.Muted != (j < len(tr.Clips)-1) || cl.TakeGroup == "" {
+				t.Fatalf("bad take: %+v", cl)
+			}
+			if pr.Asset(cl.Asset).Channels != i+1 {
+				t.Fatal("wrong channel count")
+			}
+		}
+	}
+	execLive(t, e, "undo", nil)
+	if len(e.Project().Assets) != 0 || len(e.Project().Tracks[1].Clips) != 0 {
+		t.Fatal("recording keep was not atomic")
+	}
+	execLive(t, e, "redo", nil)
+	_, reopened, err := store.Open(e.Store.Dir)
+	if err != nil || len(reopened.Tracks[1].Clips) < 2 {
+		t.Fatal("lost recorded takes on reopen", err)
 	}
 }

@@ -65,6 +65,44 @@ input enabled, plus device latency. Use `audio status` to check the negotiated
 device settings, queued target, meter readings and dropout counters. For a
 dedicated PulseAudio null sink, see [the live tests](tests/browser/README.md#native-playback).
 
+### Record through the live player
+
+1. Add an audio track and arm it in Arrange. In track settings select input
+   1, 2 or stereo 1+2. Choose **Monitor** → **off** for a loopback source.
+   For a microphone, use headphones. Auto monitoring follows the punch
+   range while recording. Monitoring plays through the track's processing,
+   while the recorded source stays dry.
+2. In Mixer with browser output selected, pick a PulseAudio input, then
+   **Use live output**. The device belongs to the project server. If you
+   already use live playback, switch back to browser output before selecting
+   the input. Set the count-in in Capture.
+3. Choose **Record armed tracks**, then **Stop and keep**. The Mixer adds the
+   takes in one undoable edit. With a loop, the newest overlapping pass is
+   active. Switch back to browser output to release the device.
+
+From the CLI while the server is running, replace the device ID and track ID
+with those from your project. The punch range is optional.
+
+```sh
+./noisemachine -C mysong audio devices --backend pulse --capture
+./noisemachine -C mysong audio set --input pulse:default --period 256
+./noisemachine -C mysong track set --track t1 --armed --monitor off --input 1
+./noisemachine -C mysong punch set --start 4 --end 8
+./noisemachine -C mysong transport record --beat 0 --countIn 1
+# After the performance, stop and use the session ID the command prints.
+./noisemachine -C mysong transport stop
+./noisemachine -C mysong recording keep --session rec-1234
+./noisemachine -C mysong audio close
+```
+
+The original session files stay under `.nm/recordings/`. If the process was
+killed, run `./noisemachine -C mysong recording list`, then
+`./noisemachine -C mysong recording keep --session rec-1234 --recover`.
+Recovery places the raw WAV at the start beat, including any count-in. Check
+the placement. Headers refresh about once per second, so a very short take
+or the end of an interrupted one may be missing. A finished take uses the
+saved clock compensation and punch boundaries.
+
 ### Projects
 
 Run `./noisemachine projects` to open Projects. Plain `serve` does the same outside a project when no folder is selected. Name a song and click **Create project**. Each new folder under `~/Projects/Noise Machine` contains `project.json`, original recordings and imports in `assets/`, exports in `renders/` and private working files in `.nm/`. Nothing is synced by the app.

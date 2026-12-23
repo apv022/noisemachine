@@ -167,6 +167,11 @@ export async function stop() {
   if (S.live) {
     const r = await run(() => act('transport:live-stop', 'transport.stop', {}));
     if (r) S.cursor = r.result.beat;
+    if (r?.result.session) {
+      const session = r.result.session;
+      const kept = await run(() => act('mixer:keep', 'recording.keep', { session }), 'Recorded takes added');
+      if (!kept) toast('Recording saved in session ' + session, 'warn');
+    }
     return;
   }
   const pos = audio.position();

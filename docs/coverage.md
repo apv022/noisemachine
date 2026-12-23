@@ -18,7 +18,7 @@ Columns:
 | `asset.list` | `library:assets` | — | `library:assets` | — |
 | `asset.remove` | `library:remove` | — | — | — |
 | `audio.close` | `mixer:live-off` | — | — | — |
-| `audio.devices` | CLI/API only | — | — | — |
+| `audio.devices` | `mixer:inputs` | — | `mixer:inputs` | — |
 | `audio.set` | `mixer:live-on` | — | — | — |
 | `audio.status` | `mixer:output` | — | `mixer:output` | — |
 | `audio.test` | CLI/API only | — | — | — |
@@ -123,10 +123,13 @@ Columns:
 | `preset.save` | `fx:save-preset` `instrument:save-preset` | yes: save preset (prompt) | `instrument:save-preset` | — |
 | `project.info` | CLI/API only | — | — | yes |
 | `project.set` | `guide:lyrics` `project:name` `settings:latency` `transport:key` `transport:scale` `transport:swing` `transport:tempo` `transport:timesig` | yes: tempo 100; swing 0.2; key E | `guide:lyrics` `settings:latency` `transport:key` `transport:scale` `transport:swing` `transport:tempo` | yes |
+| `punch.set` | CLI/API only | — | — | — |
 | `record.add-take` | `capture:keep-take` | — | `capture:keep-take` | yes |
 | `record.capture` | `capture:record` | — | — | — |
 | `record.measure-latency` | `capture:measure-latency` | — | — | — |
 | `record.set-latency` | `capture:latency` | yes: recording latency 25 ms | `capture:latency` | yes |
+| `recording.keep` | `mixer:keep` | — | — | — |
+| `recording.list` | CLI/API only | — | — | — |
 | `redo` | `edit:redo` `key:ctrl+shift+z` | yes: redo | `edit:redo` | yes |
 | `render.ab` | `fx:ab` | — | — | — |
 | `render.export` | `export:render` | yes: render export mix | `export:render` | yes |
@@ -148,9 +151,10 @@ Columns:
 | `track.duplicate` | `tracks:duplicate` | yes: duplicate track | `tracks:duplicate` | — |
 | `track.move` | `tracks:drag-reorder` | yes: move track down | `tracks:drag-reorder` | — |
 | `track.remove` | `tracks:remove` | yes: remove track (confirm) | `tracks:remove` | — |
-| `track.set` | `mixer:gain` `mixer:mute` `mixer:output` `mixer:pan` `mixer:solo` `tracks:arm` `tracks:color` `tracks:rename` | yes: mute Drums; solo Keys; unsolo Keys for audio export | `mixer:gain` `mixer:mute` `mixer:pan` `mixer:solo` `tracks:rename` | yes |
+| `track.set` | `mixer:gain` `mixer:mute` `mixer:output` `mixer:pan` `mixer:solo` `track:input` `track:monitor` `tracks:arm` `tracks:color` `tracks:rename` | yes: mute Drums; solo Keys; unsolo Keys for audio export | `mixer:gain` `mixer:mute` `mixer:pan` `mixer:solo` `tracks:rename` | yes |
 | `transcribe.run` | `capture:transcribe` `pianoroll:retranscribe` | — | `capture:transcribe` | yes |
 | `transport.play` | `transport:live-play` | — | — | — |
+| `transport.record` | `mixer:record` | — | — | — |
 | `transport.seek` | `transport:live-seek` | — | — | — |
 | `transport.stop` | `transport:live-stop` | — | — | — |
 | `undo` | `edit:undo` `key:ctrl+z` | yes: undo; undo (Ctrl+Z) | `edit:undo` `key:ctrl+z` | yes |
@@ -158,6 +162,6 @@ Columns:
 | `zone.remove` | `sampler:zone-remove` | yes: remove sampler zone | `sampler:zone-remove` | — |
 | `zone.set` | `sampler:zone-edit` | yes: sampler zone gain −4 dB | `sampler:zone-edit` | — |
 
-**Totals:** 144 commands; 90 have UI controls; 75 were run through the UI in a browser test; 50 were checked UI-vs-CLI operation by operation; 28 ran in demo B; 63 were exercised both in the browser and from the CLI.
+**Totals:** 148 commands; 93 have UI controls; 76 were run through the UI in a browser test; 50 were checked UI-vs-CLI operation by operation; 28 ran in demo B; 63 were exercised both in the browser and from the CLI.
 
-**UI controls not yet driven by a browser test:** `asset.analyze`, `asset.remove`, `audio.close`, `audio.set`, `automation.set`, `device.list`, `job.cancel`, `playback.clients`, `record.capture`, `record.measure-latency`, `render.ab`, `take.select`, `transport.play`, `transport.seek`, `transport.stop`.
+**UI controls not yet driven by a browser test:** `asset.analyze`, `asset.remove`, `audio.close`, `audio.set`, `automation.set`, `device.list`, `job.cancel`, `playback.clients`, `record.capture`, `record.measure-latency`, `recording.keep`, `render.ab`, `take.select`, `transport.play`, `transport.record`, `transport.seek`, `transport.stop`.

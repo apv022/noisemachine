@@ -93,9 +93,9 @@ func init() {
 			return map[string]any{"removed": c.Args.IDs("ids")}, nil
 		}})
 	Register(&Command{Name: "track.set", Summary: "Change track mixer settings (gain, pan, mute, solo, arm, output, name)", Mutates: true,
-		UI: []string{"mixer:gain", "mixer:pan", "mixer:mute", "mixer:solo", "tracks:arm", "tracks:rename", "mixer:output", "tracks:color"},
+		UI: []string{"mixer:gain", "mixer:pan", "mixer:mute", "mixer:solo", "tracks:arm", "track:monitor", "track:input", "tracks:rename", "mixer:output", "tracks:color"},
 		Params: []Param{req(pID("track", "Track id or master")), pStr("name", "Name"), pNum("gain", "Fader in dB", -70, 12), pNum("pan", "Pan -1 (left) to 1 (right)", -1, 1),
-			pBool("mute", "Mute"), pBool("solo", "Solo"), pBool("armed", "Arm for recording"), pStr("output", "Output bus id or master"), pStr("color", "#rrggbb")},
+			pBool("mute", "Mute"), pBool("solo", "Solo"), pBool("armed", "Arm for recording"), pEnum("input", "Capture channels", "1", "2", "1+2"), pEnum("monitor", "Monitor the audio input", "auto", "on", "off"), pStr("output", "Output bus id or master"), pStr("color", "#rrggbb")},
 		Run: func(c *Ctx) (any, error) {
 			t, err := track(c, "track")
 			if err != nil {
@@ -119,6 +119,18 @@ func init() {
 					return nil, Errf("invalid", "the master track cannot be soloed").WithParam("solo")
 				}
 				t.Solo = a.Bool("solo")
+			}
+			if (a.Has("input") || a.Has("monitor")) && t.Kind != "audio" {
+				return nil, Errf("invalid", "input and monitoring need an audio track")
+			}
+			if a.Has("input") {
+				t.Input = a.String("input")
+			}
+			if a.Has("monitor") {
+				t.Monitor = a.String("monitor")
+				if t.Monitor == "auto" {
+					t.Monitor = ""
+				}
 			}
 			if a.Has("armed") {
 				t.Armed = a.Bool("armed")

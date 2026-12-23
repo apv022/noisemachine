@@ -76,3 +76,29 @@ func TestClickReachesOutput(t *testing.T) {
 		t.Fatal("peak did not reset")
 	}
 }
+
+func TestMonitorInputRouting(t *testing.T) {
+	pr := model.New("monitor")
+	pr.Tracks = []*model.Track{{ID: "t1", Kind: "audio", Armed: true, Input: "2", Gain: -6, Output: "master"}}
+	pr.Normalize()
+	p := testPlayer(t, pr)
+	p.in.open(2, newInputBuffers(2, 48000))
+	p.in.setRoutes(p)
+	raw := make([]float32, 512)
+	for i := 1; i < len(raw); i += 2 {
+		raw[i] = .5
+	}
+	for i := 0; i < 8; i++ {
+		p.block(256, raw, 2)
+	}
+	if p.outL[255] < .24 || p.outL[255] > .26 || p.outL[255] != p.outR[255] {
+		t.Fatalf("right input not monitored through fader: %v", p.outL[255])
+	}
+	p.play(0)
+	for i := 0; i < 8; i++ {
+		p.block(256, raw, 2)
+	}
+	if p.outL[255] != 0 {
+		t.Fatal("automatic monitor stayed open during ordinary playback")
+	}
+}

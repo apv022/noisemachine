@@ -237,11 +237,13 @@ func (r *recorder) finish() error {
 
 // session is written beside the files so a recording survives a crash.
 type session struct {
-	Rate    int         `json:"rate"`
-	Started string      `json:"started"`
-	Tracks  []*recTrack `json:"tracks"`
-	Takes   []take      `json:"takes"`
-	Lost    int64       `json:"lost,omitempty"`
+	Beat     float64     `json:"beat"`
+	Finished bool        `json:"finished"`
+	Rate     int         `json:"rate"`
+	Started  string      `json:"started"`
+	Tracks   []*recTrack `json:"tracks"`
+	Takes    []take      `json:"takes"`
+	Lost     int64       `json:"lost,omitempty"`
 }
 
 func (s *session) save(dir string) error {
@@ -316,7 +318,7 @@ func (p *player) recState(offset int64) recResult {
 	}
 	start := p.notes.startK
 	if r := p.in.rec; r != nil {
-		start = min(start, r.startK)
+		start = r.startK // audio starts at arm time, before any delayed MIDI timestamps
 		res.segs = p.segsFrom(start)
 		res.takes = makeTakes(res.segs, p.k, res.lat, res.from, res.to, func(k int64, sil uint64) int64 { return p.inputFor(k, sil) + offset }, r.j0)
 	} else {

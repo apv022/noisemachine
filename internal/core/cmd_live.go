@@ -9,8 +9,10 @@ type LiveHub interface {
 
 func init() {
 	ui := map[string][]string{
-		"audio.status": {"mixer:output"},
-		"audio.set":    {"mixer:live-on"}, "audio.close": {"mixer:live-off"},
+		"audio.status":     {"mixer:output"},
+		"audio.devices":    {"mixer:inputs"},
+		"transport.record": {"mixer:record"},
+		"audio.set":        {"mixer:live-on"}, "audio.close": {"mixer:live-off"},
 		"transport.play": {"transport:live-play"}, "transport.stop": {"transport:live-stop"},
 		"transport.seek": {"transport:live-seek"},
 	}
@@ -31,6 +33,7 @@ func init() {
 	add("transport.play", "Play through the native output from a beat or the current position", "transport play --beat 0", pBeats("beat", "Start position"), pBool("click", "Enable click during playback"))
 	add("transport.stop", "Stop native playback at the current beat", "transport stop")
 	add("transport.seek", "Move the native playhead", "transport seek --beat 4", req(pBeats("beat", "Destination")))
+	add("transport.record", "Record armed audio tracks to a recoverable session until transport stop", "transport record --beat 0 --countIn 1", pBeats("beat", "Record from this beat"), pInt("countIn", "Bars of clicks before recording", 0, 8), pBool("click", "Click while recording"))
 	track := req(pID("track", "Track ID"))
 	add("live.note", "Play a note on an instrument track, velocity zero releases it", "live note --track t1 --pitch C4 --velocity 0.7", track, req(pPitch("pitch", "Note")), req(pNum("velocity", "Note velocity, zero for note off", 0, 1)))
 	add("live.control", "Preview a mixer move until released", "live control --track t1 --target gain --value -6", track, req(pEnum("target", "Mixer control", "gain", "pan")), pNum("value", "Gain in dB or pan from -1 to 1", -90, 12), pBool("release", "Return to the stored setting"))
