@@ -21,6 +21,7 @@ import (
 	"sync"
 
 	"github.com/apv022/noisemachine/internal/audio"
+	_ "github.com/apv022/noisemachine/internal/codec" // register built-in audio decoders
 	"github.com/apv022/noisemachine/internal/model"
 )
 
@@ -260,7 +261,7 @@ func (s *Store) ImportWAV(p *model.Project, data []byte, name, origin, license s
 	if buf.Frames() == 0 {
 		return nil, errors.New("the WAV file contains no audio")
 	}
-	return s.register(p, data, buf, name, origin, license)
+	return s.register(p, data, buf, name, origin, license, ".wav")
 }
 
 // ImportBuffer encodes decoded audio as 32-bit float WAV and registers it.
@@ -272,10 +273,25 @@ func (s *Store) ImportBuffer(p *model.Project, buf *audio.Buffer, name, origin, 
 	if _, err := audio.EncodeWAV(&bb, buf, audio.EncodeOptions{BitDepth: 32}); err != nil {
 		return nil, err
 	}
-	return s.register(p, bb.Bytes(), buf, name, origin, license)
+	return s.register(p, bb.Bytes(), buf, name, origin, license, ".wav")
 }
 
-func (s *Store) register(p *model.Project, data []byte, buf *audio.Buffer, name, origin, license string) (*ImportResult, error) {
+// ImportAudio preserves encoded originals, including metadata, by content hash.
+func (s *Store) ImportAudio(p *model.Project, data []byte, name, origin, license string) (*ImportResult, error) {
+	if len(data) > MaxImportBytes {
+		return nil, errors.New("audio file too large")
+	}
+	b, info, err := audio.DecodeNative(data, name, audio.DefaultLimits)
+	if err != nil {
+		return nil, err
+	}
+	ext := map[string]string{"WAV": ".wav", "AIFF": ".aiff", "FLAC": ".flac", "MP3": ".mp3", "Ogg Opus": ".opus", "Ogg Vorbis": ".ogg"}[info.Container]
+	if ext == "" {
+		return nil, fmt.Errorf("unsupported audio container %q", info.Container)
+	}
+	return s.register(p, data, b, name, origin, license, ext)
+}
+func (s *Store) register(p *model.Project, data []byte, buf *audio.Buffer, name, origin, license, ext string) (*ImportResult, error) {
 	sum := sha256.Sum256(data)
 	hexs := hex.EncodeToString(sum[:])
 	for _, a := range p.Assets {
@@ -286,7 +302,7 @@ func (s *Store) register(p *model.Project, data []byte, buf *audio.Buffer, name,
 	if len(p.Assets) >= model.MaxAssets {
 		return nil, fmt.Errorf("project already has %d assets (limit)", model.MaxAssets)
 	}
-	rel := "assets/" + hexs[:32] + ".wav"
+	rel := "assets/" + hexs[:32] + ext
 	full := filepath.Join(s.Dir, filepath.FromSlash(rel))
 	if _, err := os.Stat(full); err != nil {
 		if err := WriteAtomic(full, data); err != nil {
@@ -334,7 +350,19 @@ func (s *Store) LoadAsset(p *model.Project, id string) (*audio.Buffer, error) {
 		return nil, fmt.Errorf("asset %s (%s) is missing from %s", id, a.Name, a.File)
 	}
 	defer f.Close()
-	buf, _, err := audio.DecodeWAV(io.LimitReader(f, MaxImportBytes), audio.DefaultLimits)
+	var buf *audio.Buffer
+	if filepath.Ext(a.File) == ".wav" {
+		buf, _, err = audio.DecodeWAV(io.LimitReader(f, MaxImportBytes), audio.DefaultLimits)
+	} else {
+		data, readErr := io.ReadAll(io.LimitReader(f, MaxImportBytes+1))
+		if readErr != nil {
+			return nil, readErr
+		}
+		if len(data) > MaxImportBytes {
+			return nil, errors.New("audio file too large")
+		}
+		buf, _, err = audio.DecodeNative(data, a.Name, audio.DefaultLimits)
+	}
 	if err != nil {
 		return nil, fmt.Errorf("asset %s: %w", id, err)
 	}

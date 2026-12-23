@@ -247,7 +247,7 @@ export function renderCapture(pane) {
           h('button.ui-button', { type: 'button', onclick: () => stopRecording(false) }, '✕ Cancel'),
           h('output#cap-clock.nm-clock', null, '…')] :
         [h('button.ui-button.nm-recbtn', { type: 'button', 'data-variant': 'primary', disabled: C.measuring, onclick: startRecording }, '● Record'),
-          h('label.ui-button', { 'data-variant': 'quiet' }, 'Import WAV…', h('input.ui-visually-hidden', { type: 'file', accept: '.wav,audio/wav,audio/x-wav', onchange: e => e.target.files[0] && importWav(e.target.files[0], 'capture:import-wav') }))]),
+          h('label.ui-button', { 'data-variant': 'quiet' }, 'Import audio…', h('input.ui-visually-hidden', { type: 'file', accept: '.wav,.wave,.bwf,.rf64,.aif,.aiff,.aifc,.mp3,.mp2,.flac,.ogg,.oga,.opus,audio/wav,audio/x-wav', onchange: e => e.target.files[0] && importWav(e.target.files[0], 'capture:import-wav') }))]),
     h('p.ui-hint', null, `Latency compensation: ${lat.ms} ms, ${lat.src}. The original take is kept untouched in assets/.`),
   );
   form.addEventListener('dragover', e => { e.preventDefault(); form.dataset.drop = '1'; });

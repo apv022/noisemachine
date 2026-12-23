@@ -47,6 +47,16 @@ func FileExts() []string {
 // Decode reads an audio file held in memory. The content decides the format,
 // not the name.
 func Decode(data []byte, name string, lim Limits) (*Buffer, Info, error) {
+	return decodeFileData(data, name, lim, true)
+}
+
+// DecodeNative uses only in-process decoders. Project assets and browser
+// uploads never trigger an external process, even on malformed input.
+func DecodeNative(data []byte, name string, lim Limits) (*Buffer, Info, error) {
+	return decodeFileData(data, name, lim, false)
+}
+
+func decodeFileData(data []byte, name string, lim Limits, external bool) (*Buffer, Info, error) {
 	var first error
 	for _, f := range fileFormats {
 		if !f.Sniff(data[:min(len(data), 1<<16)]) {
@@ -63,7 +73,7 @@ func Decode(data []byte, name string, lim Limits) (*Buffer, Info, error) {
 			first = err
 		}
 	}
-	if Fallback != nil {
+	if external && Fallback != nil {
 		b, info, err := Fallback(data, name, lim)
 		if err == nil && b.Frames() > 0 {
 			return b, info, nil

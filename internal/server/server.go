@@ -403,6 +403,14 @@ func (sv *Server) handleFile(w http.ResponseWriter, r *http.Request) {
 	switch strings.ToLower(filepath.Ext(full)) {
 	case ".wav":
 		w.Header().Set("Content-Type", "audio/wav")
+	case ".aiff":
+		w.Header().Set("Content-Type", "audio/aiff")
+	case ".flac":
+		w.Header().Set("Content-Type", "audio/flac")
+	case ".mp3":
+		w.Header().Set("Content-Type", "audio/mpeg")
+	case ".ogg", ".opus":
+		w.Header().Set("Content-Type", "audio/ogg")
 	case ".mid":
 		w.Header().Set("Content-Type", "audio/midi")
 	case ".json":

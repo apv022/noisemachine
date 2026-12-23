@@ -92,3 +92,4 @@ Run `NM=/tmp/nm node transform.mjs` from this directory to compare Inspector and
 Pass `--comp` to that test to compare Inspector and CLI warp and take-section edits.
 Run `NM=/tmp/nm node vocal.mjs` for source pitch, detection, split and merge, note editing, snap, reload, matching renders and reset.
 The vocal test also adds a harmony, a double, onset alignment and the pop insert chain.
+Run `NM=/tmp/nm node formats.mjs` to export six formats with both types of stem, check measured levels, reimport every mix and verify original bytes after reload.

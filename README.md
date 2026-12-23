@@ -261,6 +261,20 @@ noisemachine clip set --clip c3 --pitchMode markers --pitchAmount 1 \
 - Visible save, capture and render state, and recovery after a reload.
 - Common controls come first; advanced ones sit behind disclosure.
 
+### Import and export audio
+
+Library and Capture accept WAV, AIFF, FLAC, MP3, Ogg Opus and Ogg Vorbis. The project keeps the original file bytes. The in-process decoders handle imports and reopened projects without launching an external converter.
+
+Choose one or more formats on Export. Leave **Mix LUFS** blank to retain the mix level. When enabled, the loudness target applies only to the mix. The stems retain their original level. **Ceiling dBTP** controls the limiter before encoding. Check the per-file result because resampling and lossy compression can raise peaks. Overshoots produce a warning. For a delivery ceiling, lower the limiter ceiling and measure again if needed.
+
+```sh
+noisemachine render formats
+noisemachine render export --name deliver --formats wav,flac,aiff,mp3,opus,ogg --bits 24 --lufs -14 --ceiling -1 --stems both
+noisemachine asset import --path renders/deliver/mix.flac
+```
+
+FLAC supports 16 and 24 bits. Opus uses 48 kHz. MP3 uses a supported rate up to 48 kHz. Set MP3 CBR with `--mp3Kbps 192` or VBR with `--mp3Quality 2`. Opus uses `--opusKbps` and Vorbis uses `--vorbisQuality`. The default remains WAV. Multiple formats share one float render and use more temporary disk space. Prefer fresh export folders. Replacing an export may leave older files of other formats.
+
 ## One command layer for the UI, CLI and agents
 
 Every user-facing operation is a command in `internal/core`: 86 commands, 82 of them with UI controls. The UI, the CLI and the HTTP API all call the same `Engine.Exec`. Each call validates its arguments, applies them to a copy of the project, validates the whole project, diffs it, records undo and saves atomically.

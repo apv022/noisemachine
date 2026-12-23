@@ -25,8 +25,17 @@ const dbs = v => v === null || v === undefined || !Number.isFinite(v) ? '−∞'
 export function renderExport(pane) {
   clear(pane);
   const p = S.p;
+  const formats = h('div.nm-row', { 'aria-label': 'Audio formats' });
+  query('export:formats', 'render.formats').then(r => {
+    for (const fmt of r.result) formats.append(h('label.nm-inline', { title: fmt.encoder },
+      h('input', { type: 'checkbox', name: 'formats', value: fmt.name, checked: fmt.name === 'wav' }), fmt.label));
+  }).catch(e => toast(e.message, 'warn'));
   const f = h('form.nm-card', { onsubmit: e => { e.preventDefault(); doExport(f); }, 'aria-labelledby': 'exp-h' },
-    h('h2#exp-h', null, 'Export'),
+    h('h2#exp-h', null, 'Export'), formats,
+    h('div.nm-row', null,
+      h('label.nm-inline', null, 'Mix LUFS ', h('input.ui-input', { type: 'number', name: 'lufs', min: -48, max: -5, step: 'any', placeholder: 'Off' })),
+      h('label.nm-inline', null, 'Ceiling dBTP ', h('input.ui-input', { type: 'number', name: 'ceiling', min: -12, max: 0, step: 'any', value: -1 })),
+      h('label.nm-inline', null, 'Dither ', h('select.ui-select', { name: 'dither' }, ['tpdf', 'none', 'highpass', 'shaped', 'shaped-strong'].map(x => h('option', { value: x }, x))))),
     h('div.nm-grid2', null,
       h('label.nm-field', null, h('span.nm-field-label', null, 'Name (folder under renders/)'), h('input.ui-input', { name: 'name', value: (p.name || 'song').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'song', required: true, pattern: '[A-Za-z0-9._\\-]+' })),
       h('label.nm-field', null, h('span.nm-field-label', null, 'Sample rate'), h('select.ui-select', { name: 'rate' }, [44100, 48000, 88200, 96000].map(r => h('option', { value: r, selected: r === p.sampleRate }, r + ' Hz')))),
@@ -51,6 +60,11 @@ export function renderExport(pane) {
 async function doExport(f) {
   const el = f.elements;
   const args = { name: el.name.value, rate: parseInt(el.rate.value, 10), bits: parseInt(el.bits.value, 10), stems: el.stems.value, midi: el.midi.checked, overwrite: el.overwrite.checked, tail: el.tail.value };
+  const formats = new FormData(f).getAll('formats');
+  if (!formats.length) return toast('Choose at least one audio format.', 'warn');
+  if (formats.join(',') !== 'wav') args.formats = formats.join(',');
+  if (el.dither.value !== 'tpdf') args.dither = el.dither.value;
+  if (el.lufs.value !== '') { args.lufs = Number(el.lufs.value); args.ceiling = Number(el.ceiling.value); }
   if (el.tail.value === 'fixed') args.tailSeconds = parseFloat(el.tailSeconds.value);
   if (el.range.value === 'loop') { args.start = S.p.loop.start; args.end = S.p.loop.end; }
   const t0 = performance.now();
@@ -120,7 +134,7 @@ export function renderLibrary(pane) {
     h('section.nm-card', { 'aria-labelledby': 'lib-h' },
       h('h2#lib-h', null, 'Audio in this project'),
       h('div.nm-row', null,
-        h('label.ui-button', null, 'Import WAV…', h('input.ui-visually-hidden', { type: 'file', accept: '.wav,audio/wav', multiple: true, onchange: async e => { for (const f of e.target.files) await run(() => upload('capture:import-wav', 'wav', f, f.name.replace(/\.[^.]+$/, ''))); } })),
+        h('label.ui-button', null, 'Import audio…', h('input.ui-visually-hidden', { type: 'file', accept: '.wav,.wave,.bwf,.rf64,.aif,.aiff,.aifc,.mp3,.mp2,.flac,.ogg,.oga,.opus,audio/wav', multiple: true, onchange: async e => { for (const f of e.target.files) await run(() => upload('capture:import-wav', 'wav', f, f.name.replace(/\.[^.]+$/, ''))); } })),
         h('label.ui-button', null, 'Import MIDI…', h('input.ui-visually-hidden', { type: 'file', accept: '.mid,.midi,audio/midi', onchange: e => e.target.files[0] && run(() => upload('library:import-midi', 'midi', e.target.files[0], e.target.files[0].name), 'MIDI imported') }))),
       (p.assets || []).length ? h('div.ui-table-wrap', null, h('table.ui-table', null,
         h('thead', null, h('tr', null, ['Name', 'Origin', 'Length', 'Format', 'Levels', ''].map(c => h('th', { scope: 'col' }, c)))),
@@ -134,7 +148,7 @@ export function renderLibrary(pane) {
               h('button.ui-button', { 'data-size': 'sm', 'data-variant': 'quiet', 'aria-label': 'Play ' + a.name, onclick: () => playFile(a.file) }, '▶'),
               used.has(a.id) ? h('span.ui-muted', { title: 'Used by a clip, a transcription or a sampler zone' }, ' in use') :
                 h('button.ui-button', { 'data-size': 'sm', 'data-variant': 'quiet', title: 'Remove from the project list; the file stays on disk', onclick: () => run(() => act('library:remove', 'asset.remove', { asset: a.id })) }, 'Remove')));
-        })))) : h('p.ui-muted', null, 'No audio yet. Record or import a WAV.'),
+        })))) : h('p.ui-muted', null, 'No audio yet. Record or import an audio file.'),
       h('p.ui-hint', null, 'Every file is kept as imported in assets/ and never modified. Removing an asset only takes it off this list.')),
     h('section.nm-card', null, h('h2', null, 'Presets you saved'),
       (p.userPresets || []).length ? h('ul.nm-filelist', null, p.userPresets.map(u => h('li', null, `${u.name} (${u.kind}) `,

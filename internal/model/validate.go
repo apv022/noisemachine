@@ -44,7 +44,7 @@ func validID(s string) bool {
 	return true
 }
 
-var assetFileRe = regexp.MustCompile(`^assets/[a-f0-9]{16,64}\.(wav|bin)$`)
+var assetFileRe = regexp.MustCompile(`^assets/[a-f0-9]{16,64}\.(wav|aiff|flac|mp3|ogg|opus|bin)$`)
 var colorRe = regexp.MustCompile(`^(#[0-9a-fA-F]{6})?$`)
 
 // Decode parses and validates a project document.

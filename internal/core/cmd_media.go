@@ -16,6 +16,7 @@ import (
 
 	"github.com/apv022/noisemachine/internal/analysis"
 	"github.com/apv022/noisemachine/internal/audio"
+	"github.com/apv022/noisemachine/internal/codec"
 	"github.com/apv022/noisemachine/internal/midifile"
 	"github.com/apv022/noisemachine/internal/model"
 	"github.com/apv022/noisemachine/internal/render"
@@ -96,11 +97,11 @@ func rel(c *Ctx, full string) string {
 
 func init() {
 	// ---------- assets ----------
-	Register(&Command{Name: "asset.import", Group: "asset", Summary: "Import a WAV file into the project (original bytes kept, read-only)", Mutates: true,
+	Register(&Command{Name: "asset.import", Group: "asset", Summary: "Import WAV, AIFF, FLAC, MP3, Opus or Vorbis into the project (original bytes kept, read-only)", Mutates: true,
 		UI:     []string{"capture:import-wav", "capture:drop-wav", "capture:upload-take", "timeline:drop-asset", "sampler:drop-wav"},
-		Params: []Param{req(pPath("path", "WAV file to import (absolute, or relative to the project)")), pStr("name", "Asset name"), pStr("license", "License of the audio (e.g. CC0-1.0, own recording)"), def(pEnum("origin", "How the audio was made", "imported", "recorded"), "imported")},
+		Params: []Param{req(pPath("path", "Audio file to import (absolute, or relative to the project)")), pStr("name", "Asset name"), pStr("license", "License of the audio (e.g. CC0-1.0, own recording)"), def(pEnum("origin", "How the audio was made", "imported", "recorded"), "imported")},
 		Run: func(c *Ctx) (any, error) {
-			full, err := resolveInput(c, c.Args.String("path"), store.MaxImportBytes, ".wav", ".wave")
+			full, err := resolveInput(c, c.Args.String("path"), store.MaxImportBytes, audio.FileExts()...)
 			if err != nil {
 				return nil, err
 			}
@@ -112,7 +113,7 @@ func init() {
 			if name == "" {
 				name = strings.TrimSuffix(filepath.Base(full), filepath.Ext(full))
 			}
-			res, err := c.Store().ImportWAV(c.P, data, name, c.Args.String("origin"), c.Args.String("license"))
+			res, err := c.Store().ImportAudio(c.P, data, name, c.Args.String("origin"), c.Args.String("license"))
 			if err != nil {
 				return nil, Errf("invalid_audio", "%v", err).WithParam("path")
 			}
@@ -388,6 +389,9 @@ func init() {
 		UI: []string{"export:render"},
 		Params: append(append([]Param{}, renderParams...),
 			req(pStr("name", "Export folder name under renders/")), def(pInt("bits", "WAV bit depth (16, 24 or 32 float)", 16, 32), 24.0),
+			def(pStr("formats", "Comma-separated wav,aiff,flac,mp3,opus,ogg"), "wav"), def(pEnum("dither", "Lossless integer dither", codec.Dithers...), "tpdf"),
+			pNum("mp3Quality", "MP3 VBR quality, 0 best", 0, 9), pInt("mp3Kbps", "MP3 bitrate", 32, 320), pInt("opusKbps", "Opus bitrate", 32, 510), pNum("vorbisQuality", "Vorbis VBR quality", -1, 10),
+			pNum("lufs", "Integrated mix loudness target", -48, -5), def(pNum("ceiling", "Normalized mix ceiling in dBTP", -12, 0), -1.0),
 			def(pEnum("stems", "Stems to write", "none", "processed", "dry", "both"), "none"), def(pBool("midi", "Also write song.mid"), true),
 			def(pBool("overwrite", "Replace an existing export folder of the same name"), false)),
 		Returns: "files with paths and measured stats, stem alignment check",
@@ -942,6 +946,7 @@ func b2f(b bool) float64 {
 // ---------- export ----------
 
 type fileStat struct {
+	Rate  int         `json:"sampleRate,omitempty"`
 	Kind  string      `json:"kind"`
 	Track string      `json:"track,omitempty"`
 	Path  string      `json:"path"`
@@ -993,8 +998,17 @@ func exportRender(c *Ctx) (any, error) {
 	if opt.Stems == "none" {
 		opt.Stems = ""
 	}
+	opts, err := encoders(c, bits)
+	if err != nil {
+		return nil, err
+	}
+	versions := len(opts) != 1 || opts[0].Format != "wav" || c.Args.Has("lufs") || c.Args.String("dither") != "tpdf"
+	stageBits := bits
+	if versions {
+		stageBits = 32
+	}
 	mixPath := filepath.Join(dir, "mix.wav")
-	w, err := render.CreateWAV(mixPath, opt.SampleRate, bits, bits < 32)
+	w, err := render.CreateWAV(mixPath, opt.SampleRate, stageBits, stageBits < 32)
 	if err != nil {
 		return nil, Errf("unwritable", "cannot write %s: %v", relF(mixPath), err)
 	}
@@ -1015,7 +1029,7 @@ func exportRender(c *Ctx) (any, error) {
 		}
 		path := filepath.Join(dir, sub, nm+".wav")
 		stemPaths[kind+"/"+id] = path
-		return render.CreateWAV(path, opt.SampleRate, bits, bits < 32)
+		return render.CreateWAV(path, opt.SampleRate, stageBits, stageBits < 32)
 	})
 	res, err := render.Render(c.Context, p, c.loader(), opt, sink)
 	if err != nil {
@@ -1038,8 +1052,21 @@ func exportRender(c *Ctx) (any, error) {
 	if err != nil {
 		return nil, Errf("io", "%v", err)
 	}
+	if c.Args.Has("lufs") {
+		mixBuf, err = normalizeMix(c.Context, mixBuf, c.Args.Float("lufs"), c.Args.Float("ceiling"))
+		if err != nil {
+			return nil, Errf("invalid", "%v", err)
+		}
+	}
 	mixStats := audio.Analyze(mixBuf)
-	files = append(files, fileStat{Kind: "mix", Path: relF(mixPath), Stats: mixStats})
+	if versions {
+		files, err = exportVersions(c, opts, mixPath, mixBuf, "mix", "", relF)
+		if err != nil {
+			return nil, Errf("encode", "%v", err)
+		}
+	} else {
+		files = append(files, fileStat{Kind: "mix", Path: relF(mixPath), Stats: mixStats})
+	}
 	keys := make([]string, 0, len(stemPaths))
 	for k := range stemPaths {
 		keys = append(keys, k)
@@ -1053,7 +1080,15 @@ func exportRender(c *Ctx) (any, error) {
 			return nil, Errf("io", "%v", err)
 		}
 		kind, id, _ := strings.Cut(k, "/")
-		files = append(files, fileStat{Kind: kind, Track: id, Path: relF(stemPaths[k]), Stats: audio.Analyze(b)})
+		if versions {
+			variants, err := exportVersions(c, opts, stemPaths[k], b, kind, id, relF)
+			if err != nil {
+				return nil, Errf("encode", "%v", err)
+			}
+			files = append(files, variants...)
+		} else {
+			files = append(files, fileStat{Kind: kind, Track: id, Path: relF(stemPaths[k]), Stats: audio.Analyze(b)})
+		}
 		stemFrames[k] = b.Frames()
 		if kind == "stem" {
 			if sum == nil {
@@ -1089,7 +1124,7 @@ func exportRender(c *Ctx) (any, error) {
 		for _, fx := range p.Master.Inserts {
 			activeMaster = activeMaster || !fx.Bypass
 		}
-		if !activeMaster && p.Master.Gain == 0 && len(p.Master.Automation) == 0 {
+		if !c.Args.Has("lufs") && !activeMaster && p.Master.Gain == 0 && len(p.Master.Automation) == 0 {
 			var errPow, sigPow float64
 			for ch := 0; ch < 2; ch++ {
 				for i := 0; i < mixBuf.Frames(); i++ {
@@ -1106,7 +1141,7 @@ func exportRender(c *Ctx) (any, error) {
 			align["stemSumMatchesMix"] = resid < -60 || (bits == 16 && resid < -40)
 		} else {
 			align["stemSumResidualDb"] = nil
-			align["note"] = "the master bus has processing, so stems are pre-master and do not sum exactly to the mix"
+			align["note"] = "the mix has processing, so stems are pre-master and do not sum exactly to the mix"
 		}
 	}
 	out["alignment"] = align
@@ -1126,7 +1161,9 @@ func exportRender(c *Ctx) (any, error) {
 	}
 	// report.json for reproducibility
 	rep, _ := json.MarshalIndent(map[string]any{"project": p.Name, "revision": p.Revision, "exported": time.Now().UTC().Format(time.RFC3339), "result": out}, "", "  ")
-	store.WriteAtomic(filepath.Join(dir, "report.json"), rep)
+	if err := store.WriteAtomic(filepath.Join(dir, "report.json"), rep); err != nil {
+		return nil, Errf("io", "%v", err)
+	}
 	out["report"] = relF(filepath.Join(dir, "report.json"))
 	if err := c.Err(); err != nil {
 		return nil, Errf("cancelled", "export cancelled; nothing was written")

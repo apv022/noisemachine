@@ -3,17 +3,17 @@
 | Feature | Reference | Status | Notes |
 |---|---|---|---|
 | WAV 16, 24 and 32-bit float at any rate | all | have |  |
-| FLAC | all | partial | encoder tested against other tools, not connected to export |
-| MP3, CBR and VBR | all | partial | encoder tested against other tools, not connected to export |
-| Ogg Opus and Ogg Vorbis | all | partial | encoder tested against other tools, not connected to export |
-| AIFF | Ardour | partial | encoder tested against other tools, not connected to export |
+| FLAC | all | have | render.export --formats |
+| MP3, CBR and VBR | all | have | render.export --formats |
+| Ogg Opus and Ogg Vorbis | all | have | render.export --formats |
+| AIFF | Ardour | have | render.export --formats |
 | Stems, dry and processed | Ardour | have |  |
-| Stems in every format | Ardour | left |  |
+| Stems in every format | Ardour | have | tests/browser/formats.mjs |
 | MIDI export | all | have |  |
 | Export range, section, loop, or by marker | Ardour, Audacity | partial | whole song or range |
-| Several formats in one pass | Ardour | left |  |
+| Several formats in one pass | Ardour | have | tests/browser/formats.mjs |
 | Export presets | Ardour | left |  |
-| Loudness-normalised export | Ardour | left |  |
+| Loudness-normalised export | Ardour | have | tests/browser/formats.mjs |
 | Trim silence, add silence, fade on export | Ardour | left |  |
 | Tags on MP3, FLAC, Ogg, WAV and AIFF | Picard | left |  |
 | Full field set: artist, album, track, year, genre, BPM, key, ISRC, composer, lyrics, copyright, comment | Picard | left |  |

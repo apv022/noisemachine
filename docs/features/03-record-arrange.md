@@ -31,6 +31,6 @@
 | Track groups, folders, colours, reorder | Ardour | partial | no groups |
 | Lock and hide tracks | Ardour | left |  |
 | Generators: tone, noise, chirp, DTMF, silence, rhythm | Audacity | left |  |
-| Import WAV, FLAC, MP3, Ogg, AIFF | all | partial | decoders done, not connected to asset.import |
+| Import WAV, FLAC, MP3, Ogg, AIFF | all | have | original bytes retained, in-process decoding |
 | Labels and label export | Audacity | partial | markers |
 | Video timeline, timecode chase, surround | Ardour | out | not part of making a song |
