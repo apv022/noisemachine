@@ -42,6 +42,7 @@ const (
 )
 
 type globals struct {
+	desktop  bool
 	project  string
 	json     bool
 	dryRun   bool
@@ -85,6 +86,15 @@ func Run(args []string, static fs.FS) int {
 		return g.projects(rest[1:])
 	case "init":
 		return g.cmdInit(rest[1:])
+	case "doctor":
+		g.json = g.json || hasFlag(rest[1:], "--json")
+		return g.doctor()
+	case "install":
+		g.json = g.json || hasFlag(rest[1:], "--json")
+		return g.install()
+	case "desktop":
+		g.desktop = true
+		return g.cmdServe(rest[1:])
 	case "serve":
 		return g.cmdServe(rest[1:])
 	case "capabilities":
@@ -869,6 +879,9 @@ func usage(w io.Writer) {
 	fmt.Fprint(w, `noisemachine — offline music workstation (web UI + CLI on one command layer)
 
 usage:
+  noisemachine desktop [-C DIR]                open Projects or a song in an app window
+  noisemachine doctor [--json]                 report local audio environment
+  noisemachine install                         install a per-user menu entry and icon
   noisemachine projects [list|create NAME|root DIR|add DIR|open DIR|inspect DIR|rename DIR NAME]
   noisemachine init DIR [--name NAME]          create a project folder
   noisemachine serve [-C DIR] [--addr 127.0.0.1:7788] [--no-open]
@@ -1054,6 +1067,9 @@ func (g *globals) cmdServe(args []string) int {
 			return ExitUsage
 		}
 	}
+	if g.desktop && (allowRemote || !open) {
+		return ExitUsage
+	}
 	dir, err := g.projectDir()
 	if launcher || (err != nil && g.project == "") {
 		if allowRemote {
@@ -1101,15 +1117,12 @@ func (g *globals) cmdServe(args []string) int {
 	if allowRemote {
 		fmt.Fprintf(g.stdout, "  remote access is ON; clients need the token in %s\n", server.LockPath(dir))
 	}
-	if open {
-		openBrowser(link)
-	}
-	ch := make(chan os.Signal, 1)
-	signal.Notify(ch, os.Interrupt, syscall.SIGTERM)
-	<-ch
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	code := g.waitUI(ctx, link, open)
 	fmt.Fprintln(g.stdout, "stopping")
 	sv.Close()
-	return ExitOK
+	return code
 }
 
 // cmdRecordStdin reads WAV or raw PCM from stdin, stores it as a take and

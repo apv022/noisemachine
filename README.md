@@ -28,6 +28,10 @@ go build -o noisemachine ./cmd/noisemachine     # Go 1.22 or newer, gcc and g++ 
 ./noisemachine serve -C mysong                  # opens http://127.0.0.1:7788 in your browser
 ```
 
+For a separate Chromium window use `./noisemachine desktop -C mysong`, or `./noisemachine desktop --projects` for Projects. It uses a temporary profile, so grant microphone permissions again on the next launch. Closing the last app window stops the server. Without Chromium it falls back to the default browser and Ctrl-C stops the server. Use `./noisemachine doctor --json` for a read-only environment report.
+
+Optional Linux menu entry: put the binary in its permanent location first, then run `./noisemachine install`. It creates a desktop file in `$XDG_DATA_HOME/applications` and an SVG in `$XDG_DATA_HOME/icons/hicolor/scalable/apps` (default base `~/.local/share`). It refuses to replace different files.
+
 The same project from the terminal, with no browser:
 
 ```sh

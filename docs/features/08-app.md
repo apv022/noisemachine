@@ -8,7 +8,7 @@
 | Snapshots and save as | Ardour | have | Library, snapshot.save/restore/remove and project.save-as |
 | Archive a project to one file | Ardour | have | project.archive and project.unpack, ZIP with asset hashes |
 | Clean up unused audio | Ardour | left |  |
-| Own desktop window, menu entry, icon | all | left | opens a browser tab |
+| Own desktop window, menu entry, icon | all | partial | Chromium app mode, menu installer and icon. GTK fallback and real desktop checks pending |
 | Guided path from hum to finished file | (Noise Machine) | partial | stops at mix |
 | Command palette, shortcuts list | Ardour | partial | shortcuts and 52 manifest-driven forms under Library → Advanced commands |
 | Every action from the command line | (Noise Machine) | have |  |

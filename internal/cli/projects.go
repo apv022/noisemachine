@@ -379,17 +379,14 @@ func (g *globals) launchProjects(addr string, explicit, open bool) int {
 		return ExitFail
 	}
 	fmt.Fprintf(g.stdout, "Noise Machine Projects\n  open: %s/\n", l.parent.URL)
-	if open {
-		openBrowser(l.parent.URL)
-	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	<-ctx.Done()
+	code := g.waitUI(ctx, l.parent.URL, open)
 	l.parent.Close()
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	for _, child := range l.children {
 		child.Close()
 	}
-	return ExitOK
+	return code
 }
