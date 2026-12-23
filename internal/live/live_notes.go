@@ -342,7 +342,7 @@ type recNote struct {
 	Start    float64 `json:"start"`
 	Length   float64 `json:"length"`
 	Velocity float64 `json:"velocity"`
-	Pass     int     `json:"-"`
+	Pass     int     `json:"pass"`
 	open     bool
 }
 

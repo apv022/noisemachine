@@ -130,7 +130,7 @@ function trackRow(t, width) {
     h('div.nm-tbtns', null,
       h('button.nm-tb', { 'aria-pressed': String(t.mute), title: 'Mute', onclick: () => run(() => act('mixer:mute', 'track.set', { track: t.id, mute: !t.mute })) }, 'M'),
       h('button.nm-tb', { 'aria-pressed': String(t.solo), title: 'Solo', onclick: () => run(() => act('mixer:solo', 'track.set', { track: t.id, solo: !t.solo })) }, 'S'),
-      t.kind === 'audio' ? h('button.nm-tb.nm-arm', { 'aria-pressed': String(t.armed), title: 'Arm for recording', onclick: () => run(() => act('tracks:arm', 'track.set', { track: t.id, armed: !t.armed })) }, '●') : null,
+      ['audio', 'instrument'].includes(t.kind) ? h('button.nm-tb.nm-arm', { 'aria-pressed': String(t.armed), title: 'Arm for recording', onclick: () => run(() => act('tracks:arm', 'track.set', { track: t.id, armed: !t.armed })) }, '●') : null,
       t.kind !== 'bus' ? h('button.nm-tb', { 'aria-pressed': String(!!S.autoLane[t.id]), title: 'Show automation', onclick: () => { S.autoLane[t.id] = S.autoLane[t.id] ? null : ((t.automation || [])[0] || {}).param || 'gain'; bus.dispatchEvent(new Event('rerender')); renderAgain(); } }, 'A') : null,
     ));
   const lane = h('div.nm-lane', { style: { left: HEAD + 'px', width: (width - HEAD) + 'px' } });

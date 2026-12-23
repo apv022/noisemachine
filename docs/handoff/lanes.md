@@ -91,4 +91,6 @@ Merged into master. The saved state below describes the branch at handoff.
 
 **Audio recording.** `transport.record` starts a disk session with clock compensation, count-in, armed channels and punch. `transport.stop` finalizes it. `recording.keep` imports immutable WAVs and places the passes in one undo step. The Mixer combines stop and keep. `recording.list` and `recording.keep --recover` cover interrupted sessions. Monitor and input are on track.set. See README for recovery limits.
 
+**MIDI recording.** Arm an instrument in Arrange and enable MIDI in from the Mixer with native output. Notes are saved at transport stop, including punch and loop boundaries. The live browser test uses simulated Web MIDI alongside PulseAudio loopback. MIDI-only recording needs no capture device. Interrupted-session recovery covers audio only.
+
 **Missing.** MIDI input through ALSA with hot-plug, and MIDI learn. Commands for `midi.*`, `live.capture-last` and `launcher.launch/stop`. `noisemachine doctor`, which reports missing real-time rights, limits, CPU governor, PipeWire settings and dropouts with the Ubuntu fix, and changes nothing itself. `internal/window`: GTK 3 and WebKitGTK 4.1 opened at run time, falling back to a Chromium app window and then the default browser. `noisemachine install` for the menu entry and icon. Repeat the virtual tests on real hardware.

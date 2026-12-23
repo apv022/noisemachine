@@ -237,13 +237,15 @@ func (r *recorder) finish() error {
 
 // session is written beside the files so a recording survives a crash.
 type session struct {
-	Beat     float64     `json:"beat"`
-	Finished bool        `json:"finished"`
-	Rate     int         `json:"rate"`
-	Started  string      `json:"started"`
-	Tracks   []*recTrack `json:"tracks"`
-	Takes    []take      `json:"takes"`
-	Lost     int64       `json:"lost,omitempty"`
+	dir      string
+	MIDI     map[string][]recNote `json:"midi,omitempty"`
+	Beat     float64              `json:"beat"`
+	Finished bool                 `json:"finished"`
+	Rate     int                  `json:"rate"`
+	Started  string               `json:"started"`
+	Tracks   []*recTrack          `json:"tracks"`
+	Takes    []take               `json:"takes"`
+	Lost     int64                `json:"lost,omitempty"`
 }
 
 func (s *session) save(dir string) error {

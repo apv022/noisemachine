@@ -165,3 +165,25 @@ func TestRecordingLoopPunchAndUndo(t *testing.T) {
 		t.Fatal("lost recorded takes on reopen", err)
 	}
 }
+
+func TestRecordInstrumentWithoutCapture(t *testing.T) {
+	e := liveProject(t, 1)
+	execLive(t, e, "track.set", map[string]any{"track": "t1", "armed": true})
+	execLive(t, e, "audio.set", map[string]any{"backend": "null"})
+	execLive(t, e, "transport.record", map[string]any{"beat": 0})
+	time.Sleep(200 * time.Millisecond)
+	for _, v := range []float64{.7, 0} {
+		execLive(t, e, "live.note", map[string]any{"track": "t1", "pitch": 67, "velocity": v})
+		time.Sleep(140 * time.Millisecond)
+	}
+	st := execLive(t, e, "transport.stop", nil).(Status)
+	execLive(t, e, "recording.keep", map[string]any{"session": st.Session})
+	clips := e.Project().Tracks[0].Clips
+	if len(clips) != 2 || len(clips[1].Notes) != 1 {
+		t.Fatal(clips)
+	}
+	n := clips[1].Notes[0]
+	if n.Pitch != 67 || n.Velocity != .7 || n.Start != 0 || n.Length <= 0 {
+		t.Fatal(n)
+	}
+}

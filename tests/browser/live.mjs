@@ -13,11 +13,16 @@ await cli('chord', 'add', '--name', 'Am7', '--start', '0', '--length', '16');
 await cli('chord', 'to-clip', '--track', 't1', '--style', 'arpeggio');
 await cli('track', 'add', '--kind', 'audio', '--name', 'Loopback');
 await cli('track', 'set', '--track', 't2', '--armed', '--monitor', 'off');
+await cli('track', 'set', '--track', 't1', '--armed');
 await cli('loop', 'set', '--enabled', 'true');
 const srv = await serve(dir, 7850 + Math.floor(Math.random() * 100));
 try {
   const { b, page, errors } = await browser({});
   try {
+    await page.evaluateOnNewDocument(() => {
+      window.keyboard = { id: 'keys', name: 'Test keyboard' };
+      Object.defineProperty(navigator, 'requestMIDIAccess', { value: async () => ({ inputs: new Map([['keys', window.keyboard]]) }) });
+    });
     await page.goto(srv.url);
     await page.waitForFunction(() => window.nm?.S.p);
     await view(page, 'mixer');
@@ -46,9 +51,15 @@ try {
     await page.select('#live-input', monitor);
     await page.click('#live-output');
     await page.waitForFunction(() => window.nm.S.live?.device.hasIn);
+    await page.evaluate(() => [...document.querySelectorAll('button')].find(b => b.textContent === 'MIDI in').click());
+    await page.waitForFunction(() => !!window.keyboard.onmidimessage);
     await page.click('#live-record');
     await page.waitForFunction(() => window.nm.S.live?.countingIn);
-    await page.waitForFunction(() => window.nm.S.live?.recording && !window.nm.S.live.countingIn && window.nm.S.live.beat > 2);
+    await page.waitForFunction(() => window.nm.S.live?.recording && !window.nm.S.live.countingIn && window.nm.S.live.beat > 1);
+    await page.evaluate(() => window.keyboard.onmidimessage({ data: [144, 79, 100] }));
+    await page.waitForFunction(() => window.nm.S.live.beat > 2);
+    await page.evaluate(() => window.keyboard.onmidimessage({ data: [128, 79, 0] }));
+    await page.waitForFunction(() => window.nm.S.live.beat > 2.5);
     await page.click('#live-record');
     await page.waitForFunction(() => window.nm.S.p.tracks[1].clips.length > 0);
     const take = (await state(page)).tracks[1].clips[0];
@@ -58,6 +69,8 @@ try {
     await page.reload();
     await page.waitForFunction(() => window.nm?.S.p?.tracks[1].clips.length > 0);
     assert.equal((await state(page)).tracks[1].clips[0].asset, take.asset);
+    const midi = (await state(page)).tracks[0].clips.find(c => c.notes.length === 1);
+    assert.ok(midi && midi.notes[0].pitch === 79 && midi.notes[0].length > 0 && midi.notes[0].length < 1.5);
     console.log('Armed recording and count-in survived reload', take.id, take.asset);
     assert.deepEqual(errors, []);
     console.log('Live playback, meter, edit, reconnect, stop and return to browser passed');

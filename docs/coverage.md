@@ -73,7 +73,7 @@ Columns:
 | `job.list` | CLI/API only | — | — | — |
 | `job.status` | CLI/API only | — | — | — |
 | `live.control` | CLI/API only | — | — | — |
-| `live.note` | CLI/API only | — | — | — |
+| `live.note` | `midi:live-note` | — | — | — |
 | `loop.set` | `timeline:loop-region` `transport:loop` | yes: loop on (L) | `transport:loop` | — |
 | `marker.add` | `key:m` `timeline:add-marker` | yes: marker at playhead (M) | `key:m` `timeline:add-marker` | yes |
 | `marker.remove` | `timeline:remove-marker` | yes: remove marker | `timeline:remove-marker` | — |
@@ -162,6 +162,6 @@ Columns:
 | `zone.remove` | `sampler:zone-remove` | yes: remove sampler zone | `sampler:zone-remove` | — |
 | `zone.set` | `sampler:zone-edit` | yes: sampler zone gain −4 dB | `sampler:zone-edit` | — |
 
-**Totals:** 148 commands; 93 have UI controls; 76 were run through the UI in a browser test; 50 were checked UI-vs-CLI operation by operation; 28 ran in demo B; 63 were exercised both in the browser and from the CLI.
+**Totals:** 148 commands; 94 have UI controls; 76 were run through the UI in a browser test; 50 were checked UI-vs-CLI operation by operation; 28 ran in demo B; 63 were exercised both in the browser and from the CLI.
 
-**UI controls not yet driven by a browser test:** `asset.analyze`, `asset.remove`, `audio.close`, `audio.set`, `automation.set`, `device.list`, `job.cancel`, `playback.clients`, `record.capture`, `record.measure-latency`, `recording.keep`, `render.ab`, `take.select`, `transport.play`, `transport.record`, `transport.seek`, `transport.stop`.
+**UI controls not yet driven by a browser test:** `asset.analyze`, `asset.remove`, `audio.close`, `audio.set`, `automation.set`, `device.list`, `job.cancel`, `live.note`, `playback.clients`, `record.capture`, `record.measure-latency`, `recording.keep`, `render.ab`, `take.select`, `transport.play`, `transport.record`, `transport.seek`, `transport.stop`.

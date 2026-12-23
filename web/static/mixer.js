@@ -3,7 +3,8 @@
 // master meter reads the live Web Audio output.
 import { act, query, liveUpdates } from './api.js';
 import { S, h, clear, findTrack } from './state.js';
-import { run, select, trackSettings, audio, toast, stop } from './app.js';
+import { midiControl } from './midi-in.js';
+import { run, renderView, select, trackSettings, audio, toast, stop } from './app.js';
 
 const meters = new Map(); // track id -> element
 
@@ -14,7 +15,7 @@ function syncOutput() {
   if (!button) return;
   button.textContent = S.live ? 'Use browser output' : 'Use live output';
   const record = document.getElementById('live-record');
-  record.hidden = !S.live?.device.hasIn;
+  record.hidden = !S.live || !(S.live.recording || S.live.device.hasIn || S.p.tracks.some(t => t.kind === 'instrument' && t.armed));
   record.textContent = S.live?.recording ? 'Stop and keep' : 'Record armed tracks';
   button.disabled = !!S.live?.recording;
   document.getElementById('live-input').hidden = !!S.live;
@@ -73,8 +74,8 @@ function inputSelector() {
 
 async function recordArmed() {
   if (S.live?.recording) return stop();
-  if (!S.p.tracks.some(t => t.kind === 'audio' && t.armed)) {
-    toast('Arm an audio track in Arrange first.', 'warn');
+  if (!S.p.tracks.some(t => ['audio', 'instrument'].includes(t.kind) && t.armed)) {
+    toast('Arm an audio or instrument track in Arrange first.', 'warn');
     return;
   }
   await run(() => act('mixer:record', 'transport.record', { beat: S.cursor, countIn: S.p.metronome.countInBars }));
@@ -91,6 +92,7 @@ export function renderMixer(pane) {
   pane.append(
     h('div.nm-toolbar', { role: 'toolbar' },
       h('button.ui-button', { 'data-size': 'sm', onclick: async () => { const r = await run(() => act('tracks:add', 'track.add', { kind: 'bus', name: 'Bus ' + (buses.length + 1) })); if (r) select('track', r.result.id, r.result.id); } }, '+ Effect bus'),
+      p.tracks.some(t => t.kind === 'instrument' && t.armed) ? midiControl(renderView) : null,
       inputSelector(),
       h('button.ui-button', { id: 'live-record', 'data-size': 'sm', onclick: recordArmed }),
       h('button.ui-button', { id: 'live-output', 'data-size': 'sm', onclick: toggleOutput }),

@@ -9,6 +9,7 @@ type LiveHub interface {
 
 func init() {
 	ui := map[string][]string{
+		"live.note":        {"midi:live-note"},
 		"audio.status":     {"mixer:output"},
 		"audio.devices":    {"mixer:inputs"},
 		"transport.record": {"mixer:record"},

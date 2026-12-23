@@ -80,7 +80,7 @@ func (h *Engine) Close() {
 
 func (h *Engine) stopDevice() {
 	if s := h.session; s != nil {
-		if s.rec != nil {
+		if s.meta != nil {
 			_, _ = s.finishRecording()
 		}
 		close(s.quit)
@@ -325,7 +325,7 @@ func (h *Engine) LiveCommand(ctx context.Context, name string, a core.Args) (any
 	if h.closed {
 		return nil, errors.New("live engine closed")
 	}
-	if h.session != nil && h.session.rec != nil {
+	if h.session != nil && h.session.meta != nil {
 		switch name {
 		case "transport.stop":
 			return h.session.finishRecording()

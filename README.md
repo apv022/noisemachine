@@ -191,7 +191,7 @@ noisemachine clip set --clip c3 --pitchMode markers --pitchAmount 1 \
 - Instruments: drum kit, keys (FM), bass, lead, pad, and a sampler with zones, reverse, loop and a granular mode. Each has envelopes, oscillators, a resonant filter, two LFOs, drift and tuning.
 - 25 original presets.
 - Seeded pattern generation and variation (humanize, thin, fill, ratchet, reverse, invert).
-- MIDI file import and export, and MIDI keyboard step input in the browser through Web MIDI.
+- MIDI file import and export, and Web MIDI step input. For live notes, arm an instrument in Arrange, select **Use live output** and **MIDI in** in Mixer, then **Record armed tracks**. Stop and keep saves new clips alongside existing music. No microphone is required. MIDI is saved on stop and cannot be recovered after a crash.
 
 **Record and arrange.**
 - Multitrack timeline with audio and MIDI clips: loop, duplicate, move, trim, split, fades, snapping, markers, sections and section duplicate.

@@ -83,14 +83,18 @@ func keepRecording(c *Ctx) (any, error) {
 		Beat     float64
 		Finished bool
 		Lost     int64
-		Tracks   []struct{ Track string }
-		Takes    []struct {
+		MIDI     map[string][]struct {
+			Pitch, Pass             int
+			Start, Length, Velocity float64
+		}
+		Tracks []struct{ Track string }
+		Takes  []struct {
 			F0, F1 int
 			Off    int64
 			Pass   int
 		}
 	}
-	if json.Unmarshal(data, &meta) != nil || meta.Rate < 8000 || meta.Rate > 192000 || len(meta.Tracks) == 0 || len(meta.Tracks) > model.MaxTracks || len(meta.Takes) > 8192 {
+	if json.Unmarshal(data, &meta) != nil || meta.Rate < 8000 || meta.Rate > 192000 || len(meta.Tracks)+len(meta.MIDI) == 0 || len(meta.Tracks)+len(meta.MIDI) > model.MaxTracks || len(meta.Takes) > 8192 {
 		return nil, Errf("invalid", "invalid session metadata")
 	}
 	if !meta.Finished && !c.Args.Bool("recover") {
@@ -155,8 +159,51 @@ func keepRecording(c *Ctx) (any, error) {
 		}
 		sortClips(t)
 	}
+	for id := range meta.MIDI {
+		if t := c.P.Track(id); t == nil || t.Kind != "instrument" {
+			return nil, Errf("invalid", "recorded instrument %s is missing", id)
+		}
+	}
+	for _, t := range c.P.Tracks {
+		notes := meta.MIDI[t.ID]
+		if len(notes) == 0 {
+			continue
+		}
+		group := c.P.NewID("tk")
+		passes := map[int]*model.Clip{}
+		var ordered []*model.Clip
+		for _, n := range notes {
+			if n.Start < 0 || n.Length <= 0 || n.Pitch < 0 || n.Pitch > 127 || n.Velocity <= 0 || n.Velocity > 1 {
+				return nil, Errf("invalid", "invalid recorded note")
+			}
+			cl := passes[n.Pass]
+			if cl == nil {
+				cl = &model.Clip{ID: c.P.NewID("c"), Name: t.Name, Kind: "midi", Start: n.Start, Swing: -1, TakeGroup: group}
+				passes[n.Pass] = cl
+				ordered = append(ordered, cl)
+			}
+			cl.Start = min(cl.Start, n.Start)
+			cl.Length = max(cl.Length, n.Start+n.Length)
+			cl.Notes = append(cl.Notes, &model.Note{ID: c.P.NewID("n"), Start: n.Start, Length: n.Length, Velocity: n.Velocity, Pitch: n.Pitch})
+		}
+		for _, cl := range ordered {
+			cl.Length = r6(cl.Length - cl.Start)
+			for _, n := range cl.Notes {
+				n.Start = r6(n.Start - cl.Start)
+			}
+			cl.SortNotes()
+			for _, old := range t.Clips {
+				if old.TakeGroup == group && overlaps(old, cl) {
+					old.Muted = true
+				}
+			}
+			t.Clips = append(t.Clips, cl)
+			clips = append(clips, cl)
+		}
+		sortClips(t)
+	}
 	if len(clips) == 0 {
-		return nil, Errf("invalid", "no audio inside the recorded range")
+		return nil, Errf("invalid", "no notes or audio inside the recorded range")
 	}
 	c.Label("Keep recorded takes")
 	return map[string]any{"session": id, "clips": clips}, nil
