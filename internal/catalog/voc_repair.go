@@ -16,7 +16,7 @@ func init() {
 	).Data = []string{"profile"}
 	add("voicedenoise", "Voice denoise", "Keeps speech and singing and removes everything else, with the RNNoise network", []string{"voice"},
 		lin("amount", "Amount", "", 0, 1, 1),
-		desc(lin("gate", "Voice gate", "", 0, 0.95, 0), "Mutes stretches where the network is less sure than this that somebody is singing"),
+		desc(lin("gate", "Voice gate", "", 0, 0.95, 0.2), "Mutes quiet room tone and frames below this voice confidence. Set to zero to disable gating."),
 	)
 	add("dereverb", "De-reverb", "Turns down the tail a room adds after each sound", []string{"gr"},
 		lin("amount", "Amount", "", 0, 1, 0.6),

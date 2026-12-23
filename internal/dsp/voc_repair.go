@@ -81,7 +81,8 @@ func (d *Denoise) SetParams(p Params, _ float64) {
 	}
 	d.key, d.set = k, true
 	d.floor = math.Pow(10, -k[0]/20)
-	d.over = math.Pow(10, k[1]/10)
+	// Slight oversubtraction reduces residual peaks between notes.
+	d.over = 1.35 * math.Pow(10, k[1]/10)
 	d.width = int(math.Round(k[2] * 6))
 	d.rel = math.Exp(-float64(d.s.hop) / d.fs / (k[3] / 1000))
 	d.adapt = k[4] > 0.5
@@ -121,7 +122,7 @@ func (d *Denoise) frame(l, r []complex128) {
 			if math.IsInf(m, 1) {
 				m = 0
 			}
-			d.est[k] = m * 2.1 // a minimum sits below the mean
+			d.est[k] = m * 2.6 // a minimum sits below the mean
 		}
 		noise = d.est
 	}
@@ -231,7 +232,8 @@ func (d *Dereverb) SetParams(p Params, _ float64) {
 	d.decay = math.Exp(-13.8 * hop * float64(len(d.hist)) / k[1])
 	d.drop = math.Exp(-13.8 * hop / k[1])
 	d.floor = math.Pow(10, -k[2]/20)
-	d.over = 1.8 * k[0]
+	// Subtract the estimated late power, leaving headroom for sustained vowels.
+	d.over = 0.75 * k[0]
 }
 
 func (d *Dereverb) frame(l, r []complex128) {
@@ -243,7 +245,7 @@ func (d *Dereverb) frame(l, r []complex128) {
 		// the tail follows the louder of the delayed energy and its own decay
 		d.late[k] = math.Max(d.late[k]*d.drop, old[k]*d.decay)
 		old[k] = d.psd[k]
-		g := 1 - math.Sqrt(d.over*d.late[k]/(d.psd[k]+1e-20))
+		g := 1 - d.over*d.late[k]/(d.psd[k]+1e-20)
 		g = math.Max(d.floor, g)
 		c := 0.35
 		if g > d.g[k] {
@@ -291,7 +293,7 @@ func (d *Dehum) SetParams(p Params, _ float64) {
 		for c := range d.q {
 			hz := f * float64(h)
 			// a cut's bandwidth is measured at half its depth, so ask for the width at -3 dB
-			d.q[c][d.n].SetRBJ("peak", hz, hz/k[4], -k[3], d.fs)
+			d.q[c][d.n].SetRBJ("peak", hz, hz*math.Pow(10, k[3]/40)/k[4], -k[3], d.fs)
 		}
 		d.n++
 	}
@@ -555,7 +557,7 @@ type Deplosive struct {
 	fs     float64
 	key    [3]float64
 	set    bool
-	lo     [2]Biquad
+	hp     [2]Biquad
 	low    Biquad
 	low2   Biquad
 	mid    Biquad
@@ -577,7 +579,7 @@ type Deplosive struct {
 // NewDeplosive builds the effect.
 func NewDeplosive(fs float64) *Deplosive {
 	c := func(ms float64) float64 { return 1 - math.Exp(-1/(ms/1000*fs)) }
-	return &Deplosive{fs: fs, delay: newDelay2(int(fs * 0.012)), aFast: c(4), aSlow: c(250), upCoef: c(3), dnCoef: c(35)}
+	return &Deplosive{fs: fs, delay: newDelay2(int(fs * 0.012)), aFast: c(4), aSlow: c(250), upCoef: c(3), dnCoef: c(28)}
 }
 
 func (d *Deplosive) SetParams(p Params, _ float64) {
@@ -587,8 +589,8 @@ func (d *Deplosive) SetParams(p Params, _ float64) {
 	}
 	d.key, d.set = k, true
 	d.ratio = math.Pow(10, (12-14*k[0])/10)
-	for c := range d.lo {
-		d.lo[c].SetRBJ("lp", k[2], 0.5, 0, d.fs)
+	for c := range d.hp {
+		d.hp[c].SetRBJ("hp", k[2], 0.7071, 0, d.fs)
 	}
 	d.low.SetRBJ("lp", 110, 0.7071, 0, d.fs)
 	d.low2.SetRBJ("lp", 110, 0.7071, 0, d.fs)
@@ -615,9 +617,9 @@ func (d *Deplosive) Process(l, r []float32) {
 			}
 		}
 		y, z := d.delay.tick(l[i], r[i])
-		a, b := d.lo[0].Process(float64(y)+1e-18), d.lo[1].Process(float64(z)+1e-18)
+		a, b := d.hp[0].Process(float64(y)+1e-18), d.hp[1].Process(float64(z)+1e-18)
 		if d.amt > 0 {
-			y, z = float32(float64(y)-d.amt*a), float32(float64(z)-d.amt*b)
+			y, z = float32(float64(y)*(1-d.amt)+d.amt*a), float32(float64(z)*(1-d.amt)+d.amt*b)
 		}
 		l[i], r[i] = y, z
 	}
@@ -630,21 +632,22 @@ func (d *Deplosive) Report() map[string]float64 { return map[string]float64{"gr"
 
 // VoiceDenoise runs the RNNoise network on each channel.
 type VoiceDenoise struct {
-	fs     float64
-	key    [2]float64
-	st     [2]*rnnoise.State
-	up     [2]*vocSRC
-	down   [2]*vocSRC
-	fifo   [2][]float32 // 48 kHz frame being filled
-	fill   int
-	out    [2]*ring32
-	dry    *delay2
-	lat    int
-	amount float32
-	gate   float64
-	g      float32
-	voice  float64
-	tmp    [2][]float32
+	fs         float64
+	key        [2]float64
+	st         [2]*rnnoise.State
+	up         [2]*vocSRC
+	down       [2]*vocSRC
+	fifo       [2][]float32 // 48 kHz frame being filled
+	fill       int
+	out        [2]*ring32
+	dry        *delay2
+	lat        int
+	amount     float32
+	gate       float64
+	g          float32
+	voice      float64
+	floorPower float64
+	tmp        [2][]float32
 }
 
 type ring32 struct {
@@ -757,7 +760,7 @@ func NewVoiceDenoise(fs float64) *VoiceDenoise {
 }
 
 func (d *VoiceDenoise) SetParams(p Params, _ float64) {
-	d.key = [2]float64{p.Get("amount", 1), p.Get("gate", 0)}
+	d.key = [2]float64{p.Get("amount", 1), p.Get("gate", 0.2)}
 	d.amount, d.gate = float32(d.key[0]), d.key[1]
 }
 
@@ -783,7 +786,28 @@ func (d *VoiceDenoise) feed(a, b float32) {
 		d.voice = math.Max(d.voice, d.st[1].Process(d.tmp[1]))
 	}
 	want := float32(1)
-	if d.gate > 0 && d.voice < d.gate {
+	// RNNoise can classify steady coloured hiss as speech. Track the
+	// background power with a fast fall and a slow rise. Only gate quiet
+	// frames close to that floor, so louder onsets reopen immediately.
+	var power, roughness float64
+	for i, l := range d.fifo[0] {
+		r := d.fifo[1][i]
+		power += float64(l*l + r*r)
+		if i > 0 {
+			dl, dr := l-d.fifo[0][i-1], r-d.fifo[1][i-1]
+			roughness += float64(dl*dl + dr*dr)
+		}
+	}
+	// A quiet sustained vowel has little high-frequency energy.
+	hiss := roughness > 0.25*power
+	power /= 2 * rnnoise.Frame
+	if d.floorPower == 0 || power < d.floorPower {
+		d.floorPower = power
+	} else {
+		d.floorPower += 0.002 * (power - d.floorPower)
+	}
+	quiet := hiss && power < d.gate*d.gate*0.01 && power < 2*d.floorPower
+	if d.gate > 0 && (d.voice < d.gate || quiet) {
 		want = 0
 	}
 	step := (want - d.g) / rnnoise.Frame
