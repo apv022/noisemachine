@@ -94,6 +94,7 @@ export function renderMixer(pane) {
       h('button.ui-button', { 'data-size': 'sm', onclick: async () => { const r = await run(() => act('tracks:add', 'track.add', { kind: 'bus', name: 'Bus ' + (buses.length + 1) })); if (r) select('track', r.result.id, r.result.id); } }, '+ Effect bus'),
       p.tracks.some(t => t.kind === 'instrument' && t.armed) ? midiControl(renderView) : null,
       h('button.ui-button', { 'data-size': 'sm', onclick: chainDialog }, 'Effect chains'),
+      h('button.ui-button', { 'data-size': 'sm', onclick: mixDialog }, 'Groups and scenes'),
       inputSelector(),
       h('button.ui-button', { id: 'live-record', 'data-size': 'sm', onclick: recordArmed }),
       h('button.ui-button', { id: 'live-output', 'data-size': 'sm', onclick: toggleOutput }),
@@ -189,6 +190,47 @@ async function chainDialog() {
       submit(() => act('chains:save', 'chain.save', { track: track.value, name: name.value })) }, 'Save chain'),
     h('button.ui-button', { onclick: () => dlg.close() }, 'Close')));
   function submit(fn) { dlg.close(); run(fn); }
+  dlg.onclose = () => dlg.remove();
+  document.body.append(dlg);
+  dlg.showModal();
+}
+
+function mixDialog() {
+  const p = S.p;
+  const name = h('input.ui-input', { placeholder: 'Group or scene name', 'aria-label': 'Name' });
+  const members = h('select.ui-select', { multiple: true, size: 4, 'aria-label': 'Members' },
+    p.tracks.map(t => h('option', { value: t.id }, t.name)));
+  const membersNow = () => Array.from(members.selectedOptions, x => x.value);
+  const gain = h('input.ui-input', { 'aria-label': 'Group gain', type: 'number', min: -70, max: 12, step: .1, value: 0 });
+  const mute = h('input', { type: 'checkbox' }), solo = h('input', { type: 'checkbox' });
+  const groups = h('select.ui-select', { 'aria-label': 'Group', onchange: load }, (p.groups || []).map(g => h('option', { value: g.id }, g.name)));
+  const scenes = h('select.ui-select', { 'aria-label': 'Scene' }, (p.scenes || []).map(s => h('option', { value: s.id }, s.name)));
+  function load() {
+    const g = p.groups?.find(x => x.id === groups.value);
+    if (!g) return;
+    gain.value = g.gain;
+    mute.checked = !!g.mute;
+    solo.checked = !!g.solo;
+    for (const option of members.options) option.selected = findTrack(option.value)?.group === g.id;
+  }
+  load();
+  const button = (label, fn) => h('button.ui-button', { onclick: () => { dlg.close(); run(fn); } }, label);
+  const dlg = h('dialog#mix-settings.ui-dialog', { 'aria-labelledby': 'mix-title' }, h('section.nm-card', null,
+    h('h2#mix-title', null, 'Groups and scenes'), name,
+    h('h3', null, 'VCA groups'), h('p.ui-hint', null, 'Select one or more tracks. A track can belong to one group.'),
+    groups.options.length ? groups : null, members,
+    button('Create group', () => act('group:add', 'group.add', { name: name.value, tracks: membersNow() })),
+    groups.options.length ? h('div.nm-row', null, h('label.nm-inline', null, 'Gain dB', gain),
+      h('label.nm-inline', null, mute, 'Mute'), h('label.nm-inline', null, solo, 'Solo'),
+      button('Update group', () => act('group:set', 'group.set', { group: groups.value, tracks: membersNow(), gain: Number(gain.value), mute: mute.checked, solo: solo.checked })),
+      button('Remove group', () => act('group:remove', 'group.remove', { group: groups.value }))) : null,
+    h('h3', null, 'Mixer scenes'),
+    h('p.ui-hint', null, 'Recall restores channel levels, pan, mute, solo, trim, polarity, width, inserts and sends. Groups stay as they are.'),
+    button('Save scene', () => act('scene:save', 'scene.save', { name: name.value })),
+    scenes.options.length ? h('div.nm-row', null, scenes,
+      button('Recall scene', () => act('scene:recall', 'scene.recall', { scene: scenes.value })),
+      button('Remove scene', () => act('scene:remove', 'scene.remove', { scene: scenes.value }))) : null,
+    h('button.ui-button', { onclick: () => dlg.close() }, 'Close')));
   dlg.onclose = () => dlg.remove();
   document.body.append(dlg);
   dlg.showModal();

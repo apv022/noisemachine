@@ -73,6 +73,9 @@ Columns:
 | `groove.apply` | CLI/API only | — | — | — |
 | `groove.extract` | CLI/API only | — | — | — |
 | `groove.list` | CLI/API only | — | — | — |
+| `group.add` | `group:add` | — | — | — |
+| `group.remove` | `group:remove` | — | — | — |
+| `group.set` | `group:set` | — | — | — |
 | `history.list` | `edit:history` | — | `edit:history` | — |
 | `instrument.asset` | CLI/API only | — | — | — |
 | `instrument.data` | CLI/API only | — | — | — |
@@ -133,7 +136,7 @@ Columns:
 | `playback.clients` | `transport:clients` | — | — | — |
 | `playback.play` | `shortcut:space` `transport:play-button` | — | `shortcut:space` `transport:play-button` | — |
 | `playback.seek` | `timeline:ruler-click` | — | `timeline:ruler-click` | — |
-| `playback.stop` | `shortcut:space` `transport:stop` | — | `shortcut:space` | — |
+| `playback.stop` | `shortcut:space` `transport:stop` | — | `shortcut:space` `transport:stop` | — |
 | `preset.delete` | `instrument:delete-preset` | yes: delete user preset | `instrument:delete-preset` | — |
 | `preset.list` | `fx:preset` `instrument:preset` | — | `fx:preset` `instrument:preset` | — |
 | `preset.save` | `fx:save-preset` `instrument:save-preset` | yes: save preset (prompt) | `instrument:save-preset` | — |
@@ -153,6 +156,9 @@ Columns:
 | `render.list` | `export:list` | — | `export:list` | — |
 | `render.presets` | `export:presets` | — | `export:presets` | — |
 | `render.preview` | `capture:audition` `guide:listen` `pianoroll:audition` `transport:play` | — | `guide:listen` `transport:play` | yes |
+| `scene.recall` | `scene:recall` | — | — | — |
+| `scene.remove` | `scene:remove` | — | — | — |
+| `scene.save` | `scene:save` | — | — | — |
 | `section.add` | `arrange:add-section` | yes: add section | `arrange:add-section` | yes |
 | `section.duplicate` | `arrange:duplicate-section` | — | `arrange:duplicate-section` | yes |
 | `section.remove` | `arrange:remove-section` | yes: remove section | `arrange:remove-section` | — |
@@ -177,7 +183,7 @@ Columns:
 | `track.freeze` | `track:freeze` | — | — | — |
 | `track.move` | `tracks:drag-reorder` | yes: move track down | `tracks:drag-reorder` | — |
 | `track.remove` | `tracks:remove` | yes: remove track (confirm) | `tracks:remove` | — |
-| `track.set` | `mixer:gain` `mixer:mute` `mixer:output` `mixer:pan` `mixer:solo` `track:input` `track:monitor` `tracks:arm` `tracks:color` `tracks:rename` | yes: mute Drums; solo Keys; unsolo Keys for audio export | `mixer:gain` `mixer:mute` `mixer:pan` `mixer:solo` `tracks:rename` | yes |
+| `track.set` | `mixer:gain` `mixer:mute` `mixer:output` `mixer:pan` `mixer:solo` `track:input` `track:monitor` `track:polarity` `track:trim` `track:width` `tracks:arm` `tracks:color` `tracks:rename` | yes: mute Drums; solo Keys; unsolo Keys for audio export | `mixer:gain` `mixer:mute` `mixer:pan` `mixer:solo` `tracks:rename` | yes |
 | `track.unfreeze` | `track:unfreeze` | — | — | — |
 | `transcribe.run` | `capture:transcribe` `pianoroll:retranscribe` | — | `capture:transcribe` | yes |
 | `transport.play` | `transport:live-play` | — | — | — |
@@ -201,6 +207,6 @@ Columns:
 | `zone.remove` | `sampler:zone-remove` | yes: remove sampler zone | `sampler:zone-remove` | — |
 | `zone.set` | `sampler:zone-edit` | yes: sampler zone gain −4 dB | `sampler:zone-edit` | — |
 
-**Totals:** 187 commands; 132 have UI controls; 78 were run through the UI in a browser test; 50 were checked UI-vs-CLI operation by operation; 28 ran in demo B; 63 were exercised both in the browser and from the CLI.
+**Totals:** 193 commands; 138 have UI controls; 78 were run through the UI in a browser test; 50 were checked UI-vs-CLI operation by operation; 28 ran in demo B; 63 were exercised both in the browser and from the CLI.
 
-**UI controls not yet driven by a browser test:** `asset.analyze`, `asset.remove`, `audio.close`, `audio.set`, `automation.set`, `chain.apply`, `chain.list`, `chain.remove`, `chain.save`, `clip.comp`, `clip.crossfade`, `clip.generate`, `clip.join`, `clip.normalize`, `device.list`, `job.cancel`, `live.note`, `master.analyze`, `master.auto`, `master.chain`, `master.match`, `master.meters`, `master.reference`, `mix.auto`, `playback.clients`, `record.capture`, `record.measure-latency`, `recording.keep`, `render.ab`, `tags.clear`, `tags.cover`, `tags.get`, `tags.set`, `take.select`, `time.ripple`, `track.bounce`, `track.freeze`, `track.unfreeze`, `transport.play`, `transport.record`, `transport.seek`, `transport.stop`, `vocal.align`, `vocal.chain`, `vocal.curve`, `vocal.detect`, `vocal.double`, `vocal.edit`, `vocal.harmony`, `vocal.merge`, `vocal.reset`, `vocal.snap`, `vocal.split`, `warp.set`.
+**UI controls not yet driven by a browser test:** `asset.analyze`, `asset.remove`, `audio.close`, `audio.set`, `automation.set`, `chain.apply`, `chain.list`, `chain.remove`, `chain.save`, `clip.comp`, `clip.crossfade`, `clip.generate`, `clip.join`, `clip.normalize`, `device.list`, `group.add`, `group.remove`, `group.set`, `job.cancel`, `live.note`, `master.analyze`, `master.auto`, `master.chain`, `master.match`, `master.meters`, `master.reference`, `mix.auto`, `playback.clients`, `record.capture`, `record.measure-latency`, `recording.keep`, `render.ab`, `scene.recall`, `scene.remove`, `scene.save`, `tags.clear`, `tags.cover`, `tags.get`, `tags.set`, `take.select`, `time.ripple`, `track.bounce`, `track.freeze`, `track.unfreeze`, `transport.play`, `transport.record`, `transport.seek`, `transport.stop`, `vocal.align`, `vocal.chain`, `vocal.curve`, `vocal.detect`, `vocal.double`, `vocal.edit`, `vocal.harmony`, `vocal.merge`, `vocal.reset`, `vocal.snap`, `vocal.split`, `warp.set`.

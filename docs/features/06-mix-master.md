@@ -6,13 +6,13 @@
 | Insert order, bypass, wet/dry, A/B | Ardour | have |  |
 | Delay compensation | Ardour | have |  |
 | Real-time fader and knob moves while playing | Ardour | left | half written on wip/live |
-| VCA groups and mixer groups | Ardour | partial | groups work in the engine, no command or screen |
-| Polarity, input trim, stereo pan modes per channel | Ardour | partial | works in the engine, no command or screen; no pan modes |
+| VCA groups and mixer groups | Ardour | have | Mixer → Groups and scenes, VCA gain, mute and solo |
+| Polarity, input trim, stereo pan modes per channel | Ardour | partial | trim, width and polarity in track Inspector, no pan modes |
 | Pre-fader and post-fader sends | Ardour | have |  |
-| Mixer scenes and snapshots | Ardour | left |  |
+| Mixer scenes and snapshots | Ardour | have | scene.save/recall/remove |
 | Channel strip presets and effect chain presets | Ardour | partial | Mixer saves and applies effect chains, no full channel strip recall |
 | Automation of any parameter, linear and step | Ardour, LMMS | have |  |
-| Curved automation, tempo-synced LFO automation | LMMS, Zrythm | partial | curves work in the engine, no command or LFO shapes |
+| Curved automation, tempo-synced LFO automation | LMMS, Zrythm | partial | smooth, exp, log and step in Add point, no LFO shapes |
 | Automation touch, latch, write | Ardour | left | half written on wip/live |
 | Peak and RMS meters with hold | x42, Ardour | partial | native peak and RMS readings at 20 Hz, Mixer displays peaks with hold |
 | K-meter and VU | x42 | partial | rendered K-14 and VU approximations |

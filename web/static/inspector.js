@@ -108,6 +108,10 @@ function trackPanel(t, focusFx) {
       h('button.ui-button', { 'data-size': 'sm', 'data-variant': 'quiet', 'data-tone': 'danger', onclick: () => { if (confirm(`Remove track “${t.name}”? Undo brings it back; recorded audio files stay in assets/.`)) { select(null, null); run(() => act('tracks:remove', 'track.remove', { ids: t.id })); } } }, 'Remove')));
   }
 
+  wrap.append(h('details#channel-input', null, h('summary', null, 'Trim and stereo width'),
+    field('Input trim dB', h('input.ui-input', { type: 'number', min: -40, max: 40, step: .1, value: t.trim || 0, onchange: e => run(() => act('track:trim', 'track.set', { track: t.id, trim: num(e.target) })) })),
+    field('Width', h('input.ui-input', { type: 'number', min: 0, max: 2, step: .01, value: t.width ?? 1, onchange: e => run(() => act('track:width', 'track.set', { track: t.id, width: num(e.target) })) })),
+    h('label.nm-inline', null, h('input', { type: 'checkbox', checked: t.polarity, onchange: e => run(() => act('track:polarity', 'track.set', { track: t.id, polarity: e.target.checked })) }), 'Invert polarity')));
   if (t.kind === 'instrument' || t.kind === 'audio') {
     wrap.append(h('section.nm-isec', { id: 'track-print' }, h('h3', null, 'Render track'),
       t.frozen ? h('p.ui-hint', null, 'Playing the frozen audio. Unfreeze to hear edits to clips and effects.') :
@@ -237,6 +241,7 @@ function automationPanel(t) {
   const lanes = (t.automation || []).filter(l => l.points.length);
   const at = h('input.ui-input', { value: fmtPos(S.cursor), size: 7, 'aria-label': 'Automation point position (bar:beat)' });
   const val = h('input.ui-input', { type: 'number', step: 'any', 'aria-label': 'Automation point value' });
+  const curve = h('select.ui-select', { 'aria-label': 'Automation curve' }, enumOf('automation.add-point', 'curve').map(value => h('option', { value }, value)));
   const sel = h('select.ui-select', { 'aria-label': 'Parameter to automate' }, params.map(([v, l]) => h('option', { value: v, selected: v === S.autoLane[t.id] }, l)));
   return h('section.nm-isec', { 'aria-label': 'Automation' },
     h('h3', null, 'Automation'),
@@ -246,8 +251,8 @@ function automationPanel(t) {
     h('div.nm-row', null, sel, h('button.ui-button', { 'data-size': 'sm', onclick: () => { S.autoLane[t.id] = sel.value; setView('arrange'); } }, 'Draw lane')),
     h('div.nm-row', null,
       h('label.nm-inline', null, 'Point at ', at),
-      h('label.nm-inline', null, 'value ', val),
-      h('button.ui-button', { 'data-size': 'sm', onclick: () => run(() => act('automation:point-form', 'automation.add-point', { track: t.id, param: sel.value, beat: at.value, value: num(val) })) }, 'Add point')));
+      h('label.nm-inline', null, 'value ', val), curve,
+      h('button.ui-button', { 'data-size': 'sm', onclick: () => run(() => act('automation:point-form', 'automation.add-point', { track: t.id, param: sel.value, beat: at.value, value: num(val), curve: curve.value === 'linear' ? undefined : curve.value })) }, 'Add point')));
 }
 
 // ---------- clip ----------

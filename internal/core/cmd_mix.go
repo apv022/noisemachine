@@ -93,8 +93,8 @@ func init() {
 			return map[string]any{"removed": c.Args.IDs("ids")}, nil
 		}})
 	Register(&Command{Name: "track.set", Summary: "Change track mixer settings (gain, pan, mute, solo, arm, output, name)", Mutates: true,
-		UI: []string{"mixer:gain", "mixer:pan", "mixer:mute", "mixer:solo", "tracks:arm", "track:monitor", "track:input", "tracks:rename", "mixer:output", "tracks:color"},
-		Params: []Param{req(pID("track", "Track id or master")), pStr("name", "Name"), pNum("gain", "Fader in dB", -70, 12), pNum("pan", "Pan -1 (left) to 1 (right)", -1, 1),
+		UI: []string{"mixer:gain", "mixer:pan", "mixer:mute", "mixer:solo", "tracks:arm", "track:monitor", "track:input", "tracks:rename", "mixer:output", "tracks:color", "track:trim", "track:width", "track:polarity"},
+		Params: []Param{req(pID("track", "Track id or master")), pNum("trim", "Input trim dB", -40, 40), pNum("width", "Stereo width", 0, 2), pBool("polarity", "Invert polarity"), pStr("name", "Name"), pNum("gain", "Fader in dB", -70, 12), pNum("pan", "Pan -1 (left) to 1 (right)", -1, 1),
 			pBool("mute", "Mute"), pBool("solo", "Solo"), pBool("armed", "Arm for recording"), pEnum("input", "Capture channels", "1", "2", "1+2"), pEnum("monitor", "Monitor the audio input", "auto", "on", "off"), pStr("output", "Output bus id or master"), pStr("color", "#rrggbb")},
 		Run: func(c *Ctx) (any, error) {
 			t, err := track(c, "track")
@@ -104,6 +104,16 @@ func init() {
 			a := c.Args
 			if a.Has("name") {
 				t.Name = strings.TrimSpace(a.String("name"))
+			}
+			if a.Has("trim") {
+				t.Trim = a.Float("trim")
+			}
+			if a.Has("polarity") {
+				t.Polarity = a.Bool("polarity")
+			}
+			if a.Has("width") {
+				w := a.Float("width")
+				t.Width = &w
 			}
 			if a.Has("gain") {
 				t.Gain = r6(a.Float("gain"))
@@ -621,7 +631,7 @@ func init() {
 			return l, nil
 		}})
 	Register(&Command{Name: "automation.add-point", Summary: "Add or move one automation point", Mutates: true, UI: []string{"automation:click-point", "automation:point-form"},
-		Params: []Param{req(pID("track", "Track id")), req(pStr("param", "Automated parameter")), req(pBeats("beat", "Beat")), req(pNum("value", "Value", -1e9, 1e9)), pEnum("curve", "Curve to the next point", "linear", "step")},
+		Params: []Param{req(pID("track", "Track id")), req(pStr("param", "Automated parameter")), req(pBeats("beat", "Beat")), req(pNum("value", "Value", -1e9, 1e9)), pEnum("curve", "Curve to the next point", "linear", "step", "smooth", "exp", "log")},
 		Run: func(c *Ctx) (any, error) {
 			t, err := track(c, "track")
 			if err != nil {

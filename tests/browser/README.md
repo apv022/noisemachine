@@ -100,3 +100,5 @@ Run `NM=/tmp/nm node tests/browser/master.mjs` from the repository root to check
 Run `NM=/tmp/nm node tests/browser/transform.mjs --levels` to compare clip level edits, then freeze, reload, unfreeze, join and bounce.
 
 Run `NM=/tmp/nm node tests/browser/ripple.mjs` for sound generation, insert, cut and undo.
+
+Run `NM=/tmp/nm node tests/browser/groups.mjs` for VCA membership, gain and mixer scene recall.
