@@ -101,7 +101,9 @@ Merged into master. The saved state below describes the branch at handoff.
 
 **Integrated.** repair.run declips a source for one clip. repair.learn adds a profiled denoiser. repair.auto scans hum, clicks and noise for track insert suggestions and applies them in one undo step.
 
-**Missing.** `internal/stems` with `stems.split` and `stems.karaoke`. Analysis commands for tempo, key, transients and chords, beatbox to drums, polyphonic transcription, `clip.fit-tempo`, `clip.quantize-audio`, `clip.split-transients`, `warp.*`.
+**Integrated.** stems.split estimates centered vocals, bass, transients and residual. stems.karaoke subtracts the vocal estimate. Unmute and solo the desired tracks for export. Maximum 24 million channel samples.
+
+**Missing.** Analysis commands for tempo, key, transients and chords, beatbox to drums, polyphonic transcription, `clip.fit-tempo`, `clip.quantize-audio`, `clip.split-transients`, `warp.*`.
 
 ## wip/live: sound devices, live engine, MIDI, window
 

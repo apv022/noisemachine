@@ -183,6 +183,10 @@ export function renderLibrary(pane) {
                 const r = await run(() => query('library:tuner', 'asset.tuner', { asset: a.id }));
                 if (r) button.textContent = r.result.note + ' · ' + r.result.hz.toFixed(2) + ' Hz · ' + r.result.cents.toFixed(1) + ' cents';
               } }, 'Tune meter'),
+              h('details', null, h('summary', null, 'Separate'),
+                h('p.ui-hint', null, 'Add muted tracks at beat zero. Center extraction also affects centered instruments.'),
+                h('button.ui-button', { onclick: () => run(() => act('library:split', 'stems.split', { asset: a.id }), 'Added four muted tracks') }, 'Split stems'),
+                h('button.ui-button', { onclick: () => run(() => act('library:karaoke', 'stems.karaoke', { asset: a.id }), 'Added muted backing track') }, 'Karaoke')),
               used.has(a.id) ? h('span.ui-muted', { title: 'Used by a clip, a transcription or a sampler zone' }, ' in use') :
                 h('button.ui-button', { 'data-size': 'sm', 'data-variant': 'quiet', title: 'Remove from the project list; the file stays on disk', onclick: () => run(() => act('library:remove', 'asset.remove', { asset: a.id })) }, 'Remove')));
         })))) : h('p.ui-muted', null, 'No audio yet. Record or import an audio file.'),

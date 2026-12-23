@@ -30,6 +30,8 @@ Library imports .nam files. Use an Amp model insert and select its model slot. O
 
 Item 11. Audio Inspector → Levels → Repair audio scans the entire source. Declip applies to this clip. Learn noise and Auto repair add track inserts. See tests/browser/repair.mjs.
 
+Library → Separate adds four muted tracks or a karaoke track. Estimates use spectral masks. Centered instruments can leak into vocals. TestReconstruction measured a maximum absolute error of 7.45e-9 for the sum of all four estimates on synthetic stereo.
+
 The binary now links the vendored LAME encoder. Review docs/DISTRIBUTION.md before any distribution. Grow the screens in parallel with the live work. The original merge list put live last, but the ranked list requires the player before the recording work. The original branch inventory and merge instructions below describe the December 22 starting point. See the feature matrix for current availability.
 
 

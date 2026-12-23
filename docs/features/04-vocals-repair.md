@@ -21,8 +21,8 @@
 | De-clip | Audacity ClipFix | have | repair.run swaps in a repaired source for the selected clip |
 | De-reverb | (iZotope; none standard) | have |  |
 | Plosive reduction | Audacity | have | deplosive insert |
-| Vocal isolate and reduce by centre extraction | Audacity | left |  |
-| Stem split: vocals, drums, bass, other | Demucs, Open-Unmix | left |  |
-| Karaoke or instrumental export | Audacity, Demucs | left |  |
+| Vocal isolate and reduce by centre extraction | Audacity | have | spectral centre estimate and subtraction |
+| Stem split: vocals, drums, bass, other | Demucs, Open-Unmix | partial | complementary spectral masks, not trained source separation |
+| Karaoke or instrumental export | Audacity, Demucs | partial | unmute and solo new backing track for export |
 | Vocal comping | Ardour | have | clip.comp sections with short crossfades |
 | Lyrics beside the recorder | (Noise Machine) | have |  |

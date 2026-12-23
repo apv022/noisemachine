@@ -18,10 +18,20 @@ try {
     await page.waitForFunction(name => window.__nmActs.some(([,command,ok]) => command === name && ok), {}, "repair." + op);
   }
   assert.ok((await state(page)).tracks[0].inserts[0].data.profile.length);
+  await view(page, 'library');
+  for (const label of ['Split stems', 'Karaoke']) {
+    await step(page, label, () => page.evaluate(text => [...document.querySelectorAll('button')].find(b => b.textContent === text).click(), label));
+  }
+  const tracks = (await state(page)).tracks.slice(1);
+  assert.deepEqual(tracks.map(t => t.name), ['Vocals','Bass','Drums','Other','Karaoke']);
+  assert.ok(tracks.every(t => t.mute));
   assert.deepEqual(errors, []);
 } finally {
   await b.close();
   await srv.stop();
 }
+await cmd('undo');
+await cmd('undo');
+assert.equal((await cmd('state', 'get')).result.tracks.length, 1);
 assert.ok((await cmd('master', 'analyze')).result.stats.lufsIntegrated > -90);
 console.log('Repair controls and CLI analysis passed.');
