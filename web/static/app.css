@@ -322,3 +322,13 @@ input.nm-pval { width: 100%; box-sizing: border-box; background: var(--ui-surfac
 }
 @media (max-width: 960px) { .nm-load { display: none; } }
 }
+@layer ui.overrides {
+.nm-voc { padding: 1rem; }
+.nm-pitchscroll { overflow-x: auto; margin: 1rem 0; border: 1px solid var(--ui-border); border-radius: var(--ui-radius); }
+.nm-pitchplot { position: relative; background: var(--ui-surface); }
+.nm-pitchplot canvas { display:block; }
+.nm-blob { position:absolute; transform:translateY(-50%); height:1.25rem; font: .75rem ui-monospace,monospace; overflow:hidden; padding:0; border:1px solid var(--ui-accent); border-radius:.45rem; background:var(--nm-glow); color:var(--ui-text); touch-action:none; cursor:ns-resize; }
+.nm-blob[aria-pressed=true] { background:var(--ui-accent); color:var(--ui-on-accent); }
+.nm-takelane { padding:.5rem; border-top:1px solid var(--ui-border); }
+.nm-takelane input { width:6rem; }
+}

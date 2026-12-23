@@ -38,6 +38,19 @@ try {
   await action('Detect notes');
   await click(page, '#inspector button', 'Show source pitch');
   await page.waitForSelector('canvas[aria-label="Source pitch over time"]', { visible: true });
+  await view(page, 'vocal');
+  const blob = await page.waitForSelector('#v-vocal .nm-blob', { visible:true });
+  const box = await blob.boundingBox();
+  const old = (await state(page)).tracks[0].clips[0].pitchEdits[0].target;
+  await step(page, 'drag pitch', async () => {
+    await page.mouse.move(box.x+50,box.y+8);
+    await page.mouse.down();
+    await page.mouse.move(box.x+50,box.y-12);
+    await page.mouse.up();
+  });
+  assert.equal((await state(page)).tracks[0].clips[0].pitchEdits[0].target, old+1);
+  await step(page,'undo drag',()=>page.click('#btn-undo'));
+  await view(page,'arrange');
   await action('Split note');
   await action('Merge next');
   await stepType(page, 'Target MIDI', await field(page, 'Target MIDI'), 67);

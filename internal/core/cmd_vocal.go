@@ -61,7 +61,15 @@ func vocalCommand(c *Ctx, name string) (any, error) {
 			return nil, err
 		}
 		if name == "curve" {
-			return map[string]any{"start": cl.Offset, "hop": pt.Hop, "midi": pt.Midi}, nil
+			// Bounded waveform for the same source span and time axis as the pitch trace.
+			peaks := make([]float64, min(2048, hi-lo))
+			for _, ch := range part.Channels {
+				for i, x := range ch {
+					bin := int(int64(i) * int64(len(peaks)) / int64(hi-lo))
+					peaks[bin] = max(peaks[bin], math.Abs(float64(x)))
+				}
+			}
+			return map[string]any{"start": cl.Offset, "duration": float64(hi-lo) / fs, "peaks": peaks, "hop": pt.Hop, "midi": pt.Midi}, nil
 		}
 		edits = nil
 		for _, seg := range pt.Notes(.06) {

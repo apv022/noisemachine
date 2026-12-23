@@ -214,8 +214,8 @@ Older open items are in [TASKS.md](../TASKS.md).
 2. Transport shows beat, tempo, key, peak and a smoothed DSP load (elapsed render time divided by period, including scheduling delays). tests/browser/layout.mjs verifies a single header row from 1280 px and checks 390 px touch layout.
 3. Live output uses WebSocket live.control previews for gain, pan and continuous instrument and insert parameters. Use gain, pan, inst/<name> or fx/<id>/<name> for --target. Release returns to the stored value. Each completed drag commits once. Browser playback remains available. tests/browser/live.mjs checks preview and revision changes against a private null sink.
 4. Device panels generated from the catalog, with visible and advanced parameters, and special widgets where a slider is wrong: EQ curve, compressor curve with gain reduction, drawn curves, step patterns, modulation matrix, wavetable view, drum pads, amp face.
-5. Vocal editor: pitch blobs over the waveform, drag to retune, snap, drift and vibrato handles, take lanes for comping.
-6. Mixer with effect slots, sends, groups and meters. Master page with loudness, spectrum, reference compare and the style buttons. Export page with formats, tags, cover and checks.
+5. Vocal shows a source waveform and pitch trace from vocal.curve. Detect notes, drag one vertically or use arrow keys, edit drift and vibrato, or select take sections by song beat. tests/browser/vocal.mjs verifies drag and undo. The curve uses source time before stretching and comping.
+6. Mixer has effect slots, sends, groups and meters. Master offers loudness, spectrum history, reference compare and style presets. Export retains the same mastering controls alongside formats, tags, cover and checks. tests/browser/master.mjs covers both views.
 7. Guided → Finish now calls master.auto, tags.set and render.export. Save title and artist before downloading WAV, FLAC and MP3. Quick WAV is still available. tests/browser/guided.mjs covers both paths including dry audio integrity.
 
 Rules: every control calls `act('<ui-id>', '<command>', …)`, and the command lists that id in `UI`. `go test ./web` checks both directions.

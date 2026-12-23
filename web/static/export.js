@@ -251,9 +251,16 @@ function tagEditor(tags) {
   return h('details.nm-card', null, h('summary', null, 'Release tags'), form);
 }
 
-let lastMaster = null;
+const reports = new Map();
 
-function mastering(p) {
+export function renderMaster(pane) {
+  clear(pane);
+  pane.append(h('div.nm-scroll.nm-export', null, mastering(S.p, true),
+    h('button.ui-button', { onclick: () => select('track', 'master') }, 'Inspect master inserts')));
+}
+
+function mastering(p, standalone = false) {
+  const lastMaster = reports.get(standalone);
   const target = h('select.ui-select', { 'aria-label': 'Loudness target' },
     Object.entries({ streaming: -14, podcast: -16, club: -8, loud: -9, cd: -10 }).map(([value, level]) =>
       h('option', { value }, value + ' · ' + level + ' LUFS')));
@@ -265,8 +272,9 @@ function mastering(p) {
   const button = (label, fn) => h('button.ui-button', { type: 'button', onclick: async () => {
     const r = await run(fn);
     if (!r) return;
-    lastMaster = { report: r.result.after || r.result, revision: S.p.revision, label };
-    renderExport(document.getElementById('v-export'));
+    reports.set(standalone, { report: r.result.after || r.result, revision: S.p.revision, label });
+    if (standalone) renderMaster(document.getElementById('v-master'));
+    else renderExport(document.getElementById('v-export'));
   } }, label);
   const result = lastMaster?.revision === p.revision ? lastMaster.report : null;
   const s = result?.stats;
@@ -282,14 +290,14 @@ function mastering(p) {
       button('Analyze reference', () => act('master:reference', 'master.reference', { asset: ref.value })),
       button('Match reference', () => act('master:match', 'master.match', { asset: ref.value }))) :
       h('p.ui-hint', null, 'Import audio in Library to match a reference.'),
-    result?.frames ? meterPanel(result) : s ? h('div#master-report', { role: 'status' },
+    result?.frames ? meterPanel(result, standalone) : s ? h(standalone ? 'div#studio-master-report' : 'div#master-report', { role: 'status' },
       h('strong', null, lastMaster.label + ' · ' + dbs(s.lufsIntegrated) + ' LUFS · ' + dbs(s.truePeakDbfs) + ' dBTP'),
       h('p', null, 'Momentary max ' + dbs(s.lufsMomentaryMax) + ' LUFS · Short-term max ' + dbs(s.lufsShortTermMax) +
         ' LUFS · Range ' + dbs(s.loudnessRange) + ' LU · Correlation ' + dbs(result.correlation)),
       result.findings.map(x => h('p', null, x))) : result ? h('p', null, 'Style added. Edit the inserts in Mixer.') : null);
 }
 
-function meterPanel(data) {
+function meterPanel(data, standalone) {
   if (!data) return null;
   const { frames, rate, summary } = data;
   const plot = (label, width, height) => h('canvas', { width, height, role: 'img', 'aria-label': label, style: { maxWidth: '100%', height: 'auto' } });
@@ -327,7 +335,7 @@ function meterPanel(data) {
   }
   slider.oninput = draw;
   draw();
-  return h('div#meter-panel', null,
+  return h(standalone ? 'div#studio-meter-panel' : 'div#meter-panel', null,
     h('p', null, 'Integrated ' + dbs(summary.integrated) + ' LUFS · Range ' + dbs(summary.range) + ' LU · True peak ' + dbs(summary.truePeak) + ' dBTP'),
     h('p.ui-hint', null, 'Spectrogram · time runs left to right, bass at the bottom. Move the slider to inspect an instant.'),
     history, slider, label,

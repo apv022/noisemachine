@@ -15,6 +15,10 @@ const { b, page, errors } = await browser();
 try {
   await page.goto(srv.url);
   await page.waitForFunction(() => window.nm?.S.p);
+  await view(page, 'master');
+  await click(page, '#v-master button', 'Analyze mix');
+  await page.waitForSelector('#studio-master-report', { visible:true });
+  assert.match(await page.$eval('#studio-master-report', el => el.textContent), /LUFS/);
   await view(page, 'export');
   for (const action of ['Analyze mix', 'Analyze reference', 'Balance faders', 'Add style', 'Match reference', 'Auto master']) {
     await click(page, '#v-export button', action);

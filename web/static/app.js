@@ -1,3 +1,4 @@
+import { renderVocal } from './vocal.js';
 import { bindRange } from '/vendor/ui-kit/range.js';
 // app.js: shell, transport, tabs, shortcuts, refresh loop.
 import { api, act, query, loadManifest, connectEvents, enumOf, CommandError } from './api.js';
@@ -9,7 +10,7 @@ import { renderGuided, recording } from './guided.js';
 import { renderCapture } from './capture.js';
 import { renderMixer, tickMeters, restoreOutput } from './mixer.js';
 import { renderInspector } from './inspector.js';
-import { renderExport, renderLibrary } from './export.js';
+import { renderExport, renderLibrary, renderMaster } from './export.js';
 
 export const audio = new Audio();
 const $ = id => document.getElementById(id);
@@ -80,6 +81,8 @@ export function renderView() {
     case 'arrange': renderArrange(pane); break;
     case 'editor': renderEditor(pane); break;
     case 'capture': renderCapture(pane); break;
+    case 'vocal': renderVocal(pane); break;
+    case 'master': renderMaster(pane); break;
     case 'mixer': renderMixer(pane); break;
     case 'export': renderExport(pane); break;
     case 'library': renderLibrary(pane); break;
