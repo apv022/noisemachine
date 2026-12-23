@@ -15,9 +15,9 @@
 | Export presets | Ardour | left |  |
 | Loudness-normalised export | Ardour | have | tests/browser/formats.mjs |
 | Trim silence, add silence, fade on export | Ardour | left |  |
-| Tags on MP3, FLAC, Ogg, WAV and AIFF | Picard | left |  |
-| Full field set: artist, album, track, year, genre, BPM, key, ISRC, composer, lyrics, copyright, comment | Picard | left |  |
-| Cover art embedded | Picard | left |  |
+| Tags on MP3, FLAC, Ogg, WAV and AIFF | Picard | have | new exports, checked with ffprobe |
+| Full field set: artist, album, track, year, genre, BPM, key, ISRC, composer, lyrics, copyright, comment | Picard | partial | tags.set and plain lyrics, major and minor keys |
+| Cover art embedded | Picard | have | PNG and JPEG via CLI and Export |
 | Synced lyrics | Picard | left |  |
 | ReplayGain tags | Picard | left |  |
 | Edit tags on an existing file, batch | Picard, Kid3 | left |  |

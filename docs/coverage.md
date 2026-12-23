@@ -146,6 +146,11 @@ Columns:
 | `send.set` | `mixer:send-level` | — | `mixer:send-level` | — |
 | `state.get` | `app:load` | — | `app:load` | yes |
 | `step.set` | CLI/API only | — | — | — |
+| `tags.check` | CLI/API only | — | — | — |
+| `tags.clear` | `tags:clear` | — | — | — |
+| `tags.cover` | `tags:cover` `tags:uncover` | — | — | — |
+| `tags.get` | `tags:get` | — | — | — |
+| `tags.set` | `tags:set` | — | — | — |
 | `take.select` | `timeline:take-select` | — | — | — |
 | `tempo.remove-point` | `timeline:tempo-point-remove` | yes: remove tempo change | `timeline:tempo-point-remove` | — |
 | `tempo.set-point` | `timeline:tempo-point` | yes: tempo change at bar 3 | `timeline:tempo-point` | — |
@@ -176,6 +181,6 @@ Columns:
 | `zone.remove` | `sampler:zone-remove` | yes: remove sampler zone | `sampler:zone-remove` | — |
 | `zone.set` | `sampler:zone-edit` | yes: sampler zone gain −4 dB | `sampler:zone-edit` | — |
 
-**Totals:** 162 commands; 108 have UI controls; 77 were run through the UI in a browser test; 50 were checked UI-vs-CLI operation by operation; 28 ran in demo B; 63 were exercised both in the browser and from the CLI.
+**Totals:** 167 commands; 112 have UI controls; 77 were run through the UI in a browser test; 50 were checked UI-vs-CLI operation by operation; 28 ran in demo B; 63 were exercised both in the browser and from the CLI.
 
-**UI controls not yet driven by a browser test:** `asset.analyze`, `asset.remove`, `audio.close`, `audio.set`, `automation.set`, `clip.comp`, `device.list`, `job.cancel`, `live.note`, `playback.clients`, `record.capture`, `record.measure-latency`, `recording.keep`, `render.ab`, `take.select`, `transport.play`, `transport.record`, `transport.seek`, `transport.stop`, `vocal.align`, `vocal.chain`, `vocal.curve`, `vocal.detect`, `vocal.double`, `vocal.edit`, `vocal.harmony`, `vocal.merge`, `vocal.reset`, `vocal.snap`, `vocal.split`, `warp.set`.
+**UI controls not yet driven by a browser test:** `asset.analyze`, `asset.remove`, `audio.close`, `audio.set`, `automation.set`, `clip.comp`, `device.list`, `job.cancel`, `live.note`, `playback.clients`, `record.capture`, `record.measure-latency`, `recording.keep`, `render.ab`, `tags.clear`, `tags.cover`, `tags.get`, `tags.set`, `take.select`, `transport.play`, `transport.record`, `transport.seek`, `transport.stop`, `vocal.align`, `vocal.chain`, `vocal.curve`, `vocal.detect`, `vocal.double`, `vocal.edit`, `vocal.harmony`, `vocal.merge`, `vocal.reset`, `vocal.snap`, `vocal.split`, `warp.set`.

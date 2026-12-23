@@ -16,13 +16,16 @@ import (
 
 // Options choose a file format and its quality.
 type Options struct {
-	Format  string  `json:"format"`            // wav, aiff, flac, mp3, opus, ogg
-	Bits    int     `json:"bits,omitempty"`    // 16, 24, or 32 = float (wav, aiff, flac)
-	Dither  string  `json:"dither,omitempty"`  // see Dithers
-	Mode    string  `json:"mode,omitempty"`    // cbr, vbr, abr (mp3, opus); vbr, abr (ogg)
-	Bitrate int     `json:"bitrate,omitempty"` // kbit/s
-	Quality float64 `json:"quality,omitempty"` // mp3 V0 best to V9; ogg -1 to 10 best
-	Level   int     `json:"level,omitempty"`   // flac effort 0 to 8
+	Comments []string `json:"-"`
+	Picture  []byte   `json:"-"`
+	ID3      []byte   `json:"-"`
+	Format   string   `json:"format"`            // wav, aiff, flac, mp3, opus, ogg
+	Bits     int      `json:"bits,omitempty"`    // 16, 24, or 32 = float (wav, aiff, flac)
+	Dither   string   `json:"dither,omitempty"`  // see Dithers
+	Mode     string   `json:"mode,omitempty"`    // cbr, vbr, abr (mp3, opus); vbr, abr (ogg)
+	Bitrate  int      `json:"bitrate,omitempty"` // kbit/s
+	Quality  float64  `json:"quality,omitempty"` // mp3 V0 best to V9; ogg -1 to 10 best
+	Level    int      `json:"level,omitempty"`   // flac effort 0 to 8
 
 	Seed   uint64  `json:"-"`
 	Frames int64   `json:"-"` // total frames when known

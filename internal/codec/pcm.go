@@ -251,6 +251,17 @@ func newAIFF(w io.WriteSeeker, rate, ch int, o Options) (Encoder, error) {
 	h = be.AppendUint32(h, uint32(len(comm)))
 	at := int64(len(h))
 	h = append(h, comm...)
+	for _, c := range o.Chunks {
+		if len(c.ID) != 4 {
+			return nil, fmt.Errorf("aiff: bad chunk id %q", c.ID)
+		}
+		h = append(h, c.ID...)
+		h = be.AppendUint32(h, uint32(len(c.Data)))
+		h = append(h, c.Data...)
+		if len(c.Data)%2 != 0 {
+			h = append(h, 0)
+		}
+	}
 	h = append(h, "SSND\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00"...)
 	head := int64(len(h))
 	p.limit = riffMax - head

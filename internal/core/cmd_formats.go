@@ -16,6 +16,10 @@ func init() {
 }
 
 func encoders(c *Ctx, bits int) ([]codec.Options, error) {
+	meta, err := projectMetadata(c)
+	if err != nil {
+		return nil, Errf("invalid", "%v", err)
+	}
 	var opts []codec.Options
 	seen := map[string]bool{}
 	for _, name := range strings.Split(c.Args.String("formats"), ",") {
@@ -53,6 +57,21 @@ func encoders(c *Ctx, bits int) ([]codec.Options, error) {
 		checked, err := o.Check()
 		if err != nil {
 			return nil, Errf("invalid", "%s: %v", name, err)
+		}
+		if c.P.Tags != nil {
+			switch f.Name {
+			case "mp3":
+				checked.ID3 = meta.ID3()
+			case "wav":
+				checked.Chunks = []codec.Chunk{{ID: "LIST", Data: meta.INFO()}, {ID: "id3 ", Data: meta.ID3()}}
+			case "aiff":
+				checked.Chunks = []codec.Chunk{{ID: "ID3 ", Data: meta.ID3()}}
+			case "flac":
+				checked.Comments = meta.Comments(false)
+				checked.Picture = meta.Picture
+			case "ogg", "opus":
+				checked.Comments = meta.Comments(true)
+			}
 		}
 		opts = append(opts, checked)
 	}

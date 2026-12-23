@@ -23,6 +23,11 @@ type mp3Writer struct {
 }
 
 func newMP3(w io.WriteSeeker, rate, ch int, o Options) (Encoder, error) {
+	if len(o.ID3) > 0 {
+		if _, err := w.Write(o.ID3); err != nil {
+			return nil, err
+		}
+	}
 	at, err := w.Seek(0, io.SeekCurrent)
 	if err != nil {
 		return nil, err
@@ -130,7 +135,7 @@ func newOpus(w io.Writer, ch int, o Options) (Encoder, error) {
 	h = append(h, 0, 0, 0)
 	p.og.Write(h, 0, false)
 	p.og.Flush()
-	p.og.Write(append([]byte("OpusTags"), CommentHeader(opus.Version(), []string{"ENCODER=" + Vendor})...), 0, false)
+	p.og.Write(append([]byte("OpusTags"), CommentHeader(opus.Version(), append([]string{"ENCODER=" + Vendor}, o.Comments...))...), 0, false)
 	return p, p.og.Flush()
 }
 
@@ -211,7 +216,7 @@ func newVorbis(w io.Writer, rate, ch int, o Options) (Encoder, error) {
 		e.Free()
 		return nil, err
 	}
-	hs[1].Data = append(append([]byte("\x03vorbis"), CommentHeader(vorbis.Version(), []string{"ENCODER=" + Vendor})...), 1)
+	hs[1].Data = append(append([]byte("\x03vorbis"), CommentHeader(vorbis.Version(), append([]string{"ENCODER=" + Vendor}, o.Comments...))...), 1)
 	for i, h := range hs {
 		v.og.Write(h.Data, 0, false)
 		if i != 1 { // the first header has its own page, audio starts on a new one

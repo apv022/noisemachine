@@ -53,7 +53,7 @@ export function renderExport(pane) {
       h('progress#exp-progress.nm-progress', { max: 1, value: job ? job.progress : 0, hidden: !job })),
     h('p.ui-hint', null, 'Renders run in the Go engine, the same one the CLI uses: `noisemachine render export NAME --stems both`. Nothing is overwritten unless you tick the box.'));
 
-  pane.append(h('div.nm-scroll.nm-export', null, f, resultCard(), filesCard()));
+  pane.append(h('div.nm-scroll.nm-export', null, f, tagEditor(p.tags || {}), resultCard(), filesCard()));
   if (!renders) loadRenders().then(() => { if (S.view === 'export') renderExport(pane); });
 }
 
@@ -130,15 +130,16 @@ export function renderLibrary(pane) {
       if (pane.isConnected) renderLibrary(pane);
     }).catch(() => {});
   }
+  const audioAssets = (p.assets || []).filter(a => a.kind !== 'blob');
   pane.append(h('div.nm-scroll.nm-library', null,
     h('section.nm-card', { 'aria-labelledby': 'lib-h' },
       h('h2#lib-h', null, 'Audio in this project'),
       h('div.nm-row', null,
         h('label.ui-button', null, 'Import audio…', h('input.ui-visually-hidden', { type: 'file', accept: '.wav,.wave,.bwf,.rf64,.aif,.aiff,.aifc,.mp3,.mp2,.flac,.ogg,.oga,.opus,audio/wav', multiple: true, onchange: async e => { for (const f of e.target.files) await run(() => upload('capture:import-wav', 'wav', f, f.name.replace(/\.[^.]+$/, ''))); } })),
         h('label.ui-button', null, 'Import MIDI…', h('input.ui-visually-hidden', { type: 'file', accept: '.mid,.midi,audio/midi', onchange: e => e.target.files[0] && run(() => upload('library:import-midi', 'midi', e.target.files[0], e.target.files[0].name), 'MIDI imported') }))),
-      (p.assets || []).length ? h('div.ui-table-wrap', null, h('table.ui-table', null,
+      audioAssets.length ? h('div.ui-table-wrap', null, h('table.ui-table', null,
         h('thead', null, h('tr', null, ['Name', 'Origin', 'Length', 'Format', 'Levels', ''].map(c => h('th', { scope: 'col' }, c)))),
-        h('tbody', null, p.assets.map(a => {
+        h('tbody', null, audioAssets.map(a => {
           const st = analysis[a.id];
           return h('tr', null,
             h('td', null, a.name, assetInfo.byId[a.id] && assetInfo.byId[a.id].missing ? h('span.ui-badge', { 'data-tone': 'danger' }, ' file missing') : null, h('div.ui-muted.ui-text-sm', null, a.license || '')),
@@ -154,4 +155,34 @@ export function renderLibrary(pane) {
       (p.userPresets || []).length ? h('ul.nm-filelist', null, p.userPresets.map(u => h('li', null, `${u.name} (${u.kind}) `,
         h('button.ui-button', { 'data-size': 'sm', 'data-variant': 'quiet', onclick: () => run(() => act('instrument:delete-preset', 'preset.delete', { name: u.name })) }, 'Delete')))) : h('p.ui-muted', null, 'Save one from any instrument or effect in the inspector.')),
   ));
+}
+
+function tagEditor(tags) {
+  const fields = [['title', 'Title'], ['artist', 'Artist'], ['album', 'Album'], ['albumArtist', 'Album artist'], ['track', 'Track number'], ['disc', 'Disc number'], ['genre', 'Genre'], ['date', 'Date'], ['composer', 'Composer'], ['isrc', 'ISRC'], ['copyright', 'Copyright'], ['comment', 'Comment']];
+  const form = h('form.nm-card', { onsubmit: async e => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(form));
+    for (const k of ['track', 'disc']) data[k] = Number(data[k]);
+    await run(() => act('tags:set', 'tags.set', data), 'Saved project tags');
+  } },
+  h('div.nm-grid2', null, fields.map(([name, label]) => h('label.nm-field', null,
+    h('span.nm-field-label', null, label),
+    h('input.ui-input', { name, value: tags[name] || '', type: ['track', 'disc'].includes(name) ? 'number' : 'text', min: 0, max: 99999 })))),
+  h('div.nm-row', null,
+    h('button.ui-button', { type: 'submit' }, 'Save tags'),
+    h('button.ui-button', { type: 'button', onclick: () => run(() => act('tags:clear', 'tags.clear', {})) }, 'Clear tags'),
+    h('button.ui-button', { type: 'button', onclick: async () => {
+      try {
+        const { result } = await query('tags:get', 'tags.get', {});
+        for (const [k] of fields) form.elements[k].value = result[k] || '';
+      } catch (e) { toast(e.message, 'warn'); }
+    } }, 'Revert unsaved fields')),
+  h('p.ui-hint', null, 'Save fields before attaching a PNG or JPEG cover (4 MiB maximum).'),
+  h('label.ui-button', null, tags.cover ? 'Replace cover' : 'Attach cover',
+    h('input.ui-visually-hidden', { type: 'file', accept: 'image/jpeg,image/png', onchange: e => {
+      const file = e.target.files[0];
+      if (file) run(() => upload('tags:cover', 'cover', file, file.name), 'Cover saved');
+    } })),
+  tags.cover ? h('button.ui-button', { type: 'button', onclick: () => run(() => act('tags:uncover', 'tags.cover', {})) }, 'Remove cover') : null);
+  return h('details.nm-card', null, h('summary', null, 'Release tags'), form);
 }

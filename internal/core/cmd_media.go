@@ -1002,7 +1002,7 @@ func exportRender(c *Ctx) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	versions := len(opts) != 1 || opts[0].Format != "wav" || c.Args.Has("lufs") || c.Args.String("dither") != "tpdf"
+	versions := c.P.Tags != nil || len(opts) != 1 || opts[0].Format != "wav" || c.Args.Has("lufs") || c.Args.String("dither") != "tpdf"
 	stageBits := bits
 	if versions {
 		stageBits = 32

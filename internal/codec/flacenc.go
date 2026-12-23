@@ -160,7 +160,11 @@ func newFLAC(w io.WriteSeeker, rate, ch int, o Options) (Encoder, error) {
 	head = append(head, 3, byte(f.seekN*18>>16), byte(f.seekN*18>>8), byte(f.seekN*18))
 	f.seekAt = int64(len(head))
 	head = append(head, make([]byte, f.seekN*18)...)
-	c := CommentHeader(Vendor, nil)
+	if n := len(o.Picture); n > 0 {
+		head = append(head, 6, byte(n>>16), byte(n>>8), byte(n))
+		head = append(head, o.Picture...)
+	}
+	c := CommentHeader(Vendor, o.Comments)
 	head = append(head, 0x84, byte(len(c)>>16), byte(len(c)>>8), byte(len(c)))
 	head = append(head, c...)
 	_, err = f.bw.Write(head)

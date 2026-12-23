@@ -41,7 +41,9 @@ Merged into master. The saved state below describes the branch at handoff.
 
 **Integrated.** Import and reload use native decoders and retain the original encoded bytes. Export accepts several formats from a float render, including all stems. Optional mix normalization uses measured integrated loudness and a true-peak limiter. The report measures encoded files after decoding. Lossy overshoots produce warnings. `render.formats` exposes settings. Shipping the linked LAME encoder requires the packaging checks in docs/DISTRIBUTION.md.
 
-**Missing.** Export trim and fades, range by loop, section or marker, each section as a file, stems in any format, instrumental and a cappella, naming pattern, checksums, CUE sheet, full report, presets, running on a snapshot so editing goes on. `album.export`. `internal/tag`: read and write ID3v2.4, 2.3 and 1.1, Vorbis comments with pictures, RIFF INFO, bext and id3 chunks, AIFF ID3, ReplayGain, following Picard's published mapping, keeping unknown data and leaving the audio bytes alone. Commands `tags.get/set/clear/cover/check/read/write/rename`, with tempo, key and timed lyrics filled in from the project. `model.Tags` exists. Cover art generator.
+**Integrated.** `tags.get/set/clear/cover/check` and the Export tag editor. New exports carry ID3v2.4, RIFF INFO or Vorbis comments as appropriate. A synthetic cover and accented artist name were read back with ffprobe in each format.
+
+**Missing.** Export trim and fades, range by loop, section or marker, each section as a file, stems in any format, instrumental and a cappella, naming pattern, checksums, CUE sheet, full report, presets, album and per-section exports. Read-only export already runs on a project snapshot. `album.export`. Extend internal/tag with existing-file reading, ID3v2.3 and 1.1, bext, ReplayGain, timed lyrics and tags.read/write/rename. Preserve unknown data and the encoded audio. `model.Tags` exists. Cover art generator.
 
 ## wip/dyn: dynamics, EQ, colour, mastering
 

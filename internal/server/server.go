@@ -328,8 +328,10 @@ func (sv *Server) handleUpload(w http.ResponseWriter, r *http.Request) {
 	ext := ".wav"
 	if kind == "midi" {
 		limit, ext = 16<<20, ".mid"
+	} else if kind == "cover" {
+		limit, ext = 4<<20, ".png"
 	} else if kind != "" && kind != "wav" {
-		apiErr(w, 400, "invalid", "kind must be wav or midi", "")
+		apiErr(w, 400, "invalid", "kind must be wav, midi or cover", "")
 		return
 	}
 	dir := filepath.Join(sv.S.Dir, ".nm", "uploads")
@@ -358,6 +360,8 @@ func (sv *Server) handleUpload(w http.ResponseWriter, r *http.Request) {
 	cmd := "asset.import"
 	if kind == "midi" {
 		cmd = "midi.import"
+	} else if kind == "cover" {
+		cmd = "tags.cover"
 	} else {
 		args["name"] = q.Get("name")
 		if q.Get("origin") == "recorded" {

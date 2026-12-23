@@ -147,7 +147,7 @@ function instrumentPanel(t) {
 
 function zonesPanel(t) {
   const zones = t.instrument.zones || [];
-  const assets = S.p.assets || [];
+  const assets = (S.p.assets || []).filter(a => a.kind !== 'blob');
   const assetSel = h('select.ui-select', { 'aria-label': 'Sample to add' }, assets.map(a => h('option', { value: a.id }, a.name)));
   const box = h('div.nm-zones', null,
     h('h4', null, 'Sample zones'),

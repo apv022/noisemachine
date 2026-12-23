@@ -275,6 +275,20 @@ noisemachine asset import --path renders/deliver/mix.flac
 
 FLAC supports 16 and 24 bits. Opus uses 48 kHz. MP3 uses a supported rate up to 48 kHz. Set MP3 CBR with `--mp3Kbps 192` or VBR with `--mp3Quality 2`. Opus uses `--opusKbps` and Vorbis uses `--vorbisQuality`. The default remains WAV. Multiple formats share one float render and use more temporary disk space. Prefer fresh export folders. Replacing an export may leave older files of other formats.
 
+### Tag a new export
+
+Open **Release tags** in Export, save the fields, then attach a PNG or JPEG up to 4 MiB and 8192 pixels per side. Each subsequent export, including stems, gets those project tags. The project tempo, major or minor key and plain lyrics are included when tags are enabled. Clear tags to return to untagged output. Imported files stay untouched.
+
+```sh
+noisemachine tags set --title Violet --artist Studio --album Demos --track 3 --genre Ambient
+noisemachine tags cover --path cover.png
+noisemachine tags check
+noisemachine tags get
+noisemachine render export --name tagged --formats wav,aiff,flac,mp3,opus,ogg
+```
+
+Use `tags cover` without arguments to remove artwork or `tags clear` to clear all metadata. The cover is retained as a project asset for undo. The CLI supports additional text fields with `--extra '{"LABEL":"Example"}'`. Field support varies across players. Existing-file tag editing and synchronized lyrics are still pending.
+
 ## One command layer for the UI, CLI and agents
 
 Every user-facing operation is a command in `internal/core`: 86 commands, 82 of them with UI controls. The UI, the CLI and the HTTP API all call the same `Engine.Exec`. Each call validates its arguments, applies them to a copy of the project, validates the whole project, diffs it, records undo and saves atomically.
