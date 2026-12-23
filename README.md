@@ -38,6 +38,8 @@ The same project from the terminal, with no browser:
 ./noisemachine -C mysong export --name first --stems both   # mix, dry + processed stems, MIDI
 ```
 
+Run the [headless song check](docs/HANDOFF.md#headless-song-acceptance) to exercise discovery, editing, tuning, mixing, mastering, export and undo.
+
 While `serve` is running, CLI commands go through it and the open browser tab updates live. Add `--local` to work on the folder directly.
 
 ### Live playback on Linux

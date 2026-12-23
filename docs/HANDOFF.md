@@ -22,6 +22,22 @@ Item 9 starts with 32 FM algorithm tests, twelve patches and .syx import via Lib
 
 The binary now links the vendored LAME encoder. Review docs/DISTRIBUTION.md before any distribution. Grow the screens in parallel with the live work. The original merge list put live last, but the ranked list requires the player before the recording work. The original branch inventory and merge instructions below describe the December 22 starting point. See the feature matrix for current availability.
 
+
+### Headless song acceptance
+
+From the repository root with Python 3.8+, FFmpeg and FFprobe installed, run
+
+```sh
+go build -o /tmp/nm ./cmd/noisemachine
+/tmp/nm --json capabilities
+/tmp/nm --json schema vocal.snap
+NM=/tmp/nm python3 scripts/agent-check.py
+```
+
+The script prints the new project path first. It uses the command manifest and checks required and allowed argument names against the public schemas. It uses the CLI's stdin adapter for the CC0 hum, reads IDs from state.get, raises one note two semitones, detects and snaps the vocal, adds delay, duplicates a section, mixes, pans and masters. It verifies a tag change and undo before exporting. No project file edits or browser interaction. On Debian 13 the first run through all checks exercised 15 schemas. FFprobe read Night tram by Lantern from all three mixes and FFmpeg measured −14.0 LUFS and −6.4 dBTP for WAV, FLAC and MP3.
+
+Browser microphone permission, Web MIDI device selection, view navigation and local browser monitoring depend on the browser. Headless callers can supply WAV on stdin, use record.capture or the native transport and send live.note. Native monitoring uses the server machine. See [coverage](coverage.md) for CLI/API-only routes and tested equivalences. An empty evidence cell means the generator has no corresponding run, even when a separate feature test exists.
+
 ### Latest verification
 
 On disposable copies of both demo songs, `master auto` followed by an ordinary WAV export measured −14.0 LUFS and −4.6 dB true peak independently with FFmpeg ebur128. The browser test in tests/browser/master.mjs matches a −16 LUFS generated reference, then reaches −14 LUFS and verifies the result via CLI. The effects are editable and undoable. A reference match uses two broad shelves and a limiter. It does not match detailed spectra or dynamics.
