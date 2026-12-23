@@ -16,14 +16,14 @@
 | Automation touch, latch, write | Ardour | left | half written on wip/live |
 | Peak and RMS meters with hold | x42, Ardour | partial | native peak and RMS readings at 20 Hz, Mixer displays peaks with hold |
 | K-meter and VU | x42 | left |  |
-| EBU R128: momentary, short-term, integrated, range, true peak | x42, ebumeter | partial | meter checked against ffmpeg, nothing shows it yet |
-| Correlation and vectorscope | x42, LSP | left | the imager reports correlation |
+| EBU R128: momentary, short-term, integrated, range, true peak | x42, ebumeter | partial | Export shows rendered maxima, integrated, range and true peak, live history pending |
+| Correlation and vectorscope | x42, LSP | partial | master.analyze shows correlation, vectorscope pending |
 | Spectrum analyser and spectrogram | LSP, Audacity | left |  |
-| Mix assistant: gain staging and balance | (none open) | left |  |
-| Mastering chain with style presets | LSP | left |  |
-| Automatic mastering to a loudness target | (Matchering) | left |  |
-| Match a reference track | Matchering, LSP | left |  |
+| Mix assistant: gain staging and balance | (none open) | partial | processed direct output RMS faders |
+| Mastering chain with style presets | LSP | have | warm, open and punch |
+| Automatic mastering to a loudness target | (Matchering) | have | master.auto |
+| Match a reference track | Matchering, LSP | partial | broad shelves and integrated loudness |
 | A/B against a reference at equal loudness | LSP A/B tester | left |  |
-| Loudness targets for streaming, club and CD | Ardour export | left |  |
+| Loudness targets for streaming, club and CD | Ardour export | have | master.auto --target |
 | Dither with noise shaping | Ardour, x42 | have | render.export --dither shaped or shaped-strong |
-| Pre-flight check (clipping, phase, DC, silence, loudness) | Ardour export report | partial | clip count and loudness |
+| Pre-flight check (clipping, phase, DC, silence, loudness) | Ardour export report | have | master.analyze includes polarity, silence and DC checks |

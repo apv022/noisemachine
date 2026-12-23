@@ -388,3 +388,15 @@ noisemachine -C "$song" render export --name verse --preset streaming --section 
 ```
 
 Use `--marker m1` to end at the next marker or the song end. Effect tails still apply unless you choose `--tail none`. The mix determines trim points. Fades run inside those edges, followed by padding. Stems keep the same timing. Optional MIDI always covers the full song. Choose a fresh folder name for each delivery to avoid retaining earlier formats.
+
+### Master a mix
+
+Open **Export → Mastering**. Analyze first. Optionally balance the direct output faders or append a warm, open or punch chain. Auto master adds an editable true-peak limiter and measures the entire mix again until it reaches the target. Undo before trying another setting to avoid stacking processors. Leave export normalization off to hear the master as measured.
+
+```sh
+noisemachine -C "$song" master analyze
+noisemachine -C "$song" master auto --target streaming
+noisemachine -C "$song" render export --name mastered
+```
+
+The streaming target is −14 LUFS, podcast −16, CD −10, loud −9 and club −8. The CLI accepts custom `--lufs` and `--ceiling`. A failed target leaves the project unchanged. To match another recording, import it in Library and select it under Mastering. Match uses bass and treble shelves bounded to ±4 dB and targets the reference loudness. Balance uses RMS and peak readings for audible channels routed directly to master. It skips locked, grouped or gain-automated channels. Check the result by ear.

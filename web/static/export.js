@@ -69,7 +69,7 @@ export function renderExport(pane) {
       h('progress#exp-progress.nm-progress', { max: 1, value: job ? job.progress : 0, hidden: !job })),
     h('p.ui-hint', null, 'Renders run in the Go engine, the same one the CLI uses: `noisemachine render export NAME --stems both`. Nothing is overwritten unless you tick the box.'));
 
-  pane.append(h('div.nm-scroll.nm-export', null, f, tagEditor(p.tags || {}), resultCard(), filesCard()));
+  pane.append(h('div.nm-scroll.nm-export', null, f, mastering(p), tagEditor(p.tags || {}), resultCard(), filesCard()));
   if (!renders) loadRenders().then(() => { if (S.view === 'export') renderExport(pane); });
 }
 
@@ -205,4 +205,41 @@ function tagEditor(tags) {
     } })),
   tags.cover ? h('button.ui-button', { type: 'button', onclick: () => run(() => act('tags:uncover', 'tags.cover', {})) }, 'Remove cover') : null);
   return h('details.nm-card', null, h('summary', null, 'Release tags'), form);
+}
+
+let lastMaster = null;
+
+function mastering(p) {
+  const target = h('select.ui-select', { 'aria-label': 'Loudness target' },
+    Object.entries({ streaming: -14, podcast: -16, club: -8, loud: -9, cd: -10 }).map(([value, level]) =>
+      h('option', { value }, value + ' · ' + level + ' LUFS')));
+  const style = h('select.ui-select', { 'aria-label': 'Master style' },
+    ['warm', 'open', 'punch'].map(value => h('option', { value }, value)));
+  const refs = (p.assets || []).filter(x => x.kind !== 'blob');
+  const ref = h('select.ui-select', { 'aria-label': 'Reference audio' },
+    refs.map(a => h('option', { value: a.id }, a.name || a.id)));
+  const button = (label, fn) => h('button.ui-button', { type: 'button', onclick: async () => {
+    const r = await run(fn);
+    if (!r) return;
+    lastMaster = { report: r.result.after || r.result, revision: S.p.revision, label };
+    renderExport(document.getElementById('v-export'));
+  } }, label);
+  const result = lastMaster?.revision === p.revision ? lastMaster.report : null;
+  const s = result?.stats;
+  return h('section.nm-card', { 'aria-label': 'Mastering' },
+    h('h2', null, 'Mastering'),
+    h('p.ui-hint', null, 'Balance adjusts direct output faders. Style adds three inserts. Auto adds a limiter. Match adds EQ and a limiter. Undo reverses each step.'),
+    h('div.nm-row', null, button('Analyze mix', () => act('master:analyze', 'master.analyze', {})),
+      button('Balance faders', () => act('mix:auto', 'mix.auto', {})), style,
+      button('Add style', () => act('master:chain', 'master.chain', { style: style.value })), target,
+      button('Auto master', () => act('master:auto', 'master.auto', { target: target.value }))),
+    refs.length ? h('div.nm-row', null, ref,
+      button('Analyze reference', () => act('master:reference', 'master.reference', { asset: ref.value })),
+      button('Match reference', () => act('master:match', 'master.match', { asset: ref.value }))) :
+      h('p.ui-hint', null, 'Import audio in Library to match a reference.'),
+    s ? h('div#master-report', { role: 'status' },
+      h('strong', null, lastMaster.label + ' · ' + dbs(s.lufsIntegrated) + ' LUFS · ' + dbs(s.truePeakDbfs) + ' dBTP'),
+      h('p', null, 'Momentary max ' + dbs(s.lufsMomentaryMax) + ' LUFS · Short-term max ' + dbs(s.lufsShortTermMax) +
+        ' LUFS · Range ' + dbs(s.loudnessRange) + ' LU · Correlation ' + dbs(result.correlation)),
+      result.findings.map(x => h('p', null, x))) : result ? h('p', null, 'Style added. Edit the inserts in Mixer.') : null);
 }

@@ -94,3 +94,5 @@ Run `NM=/tmp/nm node vocal.mjs` for source pitch, detection, split and merge, no
 The vocal test also adds a harmony, a double, onset alignment and the pop insert chain.
 Run `NM=/tmp/nm node formats.mjs` to export six formats with both types of stem, check measured levels, reimport every mix and verify original bytes after reload.
 The formats test sets title and artist and attaches a small screenshot of the test project as cover art before rendering.
+
+Run `NM=/tmp/nm node tests/browser/master.mjs` from the repository root to check mix analysis, balance, style, reference matching and automatic mastering with a project reload in the CLI.
