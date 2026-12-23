@@ -73,7 +73,9 @@ Merged into master. The saved state below describes the branch at handoff.
 
 **Integrated.** Squashed to omit the old test executable. Ensemble wet gain is 1.45 per square root of the voice count. The original widening and level checks pass.
 
-**Missing.** `pitchshift`, `octaver`, `detune`, `vocoder`, `talkbox` or formant filter, `comb`, `resonator`, `granular`, spectral freeze and blur, `beatrepeat`, `stutter`, `tapestop`, `trancegate`, `stepfilter`, `reverser`, `lofi`, `radio`, `autowah`, `wah`, guitar `amp` models with tone stacks, `cabinet`, `overdrive`, `distortion`, `fuzz`, `booster`, `octavefuzz`, `nam` (Neural Amp Modeler files: WaveNet, LSTM, ConvNet and Linear in Go, checked against the MIT reference code), `tuner`. Effect presets, about 80. Guitar chains.
+**Integrated.** pitchshift, octaver, detune, vocoder, formant, comb, resonator, granular. Pitch and voice includes delay-head shifting, an eight-band vocoder with optional carrier input, a vowel filter and resonators. Grain hold captures delay history. Run tests/browser/creative.mjs and the shared TestSpace tests.
+
+**Missing.** `talkbox`, spectral freeze and blur, `beatrepeat`, `stutter`, `tapestop`, `trancegate`, `stepfilter`, `reverser`, `lofi`, `radio`, `autowah`, `wah`, guitar `amp` models with tone stacks, `cabinet`, `overdrive`, `distortion`, `fuzz`, `booster`, `octavefuzz`, `nam` (Neural Amp Modeler files: WaveNet, LSTM, ConvNet and Linear in Go, checked against the MIT reference code), `tuner`. Effect presets, about 80. Guitar chains.
 
 ## wip/vocal: voice, repair, stretch, stems, analysis
 
