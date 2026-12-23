@@ -4,11 +4,11 @@
 |---|---|---|---|
 | Hum to editable notes, take kept | (Noise Machine) | have |  |
 | Low-confidence notes flagged, audition against the take | (Noise Machine) | have |  |
-| Beatbox to drum pattern | (Noise Machine), Hydrogen | left |  |
-| Chord (polyphonic) transcription | Audacity (Vamp) | left |  |
-| Tempo and beat detection from audio | Audacity, Ardour | left |  |
+| Beatbox to drum pattern | (Noise Machine), Hydrogen | partial | asset.beatbox maps isolated attacks by brightness |
+| Chord (polyphonic) transcription | Audacity (Vamp) | partial | asset.music estimates one triad |
+| Tempo and beat detection from audio | Audacity, Ardour | partial | median attack spacing and onset times |
 | Tap tempo | Ardour, LMMS, Hydrogen | left |  |
-| Key detection | Audacity (Vamp) | left |  |
+| Key detection | Audacity (Vamp) | partial | global major or minor estimate |
 | Tuner | Guitarix, x42 | left | analysis detector available, no tuner control |
 | Live play from a MIDI keyboard with sound | Ardour, LMMS | have | Web MIDI to armed instruments with live output |
 | Live play from the computer keyboard | LMMS, Hydrogen | left |  |

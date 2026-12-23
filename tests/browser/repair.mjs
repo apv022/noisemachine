@@ -22,7 +22,11 @@ try {
   for (const label of ['Split stems', 'Karaoke']) {
     await step(page, label, () => page.evaluate(text => [...document.querySelectorAll('button')].find(b => b.textContent === text).click(), label));
   }
-  const tracks = (await state(page)).tracks.slice(1);
+  await page.evaluate(() => [...document.querySelectorAll('button')].find(b => b.textContent === 'Estimate music').click());
+  await page.waitForFunction(() => [...document.querySelectorAll('button')].some(b => b.textContent.includes(' attacks')));
+  await step(page, 'beatbox', () => page.evaluate(() => [...document.querySelectorAll('button')].find(b => b.textContent === 'Beatbox to drums').click()));
+  assert.ok((await state(page)).tracks.at(-1).clips[0].notes.length);
+  const tracks = (await state(page)).tracks.slice(1, -1);
   assert.deepEqual(tracks.map(t => t.name), ['Vocals','Bass','Drums','Other','Karaoke']);
   assert.ok(tracks.every(t => t.mute));
   assert.deepEqual(errors, []);
@@ -30,6 +34,7 @@ try {
   await b.close();
   await srv.stop();
 }
+await cmd('undo');
 await cmd('undo');
 await cmd('undo');
 assert.equal((await cmd('state', 'get')).result.tracks.length, 1);

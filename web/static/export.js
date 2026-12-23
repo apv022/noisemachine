@@ -187,6 +187,14 @@ export function renderLibrary(pane) {
                 h('p.ui-hint', null, 'Add muted tracks at beat zero. Center extraction also affects centered instruments.'),
                 h('button.ui-button', { onclick: () => run(() => act('library:split', 'stems.split', { asset: a.id }), 'Added four muted tracks') }, 'Split stems'),
                 h('button.ui-button', { onclick: () => run(() => act('library:karaoke', 'stems.karaoke', { asset: a.id }), 'Added muted backing track') }, 'Karaoke')),
+              h('details', null, h('summary', null, 'Musical analysis'),
+                h('p.ui-hint', null, 'Estimate from the first two minutes. Beatbox works best on isolated hits.'),
+                h('button.ui-button', { onclick: async e => {
+                  const button = e.currentTarget;
+                  const r = await run(() => query('library:music', 'asset.music', { asset: a.id }));
+                  if (r) button.textContent = [r.result.bpm ? r.result.bpm + ' BPM' : 'No tempo', r.result.key, r.result.chord, r.result.hits.length + ' attacks'].filter(Boolean).join(' · ');
+                } }, 'Estimate music'),
+                h('button.ui-button', { onclick: () => run(() => act('library:beatbox', 'asset.beatbox', { asset: a.id }), 'Added drum notes') }, 'Beatbox to drums')),
               used.has(a.id) ? h('span.ui-muted', { title: 'Used by a clip, a transcription or a sampler zone' }, ' in use') :
                 h('button.ui-button', { 'data-size': 'sm', 'data-variant': 'quiet', title: 'Remove from the project list; the file stays on disk', onclick: () => run(() => act('library:remove', 'asset.remove', { asset: a.id })) }, 'Remove')));
         })))) : h('p.ui-muted', null, 'No audio yet. Record or import an audio file.'),

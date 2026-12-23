@@ -103,7 +103,9 @@ Merged into master. The saved state below describes the branch at handoff.
 
 **Integrated.** stems.split estimates centered vocals, bass, transients and residual. stems.karaoke subtracts the vocal estimate. Unmute and solo the desired tracks for export. Maximum 24 million channel samples.
 
-**Missing.** Analysis commands for tempo, key, transients and chords, beatbox to drums, polyphonic transcription, `clip.fit-tempo`, `clip.quantize-audio`, `clip.split-transients`, `warp.*`.
+**Integrated.** asset.music estimates tempo, key, attacks and one triad over two minutes. asset.beatbox maps brightness to three drums. TestMusicFeatures uses 44.1 and 48 kHz.
+
+**Missing.** Chord changes, polyphonic transcription, `clip.fit-tempo`, `clip.quantize-audio`, `clip.split-transients`, `warp.*`.
 
 ## wip/live: sound devices, live engine, MIDI, window
 
