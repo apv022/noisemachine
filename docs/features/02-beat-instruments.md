@@ -21,7 +21,7 @@
 | Drawable envelopes (MSEG) and step LFO | Surge XT | have |  |
 | Filter set: ladder, comb, formant, diode, K35 | Surge XT | have |  |
 | Dual filters, serial or parallel | Surge XT | have |  |
-| FM synth, six operators, 32 algorithms | LMMS OpulenZ, Dexed | partial | shared DSP tests only, no presets yet |
+| FM synth, six operators, 32 algorithms | LMMS OpulenZ, Dexed | have | 32 algorithm tests, 12 original presets and DX7 .syx import |
 | DX7 patch import (.syx) | Dexed | partial | parser tested on single and packed voices, no command |
 | Additive synth and tonewheel organ | LMMS Organic, setBfree | left |  |
 | Plucked string and modal physical models | LMMS Vibed, Stk; Surge XT String | left |  |

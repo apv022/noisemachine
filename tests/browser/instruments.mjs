@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { nm, nmJSON, serve, browser, step, view, state, selectInspector } from './lib.mjs';
+
+const dir = fs.mkdtempSync('/tmp/nm-instruments-') + '/song';
+await nm(['init', dir]);
+const cmd = (...args) => nmJSON(dir, ...args);
+await cmd('track', 'add', '--instrument', 'fm6');
+await cmd('chord', 'add', '--name', 'Am7', '--start', '0', '--length', '4');
+await cmd('chord', 'to-clip', '--track', 't1', '--style', 'arpeggio');
+const single = Buffer.alloc(155);
+single[134] = 31;
+single.write('Glass', 145);
+fs.writeFileSync(dir + '/voice.syx', single);
+const srv = await serve(dir, 8650 + Math.floor(Math.random() * 100));
+const { b, page, errors } = await browser();
+try {
+  await page.goto(srv.url);
+  await page.waitForFunction(() => window.nm?.S.p);
+  await view(page, 'library');
+  const upload = await page.waitForSelector('[accept=".syx"]');
+  await step(page, 'syx', () => upload.uploadFile(dir + '/voice.syx'));
+  await view(page, 'arrange');
+  await selectInspector(page, 'track', 't1');
+  const preset = 'select[aria-label=Preset]';
+  for (const name of ['user/fm6/01-Glass', 'fm6/morning']) {
+    await page.waitForSelector(preset + ' option[value="' + name + '"]');
+    await step(page, name, () => page.select(preset, name));
+    assert.equal((await state(page)).tracks[0].instrument.preset, name);
+  }
+  assert.deepEqual(errors, []);
+} finally {
+  await b.close();
+  await srv.stop();
+}
+const r = await cmd('master', 'analyze');
+assert.ok(r.result.stats.lufsIntegrated > -60 && r.result.stats.truePeakDbfs < 0);
+console.log('Bank import, preset selection and measured FM output passed.');

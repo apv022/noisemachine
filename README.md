@@ -431,3 +431,5 @@ noisemachine -C "$song/renders/reopened" snapshot restore --name First
 ### Start a song and export notation
 
 In an empty project open Library and pick a four-bar starter. Select an instrument track in Arrange and expand **Score** in Inspector. The treble staff previews pitch and onset for the first 64 bars. MusicXML and LilyPond files use the expanded MIDI events, one instrument and a constant time signature. MusicXML includes note lyrics. Files are written to `renders/` with a fresh name. In **Export → Timed lyrics**, enter a starting beat and text per line, save and export LRC or SRT.
+
+**Library → Import FM bank** reads single DX7 voices and banks from .syx files. The CLI accepts `fm import --path voice.syx`. Choose the FM synth and a preset in the track Inspector. Imported settings are saved with the project.

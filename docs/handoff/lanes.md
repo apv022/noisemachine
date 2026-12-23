@@ -31,7 +31,9 @@ Merged into master. The saved state below describes the branch at handoff.
 
 **Stopped** right after writing `fm6` and the `.syx` parser. The merge adds `fm6` to the shared tests and checks single voices and packed DX7 banks.
 
-**Missing.** Algorithm-specific tests, presets and `fm.import` for FM. `wavetable.from-asset`. Applying preset `Mods` and `Data`. Organ, electric piano, plucks, modal bells and mallets, string machine, brass, choir, chip, 808 bass, riser and impact generator. `drumkit2` with 808, 909, CR-78, acoustic-style, trap, lo-fi and industrial kits and separate outputs (`dsp.PartsInstrument`). Sampler: velocity layers, round robin, random layers, choke, zone envelopes, loop crossfade, release triggers, better interpolation; the project fields and `dsp.SampleZone` fields exist but the sampler ignores them. Importers: SFZ, SoundFont 2, Hydrogen `.h2drumkit`, Scala tunings. `sampler.slice`. About 250 presets, matched in loudness. Old instruments must stay bit-identical.
+**Integrated.** Algorithm tests, 12 original FM presets and fm.import, including browser uploads.
+
+**Missing.** `wavetable.from-asset`. Applying preset `Mods` and `Data`. Organ, electric piano, plucks, modal bells and mallets, string machine, brass, choir, chip, 808 bass, riser and impact generator. `drumkit2` with 808, 909, CR-78, acoustic-style, trap, lo-fi and industrial kits and separate outputs (`dsp.PartsInstrument`). Sampler: velocity layers, round robin, random layers, choke, zone envelopes, loop crossfade, release triggers, better interpolation; the project fields and `dsp.SampleZone` fields exist but the sampler ignores them. Importers: SFZ, SoundFont 2, Hydrogen `.h2drumkit`, Scala tunings. `sampler.slice`. About 250 presets, matched in loudness. Old instruments must stay bit-identical.
 
 ## wip/export: formats, export, tags
 

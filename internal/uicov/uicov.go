@@ -73,6 +73,9 @@ func Scan(fsys fs.FS, dir string) (uses []Use, unmapped []string, err error) {
 					if l[1] == "wav" {
 						cmd = "asset.import"
 						break
+					} else if l[1] == "fm" {
+						cmd = "fm.import"
+						break
 					} else if l[1] == "cover" {
 						cmd = "tags.cover"
 						break

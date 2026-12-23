@@ -179,6 +179,7 @@ export function renderLibrary(pane) {
         })))) : h('p.ui-muted', null, 'No audio yet. Record or import an audio file.'),
       h('p.ui-hint', null, 'Every file is kept as imported in assets/ and never modified. Removing an asset only takes it off this list.')),
     h('section.nm-card', null, h('h2', null, 'Presets you saved'),
+      h('label.ui-button', null, 'Import FM bank…', h('input.ui-visually-hidden', { type: 'file', accept: '.syx', onchange: e => e.target.files[0] && run(() => upload('library:fm', 'fm', e.target.files[0], e.target.files[0].name), 'Imported FM presets') })),
       (p.userPresets || []).length ? h('ul.nm-filelist', null, p.userPresets.map(u => h('li', null, `${u.name} (${u.kind}) `,
         h('button.ui-button', { 'data-size': 'sm', 'data-variant': 'quiet', onclick: () => run(() => act('instrument:delete-preset', 'preset.delete', { name: u.name })) }, 'Delete')))) : h('p.ui-muted', null, 'Save one from any instrument or effect in the inspector.')),
   ));
