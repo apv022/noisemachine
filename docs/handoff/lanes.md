@@ -37,7 +37,7 @@ Merged into master. The saved state below describes the branch at handoff.
 
 Sampler zone.set and Inspector support velocity, per-key cycles, deterministic random selection, choke, one-shot and release triggers, ADSR, pan, tuning and forward loop crossfade. The first matching zone wins. Use disjoint layers. The crossfade is bypassed in reverse and grain playback.
 
-**Missing.** `wavetable.from-asset`, riser and impact instrument (clip.generate supports risers). Sampler interpolation beyond cubic. Importers: SFZ, SoundFont 2, Hydrogen `.h2drumkit`, Scala tunings. `sampler.slice`. About 250 presets, matched in loudness. Old instruments must stay bit-identical.
+**Missing.** `wavetable.from-asset`, riser and impact instrument (clip.generate supports risers). Sampler interpolation beyond cubic. Importers: SFZ, SoundFont 2, Hydrogen `.h2drumkit`. Scala .scl is supported via tuning.set, .kbm remains open. `sampler.slice`. About 250 presets, matched in loudness. Old instruments must stay bit-identical.
 
 ## wip/export: formats, export, tags
 

@@ -178,6 +178,16 @@ export function renderLibrary(pane) {
                 h('button.ui-button', { 'data-size': 'sm', 'data-variant': 'quiet', title: 'Remove from the project list; the file stays on disk', onclick: () => run(() => act('library:remove', 'asset.remove', { asset: a.id })) }, 'Remove')));
         })))) : h('p.ui-muted', null, 'No audio yet. Record or import an audio file.'),
       h('p.ui-hint', null, 'Every file is kept as imported in assets/ and never modified. Removing an asset only takes it off this list.')),
+    h('section.nm-card', null, h('h2', null, 'Project tuning'),
+      h('p.ui-hint', null, p.tuning ? p.tuning.name + ' · ' + p.tuning.cents.length + ' steps' : 'Equal temperament · A4 440 Hz'),
+      h('label.ui-button', null, 'Import Scala scale…', h('input.ui-visually-hidden', { type: 'file', accept: '.scl', onchange: e => {
+        const file = e.target.files[0];
+        if (file) run(async () => {
+          if (file.size > 65536) throw new Error('Scale exceeds 64 KiB');
+          return act('library:scale', 'tuning.set', { scl: await file.text() });
+        });
+      } })),
+      h('button.ui-button', { onclick: () => run(() => act('library:equal', 'tuning.set', { reset: true })) }, 'Reset tuning')),
     h('section.nm-card', null, h('h2', null, 'Presets you saved'),
       h('label.ui-button', null, 'Import FM bank…', h('input.ui-visually-hidden', { type: 'file', accept: '.syx', onchange: e => e.target.files[0] && run(() => upload('library:fm', 'fm', e.target.files[0], e.target.files[0].name), 'Imported FM presets') })),
       (p.userPresets || []).length ? h('ul.nm-filelist', null, p.userPresets.map(u => h('li', null, `${u.name} (${u.kind}) `,

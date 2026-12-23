@@ -19,6 +19,12 @@ try {
   await page.goto(srv.url);
   await page.waitForFunction(() => window.nm?.S.p);
   await view(page, 'library');
+  fs.writeFileSync(dir + '/test.scl', 'Fifths\n2\n3/2\n2/1\n');
+  const scale = await page.waitForSelector('[accept=".scl"]');
+  await step(page, 'Scala', () => scale.uploadFile(dir + '/test.scl'));
+  assert.equal((await state(page)).tuning.name, 'Fifths');
+  await step(page, 'reset', () => page.evaluate(() => [...document.querySelectorAll('button')].find(b => b.textContent === 'Reset tuning').click()));
+  assert.ok(!(await state(page)).tuning);
   const upload = await page.waitForSelector('[accept=".syx"]');
   await step(page, 'syx', () => upload.uploadFile(dir + '/voice.syx'));
   await view(page, 'arrange');

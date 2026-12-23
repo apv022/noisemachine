@@ -35,7 +35,7 @@
 | Slice a loop to pads | LMMS SlicerT | left |  |
 | Arpeggiator | LMMS, Surge XT | have |  |
 | Chord, scale, note echo, velocity and randomise MIDI effects | LMMS, Ardour | have |  |
-| Microtuning (Scala .scl/.kbm) | Surge XT, LMMS | partial | the engine and project format support it, no import and the old synths ignore it |
+| Microtuning (Scala .scl/.kbm) | Surge XT, LMMS | partial | Library and tuning.set import ascending .scl with a reference note and Hz. No .kbm. Only TuningUser instruments respond |
 | Preset browser with tags and search | Surge XT | partial | 200 new voice presets plus 12 FM patches and existing presets, no tag search |
 | MPE | Surge XT | out | needs an MPE controller to test |
 | LV2, VST or CLAP plugin hosting | Ardour, LMMS, Carla | out | the effects are built in by choice |
