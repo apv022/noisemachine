@@ -143,7 +143,7 @@ Columns:
 | `playback.clients` | `transport:clients` | — | — | — |
 | `playback.play` | `shortcut:space` `transport:play-button` | — | `shortcut:space` `transport:play-button` | — |
 | `playback.seek` | `timeline:ruler-click` | — | `timeline:ruler-click` | — |
-| `playback.stop` | `shortcut:space` `transport:stop` | — | `shortcut:space` `transport:stop` | — |
+| `playback.stop` | `shortcut:space` `transport:stop` | — | `shortcut:space` | — |
 | `preset.delete` | `instrument:delete-preset` | yes: delete user preset | `instrument:delete-preset` | — |
 | `preset.list` | `fx:preset` `instrument:preset` | — | `fx:preset` `instrument:preset` | — |
 | `preset.save` | `fx:save-preset` `instrument:save-preset` | yes: save preset (prompt) | `instrument:save-preset` | — |

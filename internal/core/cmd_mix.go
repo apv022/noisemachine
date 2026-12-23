@@ -36,6 +36,7 @@ func init() {
 					return nil, err
 				}
 				t.Instrument = &model.Instrument{Type: typ, Preset: preset, Params: params}
+				applyInstrumentData(c.P, t.Instrument)
 				t.Name = strings.Title(typ)
 			case "audio":
 				t.Name = "Audio"
@@ -216,6 +217,7 @@ func init() {
 				zones = nil
 			}
 			t.Instrument = &model.Instrument{Type: typ, Preset: preset, Params: params, Zones: zones}
+			applyInstrumentData(c.P, t.Instrument)
 			// drop automation for params the new instrument lacks
 			var keep []*model.Lane
 			for _, l := range t.Automation {
@@ -761,4 +763,15 @@ func cloneTrack(p *model.Project, t *model.Track) *model.Track {
 	}
 	cp.Solo = false
 	return cp
+}
+
+func applyInstrumentData(p *model.Project, in *model.Instrument) {
+	preset, ok := catalog.GetPreset(in.Preset)
+	if !ok || preset.Kind != in.Type {
+		return
+	}
+	in.Data = model.DeepCopy(preset.Data)
+	for _, m := range preset.Mods {
+		in.Mods = append(in.Mods, &model.Mod{ID: p.NewID("m"), Source: m.Source, Target: m.Target, Amount: m.Amount, Via: m.Via})
+	}
 }

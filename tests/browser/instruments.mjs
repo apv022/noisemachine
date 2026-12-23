@@ -28,6 +28,13 @@ try {
     await step(page, name, () => page.select(preset, name));
     assert.equal((await state(page)).tracks[0].instrument.preset, name);
   }
+  for (const type of ['organ','epiano','pluck','bell','strings','brass','choir','chip','sub808','mallet']) {
+    await step(page, type, () => page.select('select[aria-label="Instrument type"]', type));
+    const name = type + '/silver-trail';
+    await page.waitForSelector(preset + ' option[value="' + name + '"]');
+    await step(page, name, () => page.select(preset, name));
+    assert.equal((await state(page)).tracks[0].instrument.preset, name);
+  }
   assert.deepEqual(errors, []);
 } finally {
   await b.close();
@@ -35,4 +42,4 @@ try {
 }
 const r = await cmd('master', 'analyze');
 assert.ok(r.result.stats.lufsIntegrated > -60 && r.result.stats.truePeakDbfs < 0);
-console.log('Bank import, preset selection and measured FM output passed.');
+console.log('Bank import, preset selection and ten instruments and measured output passed.');

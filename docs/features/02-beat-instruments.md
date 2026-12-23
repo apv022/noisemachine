@@ -23,11 +23,11 @@
 | Dual filters, serial or parallel | Surge XT | have |  |
 | FM synth, six operators, 32 algorithms | LMMS OpulenZ, Dexed | have | 32 algorithm tests, 12 original presets and DX7 .syx import |
 | DX7 patch import (.syx) | Dexed | partial | parser tested on single and packed voices, no command |
-| Additive synth and tonewheel organ | LMMS Organic, setBfree | left |  |
-| Plucked string and modal physical models | LMMS Vibed, Stk; Surge XT String | left |  |
-| Chip sounds (pulse, triangle, noise) | LMMS FreeBoy, Nes | left |  |
-| Electric piano, bell, brass, string-machine voices | LMMS, ZynAddSubFX | left |  |
-| Vocoder and formant voice | Surge XT | left |  |
+| Additive synth and tonewheel organ | LMMS Organic, setBfree | have | nine drawbars and rotary modulation |
+| Plucked string and modal physical models | LMMS Vibed, Stk; Surge XT String | have | pluck, bell and mallet |
+| Chip sounds (pulse, triangle, noise) | LMMS FreeBoy, Nes | have | chip |
+| Electric piano, bell, brass, string-machine voices | LMMS, ZynAddSubFX | have | epiano, bell, brass and strings |
+| Vocoder and formant voice | Surge XT | partial | choir with two moving formants |
 | Sampler: zones, loop, reverse, granular | LMMS AudioFileProcessor | have |  |
 | Velocity layers, round robin, choke, crossfade loop | sfizz | left |  |
 | SFZ import | sfizz | left |  |
@@ -36,6 +36,6 @@
 | Arpeggiator | LMMS, Surge XT | have |  |
 | Chord, scale, note echo, velocity and randomise MIDI effects | LMMS, Ardour | have |  |
 | Microtuning (Scala .scl/.kbm) | Surge XT, LMMS | partial | the engine and project format support it, no import and the old synths ignore it |
-| Preset browser with tags and search | Surge XT | partial | 25 presets |
+| Preset browser with tags and search | Surge XT | partial | 200 new voice presets plus 12 FM patches and existing presets, no tag search |
 | MPE | Surge XT | out | needs an MPE controller to test |
 | LV2, VST or CLAP plugin hosting | Ardour, LMMS, Carla | out | the effects are built in by choice |

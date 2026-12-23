@@ -26,6 +26,11 @@ func GetPreset(name string) (*Preset, bool) { p, ok := presets[name]; return p, 
 
 // DefaultPreset is the preset a new instrument of the given type starts with.
 func DefaultPreset(kind string) string {
+	for _, id := range StudioVoices {
+		if kind == id {
+			return kind + "/amber-natural"
+		}
+	}
 	switch kind {
 	case "keys":
 		return "keys/tine-piano"

@@ -146,7 +146,7 @@ func aliasDB(x []float32, fs, f0 float64) float64 {
 	return bad - top
 }
 
-var newInstruments = []string{"wavesynth", "fm6"}
+var newInstruments = append([]string{"wavesynth", "fm6"}, catalog.StudioVoices...)
 
 func fuzzParams(k *catalog.Kind, r *Rand) map[string]float64 {
 	m := map[string]float64{}
