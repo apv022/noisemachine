@@ -24,11 +24,16 @@ func init() {
 			if c.E.Live == nil {
 				return nil, Errf("unavailable", "start noisemachine serve for this project first")
 			}
-			return c.E.Live.LiveCommand(c.Context, name, c.Args)
+			result, err := c.E.Live.LiveCommand(c.Context, name, c.Args)
+			if err != nil && name == "audio.devices" && c.Args.Bool("optional") && c.Context.Err() == nil {
+				c.Warn("Native device discovery unavailable: %v", err)
+				return []any{}, nil
+			}
+			return result, err
 		}})
 	}
 	backend := pEnum("backend", "Linux audio backend", "pulse", "alsa", "jack", "null")
-	add("audio.devices", "List native playback or recording devices", "audio devices --backend pulse", def(backend, "pulse"), pBool("capture", "List inputs"))
+	add("audio.devices", "List native playback or recording devices", "audio devices --backend pulse", def(backend, "pulse"), pBool("capture", "List inputs"), pBool("optional", "Return an empty list and a warning if the sound system is unavailable"))
 	add("audio.set", "Open the live device for this session", "audio set --backend pulse --period 256", backend, pStr("output", "Playback device ID from audio devices"), pStr("input", "Capture device ID, omit to disable capture"), def(pInt("period", "Frames per device period", 64, 2048), 256.0), pInt("rate", "Device sample rate in Hz", 8000, 192000))
 	add("audio.test", "Play a test click and measure its return through a loopback input", "audio test")
 	add("audio.close", "Release the native device", "audio close")

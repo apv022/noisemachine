@@ -111,6 +111,8 @@ Additional CLI checks used an Am7 chord converted to an arpeggio, both new synth
 
 ### Where audio runs
 
+Opening Mixer asks audio.devices for optional PulseAudio inputs. With no daemon the picker reports that input is unavailable, and browser playback stays usable. Explicit discovery retains its errors unless you pass --optional. A clean Ubuntu Guided run initially got HTTP 400 while opening Settings without a daemon. The rerun after this fix completed through three-format download, measuring 429.99 Hz before correction and 439.80 Hz after.
+
 Guided hum capture uses the microphone permission and audio input of the browser running the page. Mixer → Use live output opens the audio device on the machine running the project server. Selecting a Mixer capture device also selects an input on that server. Opening a remote server in a laptop browser does not route native monitoring to the laptop. For physical tests, build and serve locally on APV’s laptop, use headphones and start at low volume. Do not test physical monitoring on Homelab.
 
 ### Native transport checks
@@ -279,6 +281,6 @@ Before any binary distribution, follow the [packaging, source and LAME relinking
 
 - Browser playback still renders the song before sound starts, about 1 second. The Mixer offers native playback as an option.
 - `mix < 1` on a latent effect used to comb. It is fixed in the engine and tested.
-- The limiter on `master` is sample-peak, so mixes can pass 0 dBTP slightly. `truepeak` on `wip/dyn` fixes that.
+- The basic limiter is sample-peak. Use the integrated `truepeak` effect for intersample peak control and check the encoded files after lossy export.
 - Sidechain signals are not latency compensated against the track they key.
-- Project fields such as groups, scenes, tags, punch, launcher and comps are validated and saved on `master`, and some already change the sound, but nothing in the app can set them yet.
+- Large NAM networks can exceed a real-time period. Use offline export when playback drops out. The reference comparisons cover seven fixtures.

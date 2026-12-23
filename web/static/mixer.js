@@ -67,7 +67,12 @@ function connectOutput(result) {
 function inputSelector() {
   const select = h('select.ui-select', { id: 'live-input', 'aria-label': 'Live capture device' },
     h('option', { value: '' }, 'No live input'));
-  query('mixer:inputs', 'audio.devices', { backend: 'pulse', capture: true }).then(r => {
+  query('mixer:inputs', 'audio.devices', { backend: 'pulse', capture: true, optional: true }).then(r => {
+    if (r.warnings?.length) {
+      select.disabled = true;
+      select.title = r.warnings.join(' · ');
+      select.options[0].textContent = 'PulseAudio input unavailable';
+    }
     for (const d of r.result || []) select.append(h('option', { value: d.id }, d.name));
   }).catch(() => { select.disabled = true; });
   return select;
