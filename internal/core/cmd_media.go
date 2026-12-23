@@ -1283,7 +1283,7 @@ func writeMIDI(p *model.Project, path string, only []string) (int, error) {
 			continue
 		}
 		ch := 0
-		if t.Instrument != nil && t.Instrument.Type == "drums" {
+		if t.Instrument != nil && (t.Instrument.Type == "drums" || t.Instrument.Type == "drumkit2") {
 			ch = 9
 		}
 		tr := midifile.Track{Name: t.Name}

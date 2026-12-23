@@ -109,6 +109,13 @@ function trackPanel(t, focusFx) {
   }
 
   if (t.kind === 'instrument') wrap.append(scoreControls(t));
+  if (t.instrument?.type === 'drumkit2') {
+    const buses = S.p.tracks.filter(b => b.kind === 'bus');
+    wrap.append(h('details#drum-outputs', null, h('summary', null, 'Piece outputs'),
+      enumOf('drum.output', 'part').map(part => field(part, h('select.ui-select', { 'aria-label': part + ' output',
+        onchange: e => run(() => act('kit:output', 'drum.output', { track: t.id, part, bus: e.target.value || undefined })) },
+        h('option', { value: '' }, 'Main kit'), buses.map(b => h('option', { value: b.id, selected: t.outputs?.[part] === b.id }, b.name)))))));
+  }
   wrap.append(h('details#channel-input', null, h('summary', null, 'Trim and stereo width'),
     field('Input trim dB', h('input.ui-input', { type: 'number', min: -40, max: 40, step: .1, value: t.trim || 0, onchange: e => run(() => act('track:trim', 'track.set', { track: t.id, trim: num(e.target) })) })),
     field('Width', h('input.ui-input', { type: 'number', min: 0, max: 2, step: .01, value: t.width ?? 1, onchange: e => run(() => act('track:width', 'track.set', { track: t.id, width: num(e.target) })) })),

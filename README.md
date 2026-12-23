@@ -435,3 +435,5 @@ In an empty project open Library and pick a four-bar starter. Select an instrume
 **Library → Import FM bank** reads single DX7 voices and banks from .syx files. The CLI accepts `fm import --path voice.syx`. Choose the FM synth and a preset in the track Inspector. Imported settings are saved with the project.
 
 The instrument selector includes organ, electric piano, pluck, modal bell, mallet, strings, brass, choir, chip and 808 bass. Each offers five tone variants with natural, short, swell and trail envelopes. The level tests use the same three-note chord for every setting. Check the mix after changing pitch, density or effects.
+
+**Studio drum kit** adds kick sub, stick attack and pitch variation to the synthesized drums. Select a kit preset, create an effect bus, then open Piece outputs in Inspector to route individual pieces. Run `drum output --track t1 --part kick --bus t2` or omit the bus to return the kick to the kit.

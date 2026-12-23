@@ -75,6 +75,11 @@ func init() {
 				}
 				c.P.Tracks = append(c.P.Tracks[:i], c.P.Tracks[i+1:]...)
 				for _, t := range c.P.AllTracks() {
+					for part, bus := range t.Outputs {
+						if bus == id {
+							delete(t.Outputs, part)
+						}
+					}
 					if t.Output == id {
 						t.Output = "master"
 						c.Warn("track %s was routed to removed bus %s; it now goes to master", t.ID, id)
@@ -211,6 +216,9 @@ func init() {
 			params, preset, err := applyPresetParams(typ, c.Args.String("preset"), c.P.UserPresets)
 			if err != nil {
 				return nil, err
+			}
+			if typ != t.Instrument.Type {
+				t.Outputs = nil
 			}
 			zones := t.Instrument.Zones
 			if typ != "sampler" {

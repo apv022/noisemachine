@@ -34,7 +34,7 @@ export function renderEditor(pane) {
     return;
   }
   curClip = clip;
-  const isDrums = track.instrument && track.instrument.type === 'drums';
+  const isDrums = track.instrument && ['drums', 'drumkit2'].includes(track.instrument.type);
   const m = mode || (isDrums ? 'steps' : 'roll');
   const sel = [...S.selNotes].filter(id => clip.notes && clip.notes.some(n => n.id === id));
   const ids = sel.join(',');

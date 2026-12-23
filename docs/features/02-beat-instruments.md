@@ -10,7 +10,7 @@
 | Clip launcher (cue grid, scenes, follow actions) | Ardour | partial | named rows, quantized native launch and arrangement write, no follow actions |
 | Looper with overdub | SooperLooper, Guitarix | left |  |
 | Synthesised drum kit, choke groups | Hydrogen, LMMS Kicker | have |  |
-| 808/909/acoustic-style kits | Hydrogen | partial | one synth kit, few presets |
+| 808/909/acoustic-style kits | Hydrogen | have | studio kit with seven synthesized presets and individual bus outputs |
 | Sample drum kit with pads, layers, round robin | Hydrogen | left |  |
 | Hydrogen drumkit import (.h2drumkit) | Hydrogen | left |  |
 | Per-piece outputs to the mixer | Hydrogen, LMMS | left |  |

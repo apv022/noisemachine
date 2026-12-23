@@ -8,6 +8,7 @@ const cmd = (...args) => nmJSON(dir, ...args);
 await cmd('track', 'add', '--instrument', 'fm6');
 await cmd('chord', 'add', '--name', 'Am7', '--start', '0', '--length', '4');
 await cmd('chord', 'to-clip', '--track', 't1', '--style', 'arpeggio');
+await cmd('track', 'add', '--kind', 'bus');
 const single = Buffer.alloc(155);
 single[134] = 31;
 single.write('Glass', 145);
@@ -35,6 +36,13 @@ try {
     await step(page, name, () => page.select(preset, name));
     assert.equal((await state(page)).tracks[0].instrument.preset, name);
   }
+  await step(page, 'drums', () => page.select('select[aria-label="Instrument type"]', 'drumkit2'));
+  await page.waitForSelector(preset + ' option[value="drumkit2/trap"]');
+  await step(page, 'trap', () => page.select(preset, 'drumkit2/trap'));
+  await page.click('#drum-outputs summary');
+  await step(page, 'kick bus', () => page.select('#drum-outputs [aria-label="kick output"]', 't2'));
+  assert.equal((await state(page)).tracks[0].outputs.kick, 't2');
+  await step(page, 'back to FM', () => page.select('select[aria-label="Instrument type"]', 'fm6'));
   assert.deepEqual(errors, []);
 } finally {
   await b.close();

@@ -40,6 +40,8 @@ func DefaultPreset(kind string) string {
 		return "lead/saw-lead"
 	case "pad":
 		return "pad/warm-pad"
+	case "drumkit2":
+		return "drumkit2/808"
 	case "drums":
 		return "drums/analog-kit"
 	case "sampler":

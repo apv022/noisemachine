@@ -8,6 +8,7 @@ import (
 
 // Drums is a synthesised drum kit. Notes map to pieces via General MIDI.
 type Drums struct {
+	studio bool
 	fs     float64
 	p      Params
 	voices []*drumVoice
@@ -57,6 +58,9 @@ func (d *Drums) NoteOn(id, pitch int, vel float64) {
 		tone: p.Get(piece+".tone", 0.5), level: p.Get(piece+".level", 0.8),
 		rng:   NewRand(Hash(d.seed, d.count, uint64(pitch))),
 		choke: 1,
+	}
+	if d.studio {
+		v.tune += p.Get("scatter", 0) * v.rng.Bipolar()
 	}
 	v.pl, v.pr = PanGains(p.Get(piece+".pan", 0))
 	if piece == "chh" && p.Get("chokeHats", 1) >= 0.5 {
@@ -117,14 +121,48 @@ func (d *Drums) Active() bool {
 
 // Process renders the kit (adding into l, r).
 func (d *Drums) Process(l, r []float32) {
+	d.process(l, r, nil)
+}
+
+type studioKit struct{ *Drums }
+
+func init() {
+	RegisterInstrument("drumkit2", func(fs float64, seed uint64, _ []SampleZone) Instrument {
+		d := NewDrums(fs, seed)
+		d.studio = true
+		return &studioKit{d}
+	})
+}
+
+func (k *studioKit) ProcessParts(l, r []float32, part func(string) ([]float32, []float32)) {
+	k.process(l, r, part)
+}
+
+func (d *Drums) process(l, r []float32, part func(string) ([]float32, []float32)) {
 	drive := d.p.Get("drive", 0.1)
 	lvl := d.p.Get("level", 0.8)
 	for _, v := range d.voices {
 		if v.done {
 			continue
 		}
+		left, right := l, r
+		if part != nil {
+			if a, b := part(v.piece); a != nil && b != nil {
+				left, right = a, b
+			}
+		}
+		snap, sub := d.p.Get("snap", .15), d.p.Get("sub", .25)
 		for i := range l {
 			x := d.sample(v)
+			if d.studio {
+				sec := float64(v.t) / d.fs
+				if v.piece == "kick" {
+					x += sub * math.Exp(-sec*5/v.decay) * math.Sin(2*math.Pi*48*math.Exp2(v.tune/12)*sec)
+				}
+				if sec < .04 {
+					x += snap * math.Exp(-sec*180) * v.rng.Bipolar()
+				}
+			}
 			if drive > 0 {
 				g := 1 + drive*5
 				x = SoftClip(x*g) / (1 + drive*1.5)
@@ -136,8 +174,8 @@ func (d *Drums) Process(l, r []float32) {
 					v.done = true
 				}
 			}
-			l[i] += float32(x * v.pl)
-			r[i] += float32(x * v.pr)
+			left[i] += float32(x * v.pl)
+			right[i] += float32(x * v.pr)
 			v.t++
 			if v.done {
 				break
