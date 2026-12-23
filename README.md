@@ -287,7 +287,7 @@ The reports behind these numbers, from the final run on this build, are in [docs
 
 ## Licenses
 
-- **Code:** no license has been chosen yet (see TASKS.md). Until one is added, the code is not open source in the legal sense.
+- **Code** — APV licenses the APV-owned Noise Machine code under the [GNU General Public License, version 3 only](LICENSE) (`GPL-3.0-only`), without warranty. Third-party code retains its own terms. See the [binary distribution checklist](docs/DISTRIBUTION.md).
 - **Dependencies** are [vendored with their licenses](THIRD_PARTY.md). Native playback opens the installed Linux audio backend at run time.
 - **Test-only tools:** the browser tests use puppeteer-core (Apache-2.0) and @sparticuz/chromium (MIT, bundling Chromium under BSD-3-Clause and other licenses). They are installed only for tests and never shipped.
 - **Sounds and presets:** all instruments are synthesized in code. The presets are original. No samples are bundled.

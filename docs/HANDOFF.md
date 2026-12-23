@@ -12,6 +12,10 @@ Go 1.27.5 on Debian 13, with the repository's pinned headless Chromium and Pulse
 
 Additional CLI checks used an Am7 chord converted to an arpeggio, both new synths and a comp2/truepeak chain. Undoing both inserts restored the exact original mix. Codec support is still internal until item 6. A clean Ubuntu install and physical devices remain unverified.
 
+### Where audio runs
+
+Guided hum capture uses the microphone permission and audio input of the browser running the page. Mixer → Use live output opens the audio device on the machine running the project server. Selecting a Mixer capture device also selects an input on that server. Opening a remote server in a laptop browser does not route native monitoring to the laptop. For physical tests, build and serve locally on APV’s laptop, use headphones and start at low volume. Do not test physical monitoring on Homelab.
+
 ### Native transport checks
 
 The combined player passed the offline build, Go tests and CLI demo with only loopback up. All 12 offline demo WAVs were byte-identical to a396eb1. Native playback adds a vendored Go WebSocket dependency and a local miniaudio PulseAudio buffering patch. See THIRD_PARTY.md.
@@ -33,7 +37,7 @@ Decisions they made:
 - Test your own work, and install trustworthy software on your own machine to do it.
 - Commit under their identity with no AI co-author lines. No releases or tags unless they ask.
 
-They have not picked a licence. Without one the repo is not legally open source. Ask them; do not choose.
+APV chose [GPL-3.0-only](../LICENSE) for APV-owned Noise Machine code. Preserve the vendored licences and CC0 fixtures. The site still describes the former unlicensed state. Update it only with separate authorization for a Pages deployment.
 
 ## Why it is built this way
 
@@ -174,7 +178,7 @@ The trained Demucs and Open-Unmix models could not be downloaded in the build en
 | dr_mp3 | see its LICENSE | public domain or MIT-0 | `wip/export` `internal/codec/mp3dec` |
 | RNNoise | 0.1.1 (`6cbfd53`) | BSD | `wip/vocal` `internal/rnnoise` |
 
-LAME is LGPL. That is fine for an app whose source is public, and it needs its licence text kept.
+Before any binary distribution, follow the [packaging, source and LAME relinking checklist](DISTRIBUTION.md). Binary distribution has not been verified.
 
 ## Known problems
 

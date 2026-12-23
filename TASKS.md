@@ -2,7 +2,7 @@
 
 The ranked plan is in [docs/HANDOFF.md](docs/HANDOFF.md#what-is-left). This page keeps the smaller open items from before the studio build. Items 3, 4, 5, 6, 7, 9 and 10 are part of that plan. Phones, Firefox and Safari in item 2 are out of scope now: Linux only.
 
-1. **Choose a license.** The repo has none, so the code is not yet open source in the legal sense. This is the owner's call.
+1. **Review packaging before binary distribution.** APV chose GPL-3.0-only for APV-owned code. Follow the [distribution checklist](docs/DISTRIBUTION.md), including the LAME replacement test.
 2. **Test on real hardware and other browsers.** A real microphone (browser and `record --device`), a MIDI keyboard, Firefox, Safari, and Android and iOS phones were not available. Record what works and fix what doesn't.
 3. **Faster start of playback.** Play renders the whole song before sound starts (~0.9 s on the test machine, more for long songs). Render the first seconds first, or stream the render to the browser.
 4. **Faster edits on big projects.** One edit on a 20-track, 480-clip song takes 0.35–0.5 s in the UI: a full state refresh (~0.6 MB) and a full redraw. Send diffs to the UI and redraw only the changed tracks.
