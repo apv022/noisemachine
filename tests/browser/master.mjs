@@ -24,6 +24,18 @@ try {
     if (action === "Match reference") assert.match(await page.$eval("#master-report", el => el.textContent), /-16\.00 LUFS/);
     console.log(action, await page.evaluate(() => document.querySelector('#master-report')?.textContent));
   }
+  await click(page, '#v-export button', 'Meter history');
+  await page.waitForSelector('#meter-panel');
+  const times = await page.evaluate(() => {
+    const slider = document.querySelector('#meter-panel input');
+    const out = document.querySelector('#meter-panel output');
+    const first = out.textContent;
+    slider.value = slider.max;
+    slider.dispatchEvent(new Event('input'));
+    return [first, out.textContent];
+  });
+  assert.notEqual(...times);
+  assert.equal(await page.$$eval('#meter-panel canvas', els => els.length), 3);
   await view(page, 'mixer');
   const openChains = async () => {
     await click(page, '#v-mixer button', 'Effect chains');

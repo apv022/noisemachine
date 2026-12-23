@@ -229,7 +229,8 @@ function mastering(p) {
   return h('section.nm-card', { 'aria-label': 'Mastering' },
     h('h2', null, 'Mastering'),
     h('p.ui-hint', null, 'Balance adjusts direct output faders. Style adds three inserts. Auto adds a limiter. Match adds EQ and a limiter. Undo reverses each step.'),
-    h('div.nm-row', null, button('Analyze mix', () => act('master:analyze', 'master.analyze', {})),
+    h('div.nm-row', null, button('Meter history', () => act('master:meters', 'master.meters', {})),
+      button('Analyze mix', () => act('master:analyze', 'master.analyze', {})),
       button('Balance faders', () => act('mix:auto', 'mix.auto', {})), style,
       button('Add style', () => act('master:chain', 'master.chain', { style: style.value })), target,
       button('Auto master', () => act('master:auto', 'master.auto', { target: target.value }))),
@@ -237,9 +238,55 @@ function mastering(p) {
       button('Analyze reference', () => act('master:reference', 'master.reference', { asset: ref.value })),
       button('Match reference', () => act('master:match', 'master.match', { asset: ref.value }))) :
       h('p.ui-hint', null, 'Import audio in Library to match a reference.'),
-    s ? h('div#master-report', { role: 'status' },
+    result?.frames ? meterPanel(result) : s ? h('div#master-report', { role: 'status' },
       h('strong', null, lastMaster.label + ' · ' + dbs(s.lufsIntegrated) + ' LUFS · ' + dbs(s.truePeakDbfs) + ' dBTP'),
       h('p', null, 'Momentary max ' + dbs(s.lufsMomentaryMax) + ' LUFS · Short-term max ' + dbs(s.lufsShortTermMax) +
         ' LUFS · Range ' + dbs(s.loudnessRange) + ' LU · Correlation ' + dbs(result.correlation)),
       result.findings.map(x => h('p', null, x))) : result ? h('p', null, 'Style added. Edit the inserts in Mixer.') : null);
+}
+
+function meterPanel(data) {
+  if (!data) return null;
+  const { frames, rate, summary } = data;
+  const plot = (label, width, height) => h('canvas', { width, height, role: 'img', 'aria-label': label, style: { maxWidth: '100%', height: 'auto' } });
+  const history = plot('Spectrogram over song time', 640, 160);
+  const spectrum = plot('Spectrum of selected instant', 416, 160);
+  const scope = plot('Stereo vectorscope', 160, 160);
+  const label = h('output');
+  const slider = h('input', { type: 'range', 'aria-label': 'Meter time', min: 0, max: frames.length - 1, step: 1, value: 0, style: { width: '100%' } });
+  function clearPlot(canvas) {
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#101b27';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    return ctx;
+  }
+  const ctx = clearPlot(history);
+  const level = db => Math.min(1, Math.max(0, (db + 90) / 90));
+  frames.forEach((f, i) => f.spectrum.forEach((db, j) => {
+    const a = level(db);
+    ctx.fillStyle = 'hsl(' + (210 - 170 * a) + ' 85% ' + (7 + 65 * a) + '%)';
+    ctx.fillRect(i * 640 / frames.length, 160 - (j + 1) * 2.5, Math.ceil(640 / frames.length), 3);
+  }));
+  function draw() {
+    const f = frames[+slider.value];
+    label.textContent = dbs(f.seconds) + ' s · Momentary ' + dbs(f.momentary) + ' LUFS · Short-term ' + dbs(f.shortTerm) +
+      ' LUFS · K-14 ' + dbs(f.k14) + ' dB · ' + dbs(f.vu) + ' VU · Correlation ' + dbs(f.correlation);
+    const bars = clearPlot(spectrum);
+    bars.fillStyle = '#73dec6';
+    f.spectrum.forEach((db, i) => bars.fillRect(i * 6.5, 160, 5, -160 * level(db)));
+    const xy = clearPlot(scope);
+    xy.fillStyle = '#456076';
+    xy.fillRect(80, 0, 1, 160);
+    xy.fillRect(0, 80, 160, 1);
+    xy.fillStyle = '#ffcc73';
+    for (const [l, r] of f.scope) xy.fillRect(79 + (l - r) * 40, 79 - (l + r) * 40, 3, 3);
+  }
+  slider.oninput = draw;
+  draw();
+  return h('div#meter-panel', null,
+    h('p', null, 'Integrated ' + dbs(summary.integrated) + ' LUFS · Range ' + dbs(summary.range) + ' LU · True peak ' + dbs(summary.truePeak) + ' dBTP'),
+    h('p.ui-hint', null, 'Spectrogram · time runs left to right, bass at the bottom. Move the slider to inspect an instant.'),
+    history, slider, label,
+    h('p.ui-hint', null, 'Spectrum · ' + Math.round(rate / 2048) + ' Hz to ' + rate / 2000 + ' kHz, −90 to 0 dBFS. Stereo scope · vertical means mono.'),
+    h('div.nm-row', null, spectrum, scope));
 }

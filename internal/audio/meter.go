@@ -344,3 +344,28 @@ func (t *TruePeak) Peak() float64 {
 	q.Write(z)
 	return float64(q.peak)
 }
+
+// ReserveFrames preallocates the 100 ms history for a bounded audio stream.
+func (m *LoudnessMeter) ReserveFrames(frames int) {
+	if cap(m.sub) < frames/m.hop+1 {
+		history := make([]float64, len(m.sub), frames/m.hop+1)
+		copy(history, m.sub)
+		m.sub = history
+	}
+}
+
+// Recent returns momentary and short-term loudness at the last complete hop.
+func (m *LoudnessMeter) Recent() (float64, float64) {
+	recent := func(n int) float64 {
+		n = min(n, len(m.sub))
+		if n == 0 {
+			return -160
+		}
+		var sum float64
+		for _, p := range m.sub[len(m.sub)-n:] {
+			sum += p
+		}
+		return max(-160, lufs(sum/float64(n)))
+	}
+	return recent(4), recent(30)
+}
