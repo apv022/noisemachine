@@ -28,6 +28,10 @@ Columns:
 | `automation.set` | `automation:draw` | — | — | — |
 | `batch` | `guide:beat` | — | `guide:beat` | yes |
 | `catalog.list` | `app:catalog` | — | `app:catalog` | — |
+| `chain.apply` | `chains:apply` | — | — | — |
+| `chain.list` | `chains:list` | — | — | — |
+| `chain.remove` | `chains:remove` | — | — | — |
+| `chain.save` | `chains:save` | — | — | — |
 | `chord.add` | CLI/API only | — | — | — |
 | `chord.generate` | CLI/API only | — | — | — |
 | `chord.list` | CLI/API only | — | — | — |
@@ -188,6 +192,6 @@ Columns:
 | `zone.remove` | `sampler:zone-remove` | yes: remove sampler zone | `sampler:zone-remove` | — |
 | `zone.set` | `sampler:zone-edit` | yes: sampler zone gain −4 dB | `sampler:zone-edit` | — |
 
-**Totals:** 174 commands; 119 have UI controls; 78 were run through the UI in a browser test; 50 were checked UI-vs-CLI operation by operation; 28 ran in demo B; 63 were exercised both in the browser and from the CLI.
+**Totals:** 178 commands; 123 have UI controls; 78 were run through the UI in a browser test; 50 were checked UI-vs-CLI operation by operation; 28 ran in demo B; 63 were exercised both in the browser and from the CLI.
 
-**UI controls not yet driven by a browser test:** `asset.analyze`, `asset.remove`, `audio.close`, `audio.set`, `automation.set`, `clip.comp`, `device.list`, `job.cancel`, `live.note`, `master.analyze`, `master.auto`, `master.chain`, `master.match`, `master.reference`, `mix.auto`, `playback.clients`, `record.capture`, `record.measure-latency`, `recording.keep`, `render.ab`, `tags.clear`, `tags.cover`, `tags.get`, `tags.set`, `take.select`, `transport.play`, `transport.record`, `transport.seek`, `transport.stop`, `vocal.align`, `vocal.chain`, `vocal.curve`, `vocal.detect`, `vocal.double`, `vocal.edit`, `vocal.harmony`, `vocal.merge`, `vocal.reset`, `vocal.snap`, `vocal.split`, `warp.set`.
+**UI controls not yet driven by a browser test:** `asset.analyze`, `asset.remove`, `audio.close`, `audio.set`, `automation.set`, `chain.apply`, `chain.list`, `chain.remove`, `chain.save`, `clip.comp`, `device.list`, `job.cancel`, `live.note`, `master.analyze`, `master.auto`, `master.chain`, `master.match`, `master.reference`, `mix.auto`, `playback.clients`, `record.capture`, `record.measure-latency`, `recording.keep`, `render.ab`, `tags.clear`, `tags.cover`, `tags.get`, `tags.set`, `take.select`, `transport.play`, `transport.record`, `transport.seek`, `transport.stop`, `vocal.align`, `vocal.chain`, `vocal.curve`, `vocal.detect`, `vocal.double`, `vocal.edit`, `vocal.harmony`, `vocal.merge`, `vocal.reset`, `vocal.snap`, `vocal.split`, `warp.set`.

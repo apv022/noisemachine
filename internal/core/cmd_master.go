@@ -4,6 +4,7 @@ import (
 	"math"
 
 	"github.com/apv022/noisemachine/internal/audio"
+	"github.com/apv022/noisemachine/internal/catalog"
 	"github.com/apv022/noisemachine/internal/model"
 	"github.com/apv022/noisemachine/internal/render"
 )
@@ -136,26 +137,11 @@ func masterTo(c *Ctx, target float64) (any, error) {
 
 func init() {
 	Register(&Command{Name: "master.chain", Summary: "Append editable master EQ, compression and limiting", Mutates: true, UI: []string{"master:chain"}, Params: []Param{req(pEnum("style", "Chain style", "warm", "open", "punch"))}, Run: func(c *Ctx) (any, error) {
-		low, high, ratio, attack := 0., 0., 1.5, 20.
-		switch c.Args.String("style") {
-		case "warm":
-			low, high = 1.5, -.6
-		case "open":
-			low, high = -.5, 1.5
-		case "punch":
-			ratio, attack = 2.5, 35
+		ch, ok := catalog.GetChain("master-" + c.Args.String("style"))
+		if !ok {
+			return nil, Errf("invalid", "unknown master style")
 		}
-		t := c.P.Master
-		if _, err := appendProcessor(c, t, "eq", map[string]float64{"lowGain": low, "highGain": high}); err != nil {
-			return nil, err
-		}
-		if _, err := appendProcessor(c, t, "comp2", map[string]float64{"ratio": ratio, "attack": attack, "threshold": -16}); err != nil {
-			return nil, err
-		}
-		if _, err := appendProcessor(c, t, "truepeak", map[string]float64{"ceiling": -1.2}); err != nil {
-			return nil, err
-		}
-		return t.Inserts[len(t.Inserts)-3:], nil
+		return appendChain(c, c.P.Master, ch)
 	}})
 	ref := req(pID("asset", "Imported reference audio"))
 	Register(&Command{Name: "master.reference", Summary: "Measure an imported reference", UI: []string{"master:reference"}, Params: []Param{ref}, Run: func(c *Ctx) (any, error) {

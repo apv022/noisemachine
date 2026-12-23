@@ -400,3 +400,5 @@ noisemachine -C "$song" render export --name mastered
 ```
 
 The streaming target is −14 LUFS, podcast −16, CD −10, loud −9 and club −8. The CLI accepts custom `--lufs` and `--ceiling`. A failed target leaves the project unchanged. To match another recording, import it in Library and select it under Mastering. Match uses bass and treble shelves bounded to ±4 dB and targets the reference loudness. Balance uses RMS and peak readings for audible channels routed directly to master. It skips locked, grouped or gain-automated channels. Check the result by ear.
+
+**Mixer → Effect chains** appends editable inserts, including built-in drum, bass, bus, vocal and master chains. Save takes a project-local copy of all inserts on the selected channel. Removing a saved chain keeps applied copies. Faders and automation are separate. The CLI commands are `chain list`, `chain apply --track t1 --name drum-punch`, `chain save --track t1 --name Custom` and `chain remove --name Custom`.

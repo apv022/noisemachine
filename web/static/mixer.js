@@ -93,6 +93,7 @@ export function renderMixer(pane) {
     h('div.nm-toolbar', { role: 'toolbar' },
       h('button.ui-button', { 'data-size': 'sm', onclick: async () => { const r = await run(() => act('tracks:add', 'track.add', { kind: 'bus', name: 'Bus ' + (buses.length + 1) })); if (r) select('track', r.result.id, r.result.id); } }, '+ Effect bus'),
       p.tracks.some(t => t.kind === 'instrument' && t.armed) ? midiControl(renderView) : null,
+      h('button.ui-button', { 'data-size': 'sm', onclick: chainDialog }, 'Effect chains'),
       inputSelector(),
       h('button.ui-button', { id: 'live-record', 'data-size': 'sm', onclick: recordArmed }),
       h('button.ui-button', { id: 'live-output', 'data-size': 'sm', onclick: toggleOutput }),
@@ -163,4 +164,32 @@ export function tickMeters(audio) {
     el.lastChild.style.bottom = (pk.v * 100).toFixed(1) + '%';
     el.setAttribute('aria-valuenow', db.toFixed(0));
   }
+}
+
+async function chainDialog() {
+  let choices;
+  try { choices = (await query('chains:list', 'chain.list')).result; }
+  catch (e) { toast(e.message, 'warn'); return; }
+  const track = h('select.ui-select', { name: 'track' }, [...S.p.tracks, S.p.master].map(t =>
+    h('option', { value: t.id }, t.name || t.id)));
+  const name = h('input.ui-input', { name: 'name', placeholder: 'New chain name' });
+  const remove = h('button.ui-button', { disabled: true, onclick: () =>
+    submit(() => act('chains:remove', 'chain.remove', { name: chain.value })) }, 'Remove saved chain');
+  const chain = h('select.ui-select', { name: 'chain', onchange: () => {
+    remove.disabled = !choices.find(x => x.name === chain.value)?.user;
+  } }, choices.map(c => h('option', { value: c.name }, c.use + ' · ' + c.label + ' (' + c.count + ')')));
+  const dlg = h('dialog#chains.ui-dialog', { 'aria-label': 'Effect chains' },
+    h('h2', null, 'Effect chains'),
+    h('label.nm-field', null, 'Track', track),
+    h('label.nm-field', null, 'Chain', chain),
+    h('div.nm-row', null, h('button.ui-button', { onclick: () =>
+      submit(() => act('chains:apply', 'chain.apply', { track: track.value, name: chain.value })) }, 'Append chain'), remove),
+    h('label.nm-field', null, 'Save all inserts on this track', name),
+    h('div.nm-row', null, h('button.ui-button', { onclick: () =>
+      submit(() => act('chains:save', 'chain.save', { track: track.value, name: name.value })) }, 'Save chain'),
+    h('button.ui-button', { onclick: () => dlg.close() }, 'Close')));
+  function submit(fn) { dlg.close(); run(fn); }
+  dlg.onclose = () => dlg.remove();
+  document.body.append(dlg);
+  dlg.showModal();
 }

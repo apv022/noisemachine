@@ -55,9 +55,9 @@ Merged into master. The saved state below describes the branch at handoff.
 
 **Stopped** while adjusting `dyn_comp.go` and `dyn_colour.go`. The saved edit builds and passes.
 
-**Integrated.** Export → Mastering and master.analyze/chain/auto/reference/match, mix.auto. Rendered loudness statistics, correlation, DC and findings, three editable chains, five delivery targets, bounded reference shelves and gain balancing for direct faders. Both demo projects measured −14.0 LUFS and −4.6 dB true peak in FFmpeg after automatic mastering.
+**Integrated.** Mixer → Effect chains with chain.apply/list/save/remove, 14 vocal chains and six drum, bass, bus and master chains. Export → Mastering and master.analyze/chain/auto/reference/match, mix.auto. Rendered loudness statistics, correlation, DC and findings, three editable chains, five delivery targets, bounded reference shelves and gain balancing for direct faders. Both demo projects measured −14.0 LUFS and −4.6 dB true peak in FFmpeg after automatic mastering.
 
-**Missing.** Tests of time behaviour: attack, release, hold, gate hysteresis, multiband sum, limiter ceiling on real material. Effect presets. `fx.response` for drawing EQ curves. `internal/meter` for the screens: momentary, short-term, integrated, range, true peak, K-meter, VU, correlation, vectorscope, spectrum, spectrogram, no allocation while writing. Build it on the meter from `wip/export`. `chain.apply/list/save/remove`. Register chains for master, drums, bass and buses.
+**Missing.** Tests of time behaviour: attack, release, hold, gate hysteresis, multiband sum, limiter ceiling on real material. Effect presets. `fx.response` for drawing EQ curves. `internal/meter` for the screens: momentary, short-term, integrated, range, true peak, K-meter, VU, correlation, vectorscope, spectrum, spectrogram, no allocation while writing. Build it on the meter from `wip/export`. Full channel strip presets remain.
 
 ## wip/space: reverb, delay, modulation, creative, guitar
 

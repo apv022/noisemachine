@@ -10,7 +10,7 @@
 | Polarity, input trim, stereo pan modes per channel | Ardour | partial | works in the engine, no command or screen; no pan modes |
 | Pre-fader and post-fader sends | Ardour | have |  |
 | Mixer scenes and snapshots | Ardour | left |  |
-| Channel strip presets and effect chain presets | Ardour | partial | 14 vocal presets, no user chain management |
+| Channel strip presets and effect chain presets | Ardour | partial | Mixer saves and applies effect chains, no full channel strip recall |
 | Automation of any parameter, linear and step | Ardour, LMMS | have |  |
 | Curved automation, tempo-synced LFO automation | LMMS, Zrythm | partial | curves work in the engine, no command or LFO shapes |
 | Automation touch, latch, write | Ardour | left | half written on wip/live |

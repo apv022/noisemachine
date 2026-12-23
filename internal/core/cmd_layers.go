@@ -114,6 +114,10 @@ func applyVocalChain(c *Ctx) (any, error) {
 	if !ok || chain.Use != "vocal" || t.Kind != "audio" {
 		return nil, Errf("invalid", "choose a vocal chain and audio track")
 	}
+	return appendChain(c, t, chain)
+}
+
+func appendChain(c *Ctx, t *model.Track, chain *catalog.Chain) (any, error) {
 	if len(t.Inserts)+len(chain.Steps) > model.MaxInserts {
 		return nil, Errf("invalid", "not enough insert slots")
 	}

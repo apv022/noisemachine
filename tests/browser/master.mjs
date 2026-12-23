@@ -24,11 +24,31 @@ try {
     if (action === "Match reference") assert.match(await page.$eval("#master-report", el => el.textContent), /-16\.00 LUFS/);
     console.log(action, await page.evaluate(() => document.querySelector('#master-report')?.textContent));
   }
+  await view(page, 'mixer');
+  const openChains = async () => {
+    await click(page, '#v-mixer button', 'Effect chains');
+    await page.waitForSelector('#chains[open]');
+  };
+  await openChains();
+  await page.select('#chains [name=track]', 'master');
+  await page.type('#chains [name=name]', 'My stack');
+  await click(page, '#chains button', 'Save chain');
+  await page.waitForFunction(() => window.nm.S.p.userPresets.some(x => x.name === 'My stack'));
+  await openChains();
+  await page.select('#chains [name=chain]', 'My stack');
+  await click(page, '#chains button', 'Append chain');
+  await page.waitForFunction(() => window.nm.S.p.tracks[0].inserts.length === 6);
+  await openChains();
+  await page.select('#chains [name=chain]', 'My stack');
+  await click(page, '#chains button', 'Remove saved chain');
+  await page.waitForFunction(() => window.nm.S.p.userPresets.length === 0);
   assert.deepEqual(errors, []);
 } finally {
   await b.close();
   await srv.stop();
 }
+await cmd('undo'); // remove
+await cmd('undo'); // append
 const result = await cmd('master', 'analyze');
 assert.ok(Math.abs(result.result.stats.lufsIntegrated + 14) <= .3);
 assert.ok(result.result.stats.truePeakDbfs <= -1);
