@@ -36,6 +36,6 @@
 | Arpeggiator | LMMS, Surge XT | have |  |
 | Chord, scale, note echo, velocity and randomise MIDI effects | LMMS, Ardour | have |  |
 | Microtuning (Scala .scl/.kbm) | Surge XT, LMMS | partial | Library and tuning.set import ascending .scl with a reference note and Hz. No .kbm. Only TuningUser instruments respond |
-| Preset browser with tags and search | Surge XT | partial | 200 new voice presets plus 12 FM patches and existing presets, no tag search |
+| Preset browser with tags and search | Surge XT | partial | 239 factory patches with optional measured level matching, no tag search |
 | MPE | Surge XT | out | needs an MPE controller to test |
 | LV2, VST or CLAP plugin hosting | Ardour, LMMS, Carla | out | the effects are built in by choice |

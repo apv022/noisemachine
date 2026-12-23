@@ -35,6 +35,7 @@ try {
     await step(page, name, () => page.select(preset, name));
     assert.equal((await state(page)).tracks[0].instrument.preset, name);
   }
+  await page.evaluate(() => [...document.querySelectorAll("#inspector label")].find(x => x.textContent.includes("Match preset levels")).querySelector("input").click());
   for (const type of ['organ','epiano','pluck','bell','strings','brass','choir','chip','sub808','mallet']) {
     await step(page, type, () => page.select('select[aria-label="Instrument type"]', type));
     const name = type + '/silver-trail';
@@ -45,6 +46,7 @@ try {
   await step(page, 'drums', () => page.select('select[aria-label="Instrument type"]', 'drumkit2'));
   await page.waitForSelector(preset + ' option[value="drumkit2/trap"]');
   await step(page, 'trap', () => page.select(preset, 'drumkit2/trap'));
+  assert.ok(Math.abs((await state(page)).tracks[0].instrument.presetTrim + 9.89) < 0.02);
   await page.click('#drum-outputs summary');
   await step(page, 'kick bus', () => page.select('#drum-outputs [aria-label="kick output"]', 't2'));
   assert.equal((await state(page)).tracks[0].outputs.kick, 't2');

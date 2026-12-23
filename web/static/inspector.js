@@ -145,10 +145,11 @@ function trackPanel(t, focusFx) {
   return wrap;
 }
 
+let matchLevel = false;
 function instrumentPanel(t) {
   const inst = t.instrument;
   const def = S.catalog.instruments.find(i => i.type === inst.type);
-  const presetSel = h('select.ui-select', { 'aria-label': 'Preset', onchange: e => { if (e.target.value) run(() => act('instrument:preset', 'instrument.set', { track: t.id, preset: e.target.value })); } },
+  const presetSel = h('select.ui-select', { 'aria-label': 'Preset', onchange: e => { if (e.target.value) run(() => act('instrument:preset', 'instrument.set', { track: t.id, preset: e.target.value, matchLevel: matchLevel && !e.target.value.startsWith("user/") })); } },
     h('option', { value: '' }, inst.preset ? inst.preset : '(custom)'));
   presets(inst.type).then(list => {
     for (const p of list) presetSel.append(h('option', { value: p.name, selected: p.name === inst.preset }, `${p.label || p.name}${p.source === 'user' ? ' (yours)' : ''}`));
@@ -158,7 +159,10 @@ function instrumentPanel(t) {
     h('div.nm-row', null,
       h('select.ui-select', { 'aria-label': 'Instrument type', onchange: e => run(() => act('instrument:type', 'instrument.set', { track: t.id, type: e.target.value })) },
         S.catalog.instruments.map(i => h('option', { value: i.type, selected: i.type === inst.type }, i.label))),
-      presetSel),
+      presetSel,
+      h('label.nm-inline', { title: 'Applies to the next built-in preset. Sampler levels depend on the loaded audio.' },
+        h('input', { type: 'checkbox', checked: matchLevel, onchange: e => { matchLevel = e.target.checked; } }), 'Match preset levels'),
+      inst.presetTrim ? h('span.ui-hint', null, inst.presetTrim.toFixed(2) + ' dB before inserts') : null),
     def ? h('p.ui-hint', null, def.desc) : null,
     def ? paramGroup(def.params, inst.params || {}, (name, value) => run(() => act('instrument:knob', 'instrument.param', { track: t.id, param: name, value })), 'i' + t.id) : null,
     h('div.nm-row', null,

@@ -221,6 +221,9 @@ func newStream(ctx context.Context, p *model.Project, load AssetLoader, opt Opti
 	for i, t := range p.AllTracks() {
 		st := &trackState{t: t, isBus: t.Kind == "bus" || t.Kind == "master", gain: t.Gain, pan: t.Pan, order: i,
 			trim: float32(dsp.DBToGain(t.Trim)), width: 1, sounding: map[int]bool{}}
+		if t.Instrument != nil && t.Instrument.PresetTrim != 0 {
+			st.trim *= float32(dsp.DBToGain(t.Instrument.PresetTrim))
+		}
 		if t.Polarity {
 			st.trim = -st.trim
 		}
@@ -430,6 +433,9 @@ func (s *Stream) buildSource(ctx context.Context, st, old *trackState, getAsset 
 	inst, err := dsp.NewInstrument(in.Type, s.fs, seed, zones)
 	if err != nil {
 		return err
+	}
+	if sampler, ok := inst.(*dsp.Sampler); ok {
+		sampler.ReverseFromEnd = in.ReverseFromEnd
 	}
 	st.inst = inst
 	st.lv.tuning = s.p.Tuning

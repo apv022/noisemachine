@@ -54,7 +54,7 @@ func init() {
 }
 func sampleTrack(p *model.Project, name string, zones []*model.Zone) *model.Track {
 	k, _ := catalog.Instrument("sampler")
-	in := &model.Instrument{Type: "sampler", Preset: "sampler/basic", Params: k.Defaults(), Zones: zones}
+	in := &model.Instrument{Type: "sampler", ReverseFromEnd: true, Preset: "sampler/basic", Params: k.Defaults(), Zones: zones}
 	for _, z := range zones {
 		z.ID = p.NewID("z")
 		if z.LoopEnd > 0 {

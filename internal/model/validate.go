@@ -386,6 +386,9 @@ func (p *Project) Validate() error {
 
 func validateInstrument(t *Track, assets map[string]bool, bad func(string, ...any), seen func(string, string)) {
 	in := t.Instrument
+	if !inRange(in.PresetTrim, -48, 24) {
+		bad("invalid preset gain on %s", t.ID)
+	}
 	k, ok := catalog.Instrument(in.Type)
 	if !ok {
 		bad("track %s has unknown instrument type %q", t.ID, in.Type)

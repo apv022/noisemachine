@@ -115,6 +115,9 @@ type Track struct {
 
 // Instrument is the sound source of an instrument track.
 type Instrument struct {
+	PresetTrim     float64 `json:"presetTrim,omitempty"`
+	ReverseFromEnd bool    `json:"reverseFromEnd,omitempty"` // old samplers stopped before their first reverse sample
+
 	Type   string             `json:"type"`
 	Preset string             `json:"preset"`
 	Params map[string]float64 `json:"params"`

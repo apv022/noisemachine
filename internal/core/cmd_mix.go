@@ -15,7 +15,7 @@ func init() {
 	}
 	Register(&Command{Name: "track.add", Summary: "Add a track", Mutates: true, UI: []string{"tracks:add"},
 		Params: []Param{def(pEnum("kind", "Track kind", "instrument", "audio", "bus"), "instrument"),
-			pEnum("instrument", "Instrument for instrument tracks", instTypes...), pStr("preset", "Preset name (see preset.list)"),
+			pEnum("instrument", "Instrument for instrument tracks", instTypes...), pStr("preset", "Preset name (see preset.list)"), pBool("matchLevel", "Use built-in reference loudness trim"),
 			pStr("name", "Track name"), pStr("output", "Output bus id or master"), pStr("color", "#rrggbb"),
 			pInt("index", "Position in the track list", 0, 127)},
 		Returns: "the new track",
@@ -37,6 +37,13 @@ func init() {
 				}
 				t.Instrument = &model.Instrument{Type: typ, Preset: preset, Params: params}
 				applyInstrumentData(c.P, t.Instrument)
+				if c.Args.Bool("matchLevel") {
+					trim, ok := catalog.PresetTrim(preset)
+					if !ok {
+						return nil, Errf("invalid", "no reference for %s", preset)
+					}
+					t.Instrument.PresetTrim = trim
+				}
 				t.Name = strings.Title(typ)
 			case "audio":
 				t.Name = "Audio"
@@ -200,7 +207,7 @@ func init() {
 		}})
 
 	Register(&Command{Name: "instrument.set", Summary: "Swap a track's instrument or load a preset", Mutates: true, UI: []string{"instrument:type", "instrument:preset"},
-		Params: []Param{req(pID("track", "Instrument track id")), pEnum("type", "Instrument type", instTypes...), pStr("preset", "Preset name")},
+		Params: []Param{req(pID("track", "Instrument track id")), pEnum("type", "Instrument type", instTypes...), pStr("preset", "Preset name"), pBool("matchLevel", "Use built-in reference loudness trim")},
 		Run: func(c *Ctx) (any, error) {
 			t, err := track(c, "track")
 			if err != nil {
@@ -226,6 +233,13 @@ func init() {
 			}
 			t.Instrument = &model.Instrument{Type: typ, Preset: preset, Params: params, Zones: zones}
 			applyInstrumentData(c.P, t.Instrument)
+			if c.Args.Bool("matchLevel") {
+				trim, ok := catalog.PresetTrim(preset)
+				if !ok {
+					return nil, Errf("invalid", "no reference for %s", preset)
+				}
+				t.Instrument.PresetTrim = trim
+			}
 			// drop automation for params the new instrument lacks
 			var keep []*model.Lane
 			for _, l := range t.Automation {
@@ -856,6 +870,9 @@ func cloneTrack(p *model.Project, t *model.Track) *model.Track {
 }
 
 func applyInstrumentData(p *model.Project, in *model.Instrument) {
+	if in.Type == "sampler" {
+		in.ReverseFromEnd = true
+	}
 	preset, ok := catalog.GetPreset(in.Preset)
 	if !ok || preset.Kind != in.Type {
 		return

@@ -28,9 +28,10 @@ type SampleZone struct {
 
 // Sampler plays zones with envelopes, filter, reverse, loop and granular mode.
 type Sampler struct {
-	steps        [128]uint64
-	held         map[int]heldSample
-	releaseZones bool
+	ReverseFromEnd bool // include final frame on new reverse instruments
+	steps          [128]uint64
+	held           map[int]heldSample
+	releaseZones   bool
 
 	fs     float64
 	p      Params
@@ -281,7 +282,7 @@ func (s *Sampler) Process(l, r []float32) {
 				if loop && cross > 0 && !v.released && v.inc > 0 && v.pos >= float64(z.LoopEnd) {
 					v.pos = float64(z.LoopStart+cross) + math.Mod(v.pos-float64(z.LoopEnd), float64(z.LoopEnd-z.LoopStart-cross))
 				}
-				if v.pos < float64(z.Start) || v.pos >= float64(end-1) {
+				if v.pos < float64(z.Start) || v.pos >= float64(end-1) && !(s.ReverseFromEnd && v.inc < 0 && v.pos < float64(end)) {
 					if loop && z.LoopEnd > z.LoopStart && !v.released {
 						if v.inc > 0 {
 							v.pos = float64(z.LoopStart)
