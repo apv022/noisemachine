@@ -198,6 +198,7 @@ export function renderLibrary(pane) {
       } })),
       h('button.ui-button', { onclick: () => run(() => act('library:equal', 'tuning.set', { reset: true })) }, 'Reset tuning')),
     h('section.nm-card', null, h('h2', null, 'Presets you saved'),
+      h('label.ui-button', null, 'Import amp model…', h('input.ui-visually-hidden', { type: 'file', accept: '.nam', onchange: e => e.target.files[0] && run(() => upload('library:nam', 'nam', e.target.files[0], e.target.files[0].name), 'Stored model. Select it in an Amp model insert.') })),
       h('label.ui-button', null, 'Import sample bank…', h('input.ui-visually-hidden', { type: 'file', accept: '.zip,.h2drumkit,.sf2', onchange: e => e.target.files[0] && run(() => upload('library:bank', 'bank', e.target.files[0], e.target.files[0].name), 'Imported sampler regions') })),
       h('p.ui-hint', null, 'ZIP with one SFZ and samples, Hydrogen kit, or first SF2 instrument. Effects and modulation are omitted. Keep original licences.'),
       h('label.ui-button', null, 'Import FM bank…', h('input.ui-visually-hidden', { type: 'file', accept: '.syx', onchange: e => e.target.files[0] && run(() => upload('library:fm', 'fm', e.target.files[0], e.target.files[0].name), 'Imported FM presets') })),

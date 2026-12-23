@@ -38,6 +38,14 @@ try {
   await page.waitForFunction(() => [...document.querySelectorAll('button')].some(x => x.textContent === 'Tune meter'));
   await page.evaluate(() => [...document.querySelectorAll('button')].find(x => x.textContent === 'Tune meter').click());
   await page.waitForFunction(() => document.body.textContent.includes('A4 · 440.'));
+  fs.writeFileSync(dir + '/input.nam', JSON.stringify({ architecture: 'Linear', config: { receptive_field: 1 }, weights: [0.25] }));
+  const model = await page.waitForSelector('[accept=".nam"]');
+  await step(page, 'import model', () => model.uploadFile(dir + '/input.nam'));
+  await view(page, 'arrange');
+  await selectInspector(page, 'track', 't4');
+  await step(page, 'model effect', () => page.select('#inspector [aria-label="Add effect"]', 'nam'));
+  await step(page, 'model slot', () => page.select('#inspector [aria-label="Effect asset model"]', 'a2'));
+  assert.equal((await state(page)).tracks[3].inserts[0].assets.model, 'a2');
   assert.deepEqual(errors, []);
 } finally {
   await b.close();

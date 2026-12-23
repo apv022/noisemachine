@@ -26,6 +26,8 @@ Item 10. Rhythmic inserts and lo-fi effects use the standard fx.add path. TestRh
 
 Item 10. Amp and pedals includes four amp and cabinet chains, oversampled drive, manual and envelope wah. Inspector supports impulse and key inputs. Library Tune meter (asset.tuner) reads a recorded sustained note, not live hardware.
 
+Library imports .nam files. Use an Amp model insert and select its model slot. Only mono Linear and LSTM at matching rates are supported. Run tests/browser/creative.mjs and TestAmpModels. Reference parity remains open.
+
 The binary now links the vendored LAME encoder. Review docs/DISTRIBUTION.md before any distribution. Grow the screens in parallel with the live work. The original merge list put live last, but the ranked list requires the player before the recording work. The original branch inventory and merge instructions below describe the December 22 starting point. See the feature matrix for current availability.
 
 

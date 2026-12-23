@@ -79,7 +79,9 @@ Merged into master. The saved state below describes the branch at handoff.
 
 **Integrated.** autowah, wah, cabinet, overdrive, distortion, fuzz, booster, octavefuzz. Amp and pedals includes four amp and cabinet chains, oversampled drive, manual and envelope wah. Inspector supports impulse and key inputs. Library Tune meter (asset.tuner) reads a recorded sustained note, not live hardware.
 
-**Missing.** `talkbox`, spectral freeze and blur, `nam` (Neural Amp Modeler files: WaveNet, LSTM, ConvNet and Linear in Go, checked against the MIT reference code). Effect presets, about 80.
+**Amp files.** Import .nam using file.import or Library, add nam and select the model via fx.asset. Mono Linear up to 4096 taps and LSTM up to four layers of 32 units. One independent state per channel. Native sample rate only. Synthetic fixtures verify coefficients, state and channel independence. Weight layouts follow [Linear](https://github.com/sdatkinson/NeuralAmpModelerCore/blob/main/NAM/linear.cpp) and [LSTM](https://github.com/sdatkinson/NeuralAmpModelerCore/blob/main/NAM/lstm.cpp). Reference output parity, calibration metadata, WaveNet and ConvNet remain unverified or unsupported.
+
+**Missing.** `talkbox`, spectral freeze and blur, additional NAM architectures and reference checks. Effect presets, about 80.
 
 ## wip/vocal: voice, repair, stretch, stems, analysis
 

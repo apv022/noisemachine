@@ -330,12 +330,14 @@ func (sv *Server) handleUpload(w http.ResponseWriter, r *http.Request) {
 		limit, ext = 16<<20, ".mid"
 	} else if kind == "cover" {
 		limit, ext = 4<<20, ".png"
+	} else if kind == "nam" {
+		limit, ext = 4<<20, ".nam"
 	} else if kind == "bank" {
 		limit, ext = 128<<20, ".zip"
 	} else if kind == "fm" {
 		limit, ext = 65536, ".syx"
 	} else if kind != "" && kind != "wav" {
-		apiErr(w, 400, "invalid", "kind must be wav, midi, bank, fm or cover", "")
+		apiErr(w, 400, "invalid", "kind must be wav, midi, nam, bank, fm or cover", "")
 		return
 	}
 	dir := filepath.Join(sv.S.Dir, ".nm", "uploads")
@@ -366,6 +368,9 @@ func (sv *Server) handleUpload(w http.ResponseWriter, r *http.Request) {
 		cmd = "midi.import"
 	} else if kind == "cover" {
 		cmd = "tags.cover"
+	} else if kind == "nam" {
+		cmd = "file.import"
+		args["name"] = q.Get("name")
 	} else if kind == "bank" {
 		cmd = "sampler.import"
 	} else if kind == "fm" {

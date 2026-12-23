@@ -47,7 +47,7 @@
 | Guitar amps: clean, crunch, lead, bass, with tone stacks | Guitarix | have | amp and four built-in chains |
 | Cabinet simulation and impulse loading | Guitarix | have | filters or project impulse response |
 | Pedals: overdrive, distortion, fuzz, booster, compressor, wah | Guitarix | have | oversampled drives, existing compressor, wah and autowah |
-| Neural Amp Modeler files (.nam) | NeuralAmpModeler | left |  |
+| Neural Amp Modeler files (.nam) | NeuralAmpModeler | partial | Linear and LSTM mono at project rate. No WaveNet or ConvNet |
 | Stereo width, mono, polarity | all | have |  |
 | Haas, mid/side tool, bass mono, stereo enhancer | LSP, LMMS | have |  |
 | Crossover and parallel chains | LSP | left |  |

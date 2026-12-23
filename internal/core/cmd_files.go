@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/apv022/noisemachine/internal/catalog"
+	"github.com/apv022/noisemachine/internal/dsp"
 	"github.com/apv022/noisemachine/internal/model"
 	"github.com/apv022/noisemachine/internal/store"
 )
@@ -34,6 +35,15 @@ func setSlot(c *Ctx, k *catalog.Kind, refs *map[string]string) error {
 	}
 	if c.P.Asset(id) == nil {
 		return Errf("not_found", "no asset %q", id).WithParam("asset")
+	}
+	if k.Type == "nam" {
+		data, err := c.Store().LoadBlob(c.P, id)
+		if err != nil {
+			return Errf("invalid", "%v", err)
+		}
+		if err := dsp.ValidateAmp(data, float64(c.P.SampleRate)); err != nil {
+			return Errf("invalid", "%v", err)
+		}
 	}
 	if *refs == nil {
 		*refs = map[string]string{}
@@ -77,7 +87,7 @@ func instrumentArg(c *Ctx) (*model.Instrument, *catalog.Kind, error) {
 }
 
 func init() {
-	Register(&Command{Name: "file.import", Group: "asset", Summary: "Import a non-audio file: amp model, tuning, patch bank, wavetable or picture", Mutates: true,
+	Register(&Command{Name: "file.import", UI: []string{"library:nam"}, Group: "asset", Summary: "Import a non-audio file: amp model, tuning, patch bank, wavetable or picture", Mutates: true,
 		Params: []Param{req(pPath("path", "File to import: "+strings.Join(blobExts, " "))), pStr("name", "Name"), pStr("license", "License of the file")},
 		Run: func(c *Ctx) (any, error) {
 			full, err := resolveInput(c, c.Args.String("path"), store.MaxBlobBytes, blobExts...)

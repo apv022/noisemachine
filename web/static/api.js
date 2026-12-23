@@ -127,7 +127,7 @@ export async function upload(uiId, kind, file, name, origin) {
   setBusy(1);
   try {
     const resp = await post('/api/v1/upload?' + q.toString(), file, 'application/octet-stream');
-    logAct(uiId, kind === 'midi' ? 'midi.import' : kind === 'bank' ? 'sampler.import' : kind === 'fm' ? 'fm.import' : kind === 'cover' ? 'tags.cover' : 'asset.import', !!resp.ok);
+    logAct(uiId, kind === 'midi' ? 'midi.import' : kind === 'nam' ? 'file.import' : kind === 'bank' ? 'sampler.import' : kind === 'fm' ? 'fm.import' : kind === 'cover' ? 'tags.cover' : 'asset.import', !!resp.ok);
     if (!resp.ok) throw new CommandError(resp);
     if (resp.revision > api.revision) api.revision = resp.revision;
     return resp;
