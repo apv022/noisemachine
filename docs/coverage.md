@@ -36,6 +36,7 @@ Columns:
 | `chord.stamp` | CLI/API only | — | — | — |
 | `chord.to-clip` | CLI/API only | — | — | — |
 | `clip.add` | `timeline:drop-asset` `timeline:new-clip` | — | `timeline:drop-asset` `timeline:new-clip` | yes |
+| `clip.comp` | `clip:comp` | — | — | — |
 | `clip.duplicate` | `key:ctrl+d` `timeline:duplicate` | yes: duplicate clip (Ctrl+D) | `key:ctrl+d` | — |
 | `clip.move` | `key:arrows` `timeline:drag-clip` | yes: nudge clip right (→); drag clip along the timeline | `key:arrows` `timeline:drag-clip` | — |
 | `clip.move-hit` | `clip:clear-hit` `clip:move-hit` | yes: move isolated hit and compare exports; clear hit move | `clip:clear-hit` `clip:move-hit` | — |
@@ -158,10 +159,11 @@ Columns:
 | `transport.seek` | `transport:live-seek` | — | — | — |
 | `transport.stop` | `transport:live-stop` | — | — | — |
 | `undo` | `edit:undo` `key:ctrl+z` | yes: undo; undo (Ctrl+Z) | `edit:undo` `key:ctrl+z` | yes |
+| `warp.set` | `clip:warp` | — | — | — |
 | `zone.add` | `sampler:add-zone` `sampler:drop-wav` | yes: sampler zone from project audio | `sampler:add-zone` | — |
 | `zone.remove` | `sampler:zone-remove` | yes: remove sampler zone | `sampler:zone-remove` | — |
 | `zone.set` | `sampler:zone-edit` | yes: sampler zone gain −4 dB | `sampler:zone-edit` | — |
 
-**Totals:** 148 commands; 94 have UI controls; 76 were run through the UI in a browser test; 50 were checked UI-vs-CLI operation by operation; 28 ran in demo B; 63 were exercised both in the browser and from the CLI.
+**Totals:** 150 commands; 96 have UI controls; 76 were run through the UI in a browser test; 50 were checked UI-vs-CLI operation by operation; 28 ran in demo B; 63 were exercised both in the browser and from the CLI.
 
-**UI controls not yet driven by a browser test:** `asset.analyze`, `asset.remove`, `audio.close`, `audio.set`, `automation.set`, `device.list`, `job.cancel`, `live.note`, `playback.clients`, `record.capture`, `record.measure-latency`, `recording.keep`, `render.ab`, `take.select`, `transport.play`, `transport.record`, `transport.seek`, `transport.stop`.
+**UI controls not yet driven by a browser test:** `asset.analyze`, `asset.remove`, `audio.close`, `audio.set`, `automation.set`, `clip.comp`, `device.list`, `job.cancel`, `live.note`, `playback.clients`, `record.capture`, `record.measure-latency`, `recording.keep`, `render.ab`, `take.select`, `transport.play`, `transport.record`, `transport.seek`, `transport.stop`, `warp.set`.

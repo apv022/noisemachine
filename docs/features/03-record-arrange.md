@@ -11,7 +11,7 @@
 | Punch in and out | Ardour | have | punch.set, tested across loop wraps |
 | Loop recording into takes | Ardour | have | recording.keep groups passes with the newest active |
 | Latency measurement and compensation | Ardour, Audacity | have |  |
-| Take lanes and comping | Ardour | partial | whole takes only |
+| Take lanes and comping | Ardour | partial | clip.comp sections, no lane view |
 | Edit while playing | all | partial | native transport adopts edits, browser preview still uses a fixed render |
 | Trim, split, fades, duplicate, loop, reverse | all | have |  |
 | Fade shapes and crossfades | Ardour, Audacity | partial | shapes and clip gain curves render, no command and no crossfade |
@@ -24,7 +24,7 @@
 | Time stretch keeping pitch | Ardour, Audacity | have | Duration ratio in Inspector, forward audio |
 | Pitch shift keeping time, with formants | Audacity, Ardour | have | Pitch only and Formant, vocal mode for solo voices |
 | Transient detection and split at transients | Ardour | left |  |
-| Warp markers and quantise audio | Ardour (stretch) | partial | one hit can be moved |
+| Warp markers and quantise audio | Ardour (stretch) | partial | warp.set and isolated hits, no automatic quantise |
 | Tempo map, ramps, time-signature changes | Ardour | partial | ramps and time-signature changes work in the engine, no command or screen |
 | Markers, sections, section duplicate | Ardour | have |  |
 | Insert or cut time across the song | Ardour, Audacity | left |  |

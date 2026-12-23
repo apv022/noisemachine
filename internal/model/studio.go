@@ -366,6 +366,32 @@ func (p *Project) validateStudio(assets map[string]bool, bad func(string, ...any
 		}
 		for _, c := range t.Clips {
 			validateStudioClip(c, clips, bad, seen)
+			if len(c.Warps) > 0 {
+				ratio := c.Stretch
+				if ratio == 0 {
+					ratio = 1
+				}
+				end := c.Offset + (p.Seconds(c.End())-p.Seconds(c.Start))/ratio
+				if a := p.Asset(c.Asset); a != nil {
+					end = min(end, a.Duration)
+				}
+				if len(c.Warps) > 1024 || c.Warps[len(c.Warps)-1].Src >= end {
+					bad("clip %s: warp markers must lie inside the source", c.ID)
+				}
+			}
+			if len(c.Comp) > 0 {
+				if c.Kind != "audio" || c.TakeGroup == "" || c.Reverse || c.Pitch != 0 || c.LoopLength > 0 || len(c.Comp) > 1024 {
+					bad("clip %s: comp needs a forward, unlooped audio take", c.ID)
+				}
+				last := c.Start
+				for _, part := range c.Comp {
+					src, track := p.FindClip(part.Clip)
+					if src == nil || src == c || track != t || src.Kind != "audio" || src.TakeGroup != c.TakeGroup || src.Reverse || src.Pitch != 0 || src.LoopLength > 0 || part.From < max(last, src.Start) || part.To > min(c.End(), src.End()) {
+						bad("clip %s: comp sections must be ordered and covered by both takes", c.ID)
+					}
+					last = part.To
+				}
+			}
 		}
 	}
 }
@@ -374,7 +400,7 @@ func validateStudioClip(c *Clip, clips map[string]bool, bad func(string, ...any)
 	if c.Stretch != 0 && !inRange(c.Stretch, 0.1, 10) || !inRange(c.Semitones, -36, 36) || !inRange(c.Formant, -24, 24) {
 		bad("clip %s: stretch must be 0.1-10, pitch ±36 and formant ±24 semitones", c.ID)
 	}
-	if (c.Stretch != 0 && c.Stretch != 1 || c.Semitones != 0 || c.Formant != 0) && (c.Kind != "audio" || c.Reverse || c.Pitch != 0 || c.HitMove != nil) {
+	if (len(c.Warps) > 0 || c.Stretch != 0 && c.Stretch != 1 || c.Semitones != 0 || c.Formant != 0) && (c.Kind != "audio" || c.Reverse || c.Pitch != 0 || c.HitMove != nil) {
 		bad("clip %s: use a forward audio clip without varispeed or hit moves for independent pitch and stretch", c.ID)
 	}
 	switch c.StretchMode {
@@ -396,7 +422,7 @@ func validateStudioClip(c *Clip, clips map[string]bool, bad func(string, ...any)
 	}
 	for i, w := range c.Warps {
 		seen(w.ID, "warp marker")
-		if !inRange(w.Src, 0, 36000) || !inRange(w.At, 0, MaxSongBeats) || i > 0 && (w.Src <= c.Warps[i-1].Src || w.At <= c.Warps[i-1].At) {
+		if w.Src <= c.Offset || w.At <= 0 || w.At >= c.Length || !inRange(w.Src, 0, 36000) || !inRange(w.At, 0, MaxSongBeats) || i > 0 && (w.Src <= c.Warps[i-1].Src || w.At <= c.Warps[i-1].At) {
 			bad("clip %s: warp markers must increase in source and clip time", c.ID)
 			break
 		}

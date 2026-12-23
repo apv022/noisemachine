@@ -329,6 +329,8 @@ func init() {
 					switch {
 					case cl.LoopLength > 0 && cl.LoopLength < cl.Length:
 						return nil, Errf("invalid", "turn off looping before splitting to preserve the source position")
+					case len(cl.Warps) > 0:
+						return nil, Errf("invalid", "clear warp markers before splitting")
 					case cl.HitMove != nil:
 						return nil, Errf("invalid", "clear the hit move before splitting")
 					case cl.PitchAmount > 0:
@@ -365,6 +367,9 @@ func init() {
 				return nil, Errf("invalid", "end must be after start").WithParam("end")
 			}
 			if cl.Kind == "audio" {
+				if len(cl.Warps) > 0 {
+					return nil, Errf("invalid", "clear warp markers before trimming")
+				}
 				if cl.HitMove != nil && start != cl.Start {
 					return nil, Errf("invalid", "clear the hit move before trimming the start")
 				}
@@ -960,6 +965,12 @@ func copyClip(p *model.Project, cl *model.Clip) *model.Clip {
 	nc := *cl
 	nc.ID = p.NewID("c")
 	nc.Notes = nil
+	nc.Warps = nil
+	for _, w := range cl.Warps {
+		v := *w
+		v.ID = p.NewID("w")
+		nc.Warps = append(nc.Warps, &v)
+	}
 	if cl.Kind == "midi" {
 		nc.Notes = []*model.Note{}
 		for _, n := range cl.Notes {

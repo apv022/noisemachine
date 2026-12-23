@@ -278,6 +278,18 @@ function clipPanel(c, t) {
       c.kind === 'audio' ? field('Formant (semitones)', h('input.ui-input', { type: 'number', step: 'any', min: -24, max: 24, value: c.formant || 0, onchange: e => clipSet('clip:formant', 'formant', num(e.target)) })) : null,
       c.kind === 'audio' ? field('Stretch mode', h('select.ui-select', { onchange: e => clipSet('clip:stretch-mode', 'stretchMode', e.target.value) },
         ['auto', 'vocal', 'drums', 'music'].map(mode => h('option', { value: mode, selected: (c.stretchMode || 'auto') === mode }, mode)))) : null,
+      c.kind === 'audio' ? field('Warp markers', h('input.ui-input', {
+        value: (c.warps || []).map(w => w.src + '=' + w.at).join(', '), placeholder: '0.5=1.25',
+        onchange: e => {
+          const text = e.target.value.trim();
+          const markers = text ? text.split(',').map(pair => {
+            const [src, at, extra] = pair.split('=');
+            return { src: Number(src), at: extra == null ? Number(at) : NaN };
+          }) : [];
+          if (markers.some(m => !(m.src > 0 && m.at > 0 && Number.isFinite(m.src + m.at)))) return toast('Enter source seconds = clip beat, separated by commas.', 'warn');
+          run(() => act('clip:warp', 'warp.set', { clip: c.id, markers }));
+        },
+      }), 'Seconds into source = beat from clip start. Clear to reset.') : null,
       c.kind === 'audio' ? field('Tune mode', h('select.ui-select', { onchange: e => clipSet('clip:pitch-mode', 'pitchMode', e.target.value) },
         h('option', { value: 'note', selected: !['scale', 'markers'].includes(c.pitchMode) }, 'Single note'),
         h('option', { value: 'scale', selected: c.pitchMode === 'scale' }, 'Scale'),
@@ -315,7 +327,20 @@ function clipPanel(c, t) {
     c.kind === 'midi' ? h('button.ui-button', { 'data-variant': 'primary', onclick: () => { S.editClip = c.id; setView('editor'); } }, 'Edit notes') : null,
     c.source ? h('p.ui-hint', null, `Transcribed from ${(S.p.assets.find(a => a.id === c.source.asset) || {}).name || c.source.asset} (${c.source.method}).`) : null,
     takes.length > 1 ? h('section.nm-isec', null, h('h3', null, 'Takes'),
-      takes.map(x => h('div.nm-row', null, h('span', null, `${x.name}${x.muted ? '' : ' (playing)'}`),
+      c.kind === 'audio' ? field('Comp sections', h('input.ui-input', {
+        placeholder: 'c1 1-2, c3 3-4',
+        value: (c.comp || []).map(p => p.clip + ' ' + p.from + '-' + p.to).join(', '),
+        onchange: e => {
+          const text = e.target.value.trim();
+          const parts = text ? text.split(',').map(section => {
+            const m = section.trim().match(/^(\S+)\s+([0-9.]+)\s*-\s*([0-9.]+)$/);
+            return m && { clip: m[1], from: Number(m[2]), to: Number(m[3]) };
+          }) : [];
+          if (parts.some(p => !p || !Number.isFinite(p.from + p.to))) return toast('Enter a take ID and song beat range, e.g. c1 1-2.', 'warn');
+          run(() => act('clip:comp', 'clip.comp', { clip: c.id, parts }));
+        },
+      }), 'Take ID and song beats. Clear to reset.') : null,
+      takes.map(x => h('div.nm-row', null, h('span', null, `${x.id} · ${x.name}${x.muted ? '' : ' (playing)'}`),
         x.muted ? h('button.ui-button', { 'data-size': 'sm', onclick: () => run(() => act('timeline:take-select', 'take.select', { clip: x.id })) }, 'Use this take') : null))) : null,
     c.kind === 'audio' ? h('p.ui-hint', null, `Source file is never modified. ${c.latencyMs ? `Latency compensation ${c.latencyMs} ms.` : ''}`) : null,
   );

@@ -170,6 +170,17 @@ noisemachine undo
 
 Clear reverse, varispeed and isolated hit edits first. An explicit length passed with stretch overrides automatic resizing. Trim and split positions follow the source rate. Transforms preserve the original WAV and use the render cache. Source, output and resampled intermediate buffers are each limited to roughly 33.5 million frames for these edits.
 
+**Warp and combine takes**
+
+In **Warp markers**, enter source seconds and a destination beat measured from the clip start, for example `0.5=1.25, 1.2=2`. The clip edges stay fixed. Both coordinates must increase. Clear the field before trimming or splitting. A small smoothing window at each join can soften sharp transients.
+
+On the playing take, **Comp sections** accepts another take ID and a song beat range, for example `c1 0.5-1, c3 2-3`. Choose ordered, non-overlapping ranges covered by both takes. Comping uses the alternate source with its pitch, stretch and warp processing and applies the destination clip's envelope and tuning. It skips nested comps. Edges blend for up to 5 ms. Clear the field or pass an empty array to reset.
+
+```sh
+noisemachine warp set --clip c2 --markers '[{"src":0.5,"at":1.25}]'
+noisemachine clip comp --clip c2 --parts '[{"clip":"c1","from":0.5,"to":1}]'
+```
+
 **Move one isolated hit**
 
 Select a forward audio clip and expand **Move isolated hit**. Enter the start and end around the original sound in milliseconds from the clip start. Use a negative shift to play earlier or a positive shift to play later. Click **Move hit**. This example moves the selection 75 ms later without moving either clip edge.

@@ -141,17 +141,31 @@ func SwingBeat(b, swing float64) float64 {
 // ClipAudio prepares time and pitch edits once per source and settings.
 // The cached result is immutable and shares the source cache's byte limit.
 func ClipAudio(ctx context.Context, p *model.Project, c *model.Clip, b *audio.Buffer, frames int) (*audio.Buffer, error) {
-	if (c.Stretch == 0 || c.Stretch == 1) && c.Semitones == 0 && c.Formant == 0 {
+	if len(c.Warps) == 0 && (c.Stretch == 0 || c.Stretch == 1) && c.Semitones == 0 && c.Formant == 0 {
 		return nil, nil
+	}
+	var locations []int
+	if len(c.Warps) > 0 {
+		tm := p.TempoMap()
+		start := tm.Seconds(c.Start)
+		for _, w := range c.Warps {
+			locations = append(locations, int(math.Round((tm.Seconds(c.Start+w.At)-start)*float64(b.SampleRate))))
+		}
 	}
 	key := cacheKey{rate: b.SampleRate}
 	if a := p.Asset(c.Asset); a != nil && a.SHA256 != "" {
-		key.sha = "clip:" + sigOf(a.SHA256, frames, c.Offset, c.Stretch, c.Semitones, c.Formant, c.StretchMode)
+		key.sha = "clip:" + sigOf(a.SHA256, frames, c.Offset, c.Stretch, c.Semitones, c.Formant, c.StretchMode, c.Warps, locations)
 		if hit := assetCache.get(key); hit != nil {
 			return hit, nil
 		}
 	}
-	out, err := clipfx.Transform(ctx, b, c, frames)
+	var out *audio.Buffer
+	var err error
+	if len(c.Warps) > 0 {
+		out, err = clipfx.Warp(ctx, b, c, frames, locations)
+	} else {
+		out, err = clipfx.Transform(ctx, b, c, frames)
+	}
 	if err == nil && key.sha != "" {
 		assetCache.put(key, out)
 	}
@@ -180,6 +194,54 @@ func buildRegions(ctx context.Context, p *model.Project, t *model.Track, toFrame
 		}
 		if pre != nil {
 			b, r.buf, r.offsetF = pre, pre, 0
+			if c.RemoveDC {
+				r.dc = dcOf(b)
+			}
+		}
+		if len(c.Comp) > 0 {
+			// A comp uses the alternate take's source, never another comp.
+			// Copy before writing so cached takes stay immutable.
+			frames := r.endF - r.startF
+			if frames <= 0 || frames > 1<<25 {
+				return nil, fmt.Errorf("clip %s: comp exceeds scratch memory allowance", c.ID)
+			}
+			mix := audio.NewBuffer(int(fs), 2, frames)
+			offset := min(b.Frames(), int(math.Round(r.offsetF)))
+			for j, ch := range mix.Channels {
+				copy(ch, b.Channels[j][offset:])
+			}
+			for _, part := range c.Comp {
+				src, _ := p.FindClip(part.Clip)
+				if src == nil {
+					return nil, fmt.Errorf("missing take %s", part.Clip)
+				}
+				alt := getAsset(src.Asset)
+				if alt == nil {
+					return nil, fmt.Errorf("missing take audio %s", src.Asset)
+				}
+				start := toFrame(src.Start)
+				off := int(math.Round(src.Offset * fs))
+				processed, err := ClipAudio(ctx, p, src, alt, toFrame(src.End())-start)
+				if err != nil {
+					return nil, err
+				}
+				if processed != nil {
+					alt, off = processed, 0
+				}
+				lo, hi := toFrame(part.From)-r.startF, toFrame(part.To)-r.startF
+				first := toFrame(part.From) - start + off
+				if lo < 0 || hi > frames || hi <= lo || first < 0 || first+hi-lo > alt.Frames()+1 {
+					return nil, fmt.Errorf("comp outside take %s", src.ID)
+				}
+				fade := max(1, min(int(fs*.005), (hi-lo)/2))
+				for j, ch := range mix.Channels {
+					for i := lo; i < hi && first+i-lo < alt.Frames(); i++ {
+						f := float32(min(fade, i-lo, hi-1-i)) / float32(fade)
+						ch[i] += (alt.Channels[j][first+i-lo] - ch[i]) * f
+					}
+				}
+			}
+			b, r.buf, r.offsetF = mix, mix, 0
 			if c.RemoveDC {
 				r.dc = dcOf(b)
 			}

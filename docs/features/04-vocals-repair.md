@@ -23,5 +23,5 @@
 | Vocal isolate and reduce by centre extraction | Audacity | left |  |
 | Stem split: vocals, drums, bass, other | Demucs, Open-Unmix | left |  |
 | Karaoke or instrumental export | Audacity, Demucs | left |  |
-| Vocal comping | Ardour | partial | whole takes only |
+| Vocal comping | Ardour | have | clip.comp sections with short crossfades |
 | Lyrics beside the recorder | (Noise Machine) | have |  |

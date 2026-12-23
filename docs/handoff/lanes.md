@@ -71,7 +71,9 @@ Merged into master. The saved state below describes the branch at handoff.
 
 **Integrated.** `render.ClipAudio` caches independent stretch, pitch and formant edits for forward clips. Music and auto use the same stereo waveform matching algorithm. Drums use shorter grains and vocal pitch shifts use the live pitch processor. Trim and split preserve the source rate.
 
-**Missing.** Warps, per-note edits and comps. Signalsmith Stretch (MIT) may be vendored for music. The old `pitchMode` fields must keep working. `vocal.detect/edit/snap/split/merge/reset/curve`, `vocal.harmony`, `vocal.double`, `vocal.align`. Vocal chains: pop, rap, trap, indie, ballad, radio, whisper, robot, choir, telephone, podcast, metal, lo-fi, hyperpop. Commands `repair.run`, `repair.learn`, `repair.auto`. `internal/stems` with `stems.split` and `stems.karaoke`. Analysis commands for tempo, key, transients and chords, beatbox to drums, polyphonic transcription, `clip.fit-tempo`, `clip.quantize-audio`, `clip.split-transients`, `warp.*`.
+**Integrated.** `warp.set` maps source seconds to clip beats and `clip.comp` pulls sections from takes in the same group with short crossfades. Tests check the rendered audio between edits and undo steps. The Inspector and CLI produce identical WAVs in tests/browser/transform.mjs --comp.
+
+**Missing.** Per-note edits. Signalsmith Stretch (MIT) may be vendored for music. The old `pitchMode` fields must keep working. `vocal.detect/edit/snap/split/merge/reset/curve`, `vocal.harmony`, `vocal.double`, `vocal.align`. Vocal chains: pop, rap, trap, indie, ballad, radio, whisper, robot, choir, telephone, podcast, metal, lo-fi, hyperpop. Commands `repair.run`, `repair.learn`, `repair.auto`. `internal/stems` with `stems.split` and `stems.karaoke`. Analysis commands for tempo, key, transients and chords, beatbox to drums, polyphonic transcription, `clip.fit-tempo`, `clip.quantize-audio`, `clip.split-transients`, `warp.*`.
 
 ## wip/live: sound devices, live engine, MIDI, window
 

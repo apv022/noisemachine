@@ -89,3 +89,4 @@ pactl unload-module "$module"
 ```
 
 Run `NM=/tmp/nm node transform.mjs` from this directory to compare Inspector and CLI pitch, duration and formant edits. This test creates its own tone and checks trim, split, undo, redo, reload and matching exports.
+Pass `--comp` to that test to compare Inspector and CLI warp and take-section edits.
