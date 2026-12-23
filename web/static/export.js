@@ -1,4 +1,5 @@
 // export.js: mixdown/stems/MIDI export and the project library.
+import { commandsPanel } from './commands.js';
 import { act, query, upload, fileURL, api } from './api.js';
 import { S, h, clear, fmtPos, r3, bus } from './state.js';
 import { run, toast, audio, unlockAudio, select } from './app.js';
@@ -159,6 +160,7 @@ export function renderLibrary(pane) {
       h('div.nm-row', null, ['beat', 'vocal', 'band', 'lo-fi'].map(style =>
         h('button.ui-button', { onclick: () => run(() => act('library:template', 'project.template', { style })) }, style)))) : null,
     projectCopies(p),
+    commandsPanel(),
     h('section.nm-card', { 'aria-labelledby': 'lib-h' },
       h('h2#lib-h', null, 'Audio in this project'),
       h('div.nm-row', null,

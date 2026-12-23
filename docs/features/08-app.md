@@ -10,7 +10,7 @@
 | Clean up unused audio | Ardour | left |  |
 | Own desktop window, menu entry, icon | all | left | opens a browser tab |
 | Guided path from hum to finished file | (Noise Machine) | partial | stops at mix |
-| Command palette, shortcuts list | Ardour | partial | shortcuts |
+| Command palette, shortcuts list | Ardour | partial | shortcuts and 52 manifest-driven forms under Library → Advanced commands |
 | Every action from the command line | (Noise Machine) | have |  |
 | Playback starts at once on long songs | all | partial | native stream available, long-song startup benchmark pending |
 | Edits stay fast on large songs | all | have | 480-clip engine regression test and browser smoke test |

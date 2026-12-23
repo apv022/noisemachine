@@ -24,7 +24,7 @@ Columns:
 | `audio.devices` | `mixer:inputs` | — | `mixer:inputs` | — |
 | `audio.set` | `mixer:live-on` | — | — | — |
 | `audio.status` | `mixer:output` | — | `mixer:output` | — |
-| `audio.test` | CLI/API only | — | — | — |
+| `audio.test` | `commands:audio-test` | — | — | — |
 | `automation.add-point` | `automation:click-point` `automation:point-form` | — | `automation:point-form` | yes |
 | `automation.clear` | `automation:clear` | yes: clear automation lane | `automation:clear` | — |
 | `automation.remove-point` | `automation:delete-point` | yes: delete automation point (right-click) | `automation:delete-point` | — |
@@ -35,13 +35,13 @@ Columns:
 | `chain.list` | `chains:list` | — | — | — |
 | `chain.remove` | `chains:remove` | — | — | — |
 | `chain.save` | `chains:save` | — | — | — |
-| `chord.add` | CLI/API only | — | — | — |
-| `chord.generate` | CLI/API only | — | — | — |
-| `chord.list` | CLI/API only | — | — | — |
-| `chord.remove` | CLI/API only | — | — | — |
-| `chord.set` | CLI/API only | — | — | — |
-| `chord.stamp` | CLI/API only | — | — | — |
-| `chord.to-clip` | CLI/API only | — | — | — |
+| `chord.add` | `commands:chord-add` | — | — | — |
+| `chord.generate` | `commands:chord-generate` | — | — | — |
+| `chord.list` | `commands:chord-list` | — | — | — |
+| `chord.remove` | `commands:chord-remove` | — | — | — |
+| `chord.set` | `commands:chord-set` | — | — | — |
+| `chord.stamp` | `commands:chord-stamp` | — | — | — |
+| `chord.to-clip` | `commands:chord-to-clip` | — | — | — |
 | `clip.add` | `timeline:drop-asset` `timeline:new-clip` | — | `timeline:drop-asset` `timeline:new-clip` | yes |
 | `clip.comp` | `clip:comp` | — | — | — |
 | `clip.crossfade` | `clip:crossfade` | — | — | — |
@@ -58,42 +58,42 @@ Columns:
 | `clip.transpose` | `pianoroll:snap-key` `pianoroll:transpose` | yes: transpose clip +1 | `pianoroll:snap-key` `pianoroll:transpose` | yes |
 | `clip.trim` | `clip:trim-end` `clip:trim-start` `timeline:trim-handles` | yes: trim audio clip start (handle); trim exact audio start; trim exact audio end | `clip:trim-end` `clip:trim-start` `timeline:trim-handles` | — |
 | `clip.vary` | `pianoroll:vary` `steps:vary` | — | `pianoroll:vary` | yes |
-| `control.add` | CLI/API only | — | — | — |
-| `control.clear` | CLI/API only | — | — | — |
-| `control.draw` | CLI/API only | — | — | — |
-| `control.remove` | CLI/API only | — | — | — |
-| `control.set` | CLI/API only | — | — | — |
+| `control.add` | `commands:control-add` | — | — | — |
+| `control.clear` | `commands:control-clear` | — | — | — |
+| `control.draw` | `commands:control-draw` | — | — | — |
+| `control.remove` | `commands:control-remove` | — | — | — |
+| `control.set` | `commands:control-set` | — | — | — |
 | `device.list` | `capture:devices` | — | — | — |
 | `drum.output` | `kit:output` | — | — | — |
 | `file.import` | `library:nam` | — | — | — |
 | `fm.import` | `library:fm` | — | — | — |
 | `fx.add` | `fx:add` | yes: add delay; add filter | `fx:add` | yes |
 | `fx.asset` | `fx:slot` | — | — | — |
-| `fx.data` | CLI/API only | — | — | — |
+| `fx.data` | `commands:fx-data` | — | — | — |
 | `fx.move` | `fx:drag-reorder` | yes: move filter before delay | `fx:drag-reorder` | — |
 | `fx.param` | `fx:knob` `fx:preset` | — | `fx:preset` | yes |
 | `fx.remove` | `fx:remove` | yes: remove filter | `fx:remove` | — |
 | `fx.set` | `fx:bypass` `fx:mix` | yes: delay dry/wet 0.4; bypass delay | `fx:bypass` `fx:mix` | — |
 | `fx.sidechain` | `fx:key-input` | — | — | — |
-| `groove.apply` | CLI/API only | — | — | — |
-| `groove.extract` | CLI/API only | — | — | — |
-| `groove.list` | CLI/API only | — | — | — |
+| `groove.apply` | `commands:groove-apply` | — | — | — |
+| `groove.extract` | `commands:groove-extract` | — | — | — |
+| `groove.list` | `commands:groove-list` | — | — | — |
 | `group.add` | `group:add` | — | — | — |
 | `group.remove` | `group:remove` | — | — | — |
 | `group.set` | `group:set` | — | — | — |
 | `history.list` | `edit:history` | — | `edit:history` | — |
-| `instrument.asset` | CLI/API only | — | — | — |
-| `instrument.data` | CLI/API only | — | — | — |
+| `instrument.asset` | `commands:instrument-asset` | — | — | — |
+| `instrument.data` | `commands:instrument-data` | — | — | — |
 | `instrument.param` | `instrument:knob` | yes: instrument cutoff 1200 Hz | `instrument:knob` | — |
 | `instrument.set` | `instrument:preset` `instrument:type` | yes: instrument type: pad; instrument preset pad/dark-drone | `instrument:preset` `instrument:type` | yes |
 | `job.cancel` | `status:cancel-job` | — | — | — |
-| `job.list` | CLI/API only | — | — | — |
-| `job.status` | CLI/API only | — | — | — |
+| `job.list` | `commands:job-list` | — | — | — |
+| `job.status` | `commands:job-status` | — | — | — |
 | `launcher.add` | `launch:add` | — | — | — |
 | `launcher.play` | `launch:play` | — | — | — |
 | `launcher.remove` | `launch:remove` | — | — | — |
 | `launcher.write` | `launch:write` | — | — | — |
-| `live.control` | CLI/API only | — | — | — |
+| `live.control` | `commands:live-control` | — | — | — |
 | `live.note` | `midi:live-note` | — | — | — |
 | `loop.set` | `timeline:loop-region` `transport:loop` | yes: loop on (L) | `transport:loop` | — |
 | `lyrics.export` | `lyrics:export` | — | — | — |
@@ -111,38 +111,38 @@ Columns:
 | `midi.export` | `export:midi` | yes: export MIDI | `export:midi` | — |
 | `midi.import` | `library:import-midi` | yes: import MIDI file | `library:import-midi` | — |
 | `mix.auto` | `mix:auto` | — | — | — |
-| `mod.add` | CLI/API only | — | — | — |
-| `mod.remove` | CLI/API only | — | — | — |
-| `mod.set` | CLI/API only | — | — | — |
+| `mod.add` | `commands:mod-add` | — | — | — |
+| `mod.remove` | `commands:mod-remove` | — | — | — |
+| `mod.set` | `commands:mod-set` | — | — | — |
 | `note.add` | `midi:step-input` `pianoroll:draw-note` `steps:toggle` | yes: draw a note (double-click); toggle kick step 5 | `midi:step-input` `pianoroll:draw-note` `steps:toggle` | — |
-| `note.chop` | CLI/API only | — | — | — |
-| `note.duplicate` | CLI/API only | — | — | — |
-| `note.fill-gaps` | CLI/API only | — | — | — |
-| `note.humanize` | CLI/API only | — | — | — |
-| `note.invert` | CLI/API only | — | — | — |
-| `note.legato` | CLI/API only | — | — | — |
-| `note.limit-length` | CLI/API only | — | — | — |
+| `note.chop` | `commands:note-chop` | — | — | — |
+| `note.duplicate` | `commands:note-duplicate` | — | — | — |
+| `note.fill-gaps` | `commands:note-fill-gaps` | — | — | — |
+| `note.humanize` | `commands:note-humanize` | — | — | — |
+| `note.invert` | `commands:note-invert` | — | — | — |
+| `note.legato` | `commands:note-legato` | — | — | — |
+| `note.limit-length` | `commands:note-limit-length` | — | — | — |
 | `note.merge` | `pianoroll:merge` | yes: merge two notes | `pianoroll:merge` | — |
-| `note.quantize` | CLI/API only | — | — | — |
-| `note.ramp-velocity` | CLI/API only | — | — | — |
+| `note.quantize` | `commands:note-quantize` | — | — | — |
+| `note.ramp-velocity` | `commands:note-ramp-velocity` | — | — | — |
 | `note.remove` | `key:delete` `pianoroll:delete` `steps:toggle` | yes: delete note (Delete) | `key:delete` | — |
-| `note.reverse` | CLI/API only | — | — | — |
-| `note.scale-velocity` | CLI/API only | — | — | — |
+| `note.reverse` | `commands:note-reverse` | — | — | — |
+| `note.scale-velocity` | `commands:note-scale-velocity` | — | — | — |
 | `note.set` | `key:arrows-notes` `pianoroll:drag-note` `pianoroll:octave` `pianoroll:resize-note` `pianoroll:velocity` | yes: note up a semitone (↑); velocity 0.5; octave up; nudge note right (→, 1/32 grid) | `key:arrows-notes` `pianoroll:octave` `pianoroll:velocity` | yes |
 | `note.split` | `pianoroll:split` | yes: split note at playhead | `pianoroll:split` | — |
-| `note.stretch` | CLI/API only | — | — | — |
-| `note.strum` | CLI/API only | — | — | — |
-| `note.to-scale` | CLI/API only | — | — | — |
-| `note.transpose` | CLI/API only | — | — | — |
-| `notefx.add` | CLI/API only | — | — | — |
-| `notefx.data` | CLI/API only | — | — | — |
-| `notefx.move` | CLI/API only | — | — | — |
-| `notefx.param` | CLI/API only | — | — | — |
-| `notefx.remove` | CLI/API only | — | — | — |
-| `notefx.set` | CLI/API only | — | — | — |
+| `note.stretch` | `commands:note-stretch` | — | — | — |
+| `note.strum` | `commands:note-strum` | — | — | — |
+| `note.to-scale` | `commands:note-to-scale` | — | — | — |
+| `note.transpose` | `commands:note-transpose` | — | — | — |
+| `notefx.add` | `commands:notefx-add` | — | — | — |
+| `notefx.data` | `commands:notefx-data` | — | — | — |
+| `notefx.move` | `commands:notefx-move` | — | — | — |
+| `notefx.param` | `commands:notefx-param` | — | — | — |
+| `notefx.remove` | `commands:notefx-remove` | — | — | — |
+| `notefx.set` | `commands:notefx-set` | — | — | — |
 | `pattern.euclid` | `steps:euclid` | yes: euclid hats | `steps:euclid` | — |
 | `pattern.generate` | `pianoroll:generate` `steps:generate` | — | `pianoroll:generate` `steps:generate` | yes |
-| `pattern.row-length` | CLI/API only | — | — | — |
+| `pattern.row-length` | `commands:pattern-row-length` | — | — | — |
 | `pattern.steps` | `steps:row` | yes: type a snare row (prompt) | `steps:row` | — |
 | `playback.clients` | `transport:clients` | — | — | — |
 | `playback.play` | `shortcut:space` `transport:play-button` | — | `shortcut:space` `transport:play-button` | — |
@@ -152,18 +152,18 @@ Columns:
 | `preset.list` | `fx:preset` `instrument:preset` | — | `fx:preset` `instrument:preset` | — |
 | `preset.save` | `fx:save-preset` `instrument:save-preset` | yes: save preset (prompt) | `instrument:save-preset` | — |
 | `project.archive` | `library:archive` | — | — | — |
-| `project.info` | CLI/API only | — | — | yes |
+| `project.info` | `commands:project-info` | — | — | yes |
 | `project.save-as` | `library:save-as` | — | — | — |
 | `project.set` | `guide:lyrics` `project:name` `settings:latency` `transport:key` `transport:scale` `transport:swing` `transport:tempo` `transport:timesig` | yes: tempo 100; swing 0.2; key E | `guide:lyrics` `settings:latency` `transport:key` `transport:scale` `transport:swing` `transport:tempo` | yes |
 | `project.template` | `library:template` | — | — | — |
 | `project.unpack` | `library:unpack` | — | — | — |
-| `punch.set` | CLI/API only | — | — | — |
+| `punch.set` | `commands:punch-set` | — | — | — |
 | `record.add-take` | `capture:keep-take` | — | `capture:keep-take` | yes |
 | `record.capture` | `capture:record` | — | — | — |
 | `record.measure-latency` | `capture:measure-latency` | — | — | — |
 | `record.set-latency` | `capture:latency` | yes: recording latency 25 ms | `capture:latency` | yes |
 | `recording.keep` | `mixer:keep` | — | — | — |
-| `recording.list` | CLI/API only | — | — | — |
+| `recording.list` | `commands:recording-list` | — | — | — |
 | `redo` | `edit:redo` `key:ctrl+shift+z` | yes: redo | `edit:redo` | yes |
 | `render.ab` | `fx:ab` | — | — | — |
 | `render.export` | `export:render` | yes: render export mix | `export:render` | yes |
@@ -194,8 +194,8 @@ Columns:
 | `state.get` | `app:load` | — | `app:load` | yes |
 | `stems.karaoke` | `library:karaoke` | — | — | — |
 | `stems.split` | `library:split` | — | — | — |
-| `step.set` | CLI/API only | — | — | — |
-| `tags.check` | CLI/API only | — | — | — |
+| `step.set` | `commands:step-set` | — | — | — |
+| `tags.check` | `commands:tags-check` | — | — | — |
 | `tags.clear` | `tags:clear` | — | — | — |
 | `tags.cover` | `tags:cover` `tags:uncover` | — | — | — |
 | `tags.get` | `tags:get` | — | — | — |
@@ -235,6 +235,6 @@ Columns:
 | `zone.remove` | `sampler:zone-remove` | yes: remove sampler zone | `sampler:zone-remove` | — |
 | `zone.set` | `sampler:zone-edit` | yes: sampler zone gain −4 dB; sampler zone velocity layer | `sampler:zone-edit` | — |
 
-**Totals:** 221 commands; 169 have UI controls; 78 were run through the UI in a browser test; 50 were checked UI-vs-CLI operation by operation; 28 ran in demo B; 63 were exercised both in the browser and from the CLI.
+**Totals:** 221 commands; 221 have UI controls; 78 were run through the UI in a browser test; 50 were checked UI-vs-CLI operation by operation; 28 ran in demo B; 63 were exercised both in the browser and from the CLI.
 
-**UI controls not yet driven by a browser test:** `asset.analyze`, `asset.beatbox`, `asset.music`, `asset.remove`, `asset.tuner`, `audio.close`, `audio.set`, `automation.set`, `chain.apply`, `chain.list`, `chain.remove`, `chain.save`, `clip.comp`, `clip.crossfade`, `clip.generate`, `clip.join`, `clip.normalize`, `device.list`, `drum.output`, `file.import`, `fm.import`, `fx.asset`, `fx.sidechain`, `group.add`, `group.remove`, `group.set`, `job.cancel`, `launcher.add`, `launcher.play`, `launcher.remove`, `launcher.write`, `live.note`, `lyrics.export`, `lyrics.set`, `master.analyze`, `master.auto`, `master.chain`, `master.match`, `master.meters`, `master.reference`, `mix.auto`, `playback.clients`, `project.archive`, `project.save-as`, `project.template`, `project.unpack`, `record.capture`, `record.measure-latency`, `recording.keep`, `render.ab`, `repair.auto`, `repair.learn`, `repair.run`, `sampler.import`, `sampler.slice`, `scene.recall`, `scene.remove`, `scene.save`, `score.export`, `score.view`, `snapshot.remove`, `snapshot.restore`, `snapshot.save`, `stems.karaoke`, `stems.split`, `tags.clear`, `tags.cover`, `tags.get`, `tags.set`, `take.select`, `time.ripple`, `track.bounce`, `track.freeze`, `track.unfreeze`, `transport.play`, `transport.record`, `transport.seek`, `transport.stop`, `tuning.set`, `vocal.align`, `vocal.chain`, `vocal.curve`, `vocal.detect`, `vocal.double`, `vocal.edit`, `vocal.harmony`, `vocal.merge`, `vocal.reset`, `vocal.snap`, `vocal.split`, `warp.set`.
+**UI controls not yet driven by a browser test:** `asset.analyze`, `asset.beatbox`, `asset.music`, `asset.remove`, `asset.tuner`, `audio.close`, `audio.set`, `audio.test`, `automation.set`, `chain.apply`, `chain.list`, `chain.remove`, `chain.save`, `chord.add`, `chord.generate`, `chord.list`, `chord.remove`, `chord.set`, `chord.stamp`, `chord.to-clip`, `clip.comp`, `clip.crossfade`, `clip.generate`, `clip.join`, `clip.normalize`, `control.add`, `control.clear`, `control.draw`, `control.remove`, `control.set`, `device.list`, `drum.output`, `file.import`, `fm.import`, `fx.asset`, `fx.data`, `fx.sidechain`, `groove.apply`, `groove.extract`, `groove.list`, `group.add`, `group.remove`, `group.set`, `instrument.asset`, `instrument.data`, `job.cancel`, `job.list`, `job.status`, `launcher.add`, `launcher.play`, `launcher.remove`, `launcher.write`, `live.control`, `live.note`, `lyrics.export`, `lyrics.set`, `master.analyze`, `master.auto`, `master.chain`, `master.match`, `master.meters`, `master.reference`, `mix.auto`, `mod.add`, `mod.remove`, `mod.set`, `note.chop`, `note.duplicate`, `note.fill-gaps`, `note.humanize`, `note.invert`, `note.legato`, `note.limit-length`, `note.quantize`, `note.ramp-velocity`, `note.reverse`, `note.scale-velocity`, `note.stretch`, `note.strum`, `note.to-scale`, `note.transpose`, `notefx.add`, `notefx.data`, `notefx.move`, `notefx.param`, `notefx.remove`, `notefx.set`, `pattern.row-length`, `playback.clients`, `project.archive`, `project.info`, `project.save-as`, `project.template`, `project.unpack`, `punch.set`, `record.capture`, `record.measure-latency`, `recording.keep`, `recording.list`, `render.ab`, `repair.auto`, `repair.learn`, `repair.run`, `sampler.import`, `sampler.slice`, `scene.recall`, `scene.remove`, `scene.save`, `score.export`, `score.view`, `snapshot.remove`, `snapshot.restore`, `snapshot.save`, `stems.karaoke`, `stems.split`, `step.set`, `tags.check`, `tags.clear`, `tags.cover`, `tags.get`, `tags.set`, `take.select`, `time.ripple`, `track.bounce`, `track.freeze`, `track.unfreeze`, `transport.play`, `transport.record`, `transport.seek`, `transport.stop`, `tuning.set`, `vocal.align`, `vocal.chain`, `vocal.curve`, `vocal.detect`, `vocal.double`, `vocal.edit`, `vocal.harmony`, `vocal.merge`, `vocal.reset`, `vocal.snap`, `vocal.split`, `warp.set`.

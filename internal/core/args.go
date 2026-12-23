@@ -24,6 +24,11 @@ func Register(c *Command) {
 	if c.Group == "" {
 		c.Group = strings.SplitN(c.Name, ".", 2)[0]
 	}
+	// Advanced operations without a custom editor get a manifest-driven
+	// Library form. The UI coverage test requires a matching static route.
+	if len(c.UI) == 0 {
+		c.UI = []string{"commands:" + strings.ReplaceAll(c.Name, ".", "-")}
+	}
 	registry[c.Name] = c
 }
 

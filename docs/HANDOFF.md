@@ -34,6 +34,8 @@ Library → Separate adds four muted tracks or a karaoke track. Estimates use sp
 
 Library → Musical analysis covers the first two minutes. Synthetic A minor and six 120 BPM hits passed at both sample rates. Expect half-time ambiguity and imperfect separation of real beatbox sounds.
 
+Item 12. Library → Advanced commands adds manifest-driven forms for 52 operations. tests/browser/commands.mjs adds and reads a chord. The matrix checks static bindings, not runtime equivalence for every command. The wider screen redesign and Guided extension remain open.
+
 The binary now links the vendored LAME encoder. Review docs/DISTRIBUTION.md before any distribution. Grow the screens in parallel with the live work. The original merge list put live last, but the ranked list requires the player before the recording work. The original branch inventory and merge instructions below describe the December 22 starting point. See the feature matrix for current availability.
 
 
