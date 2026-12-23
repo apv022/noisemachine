@@ -158,6 +158,18 @@ Demo B starts from a blank project and a fixture take. It transcribes the take, 
 - "Start at first note" (`--align-start`) moves the notes and the take together past leading silence.
 - It is monophonic: chords are not transcribed.
 
+
+**Independent pitch and duration**
+
+Select a forward audio clip. **Duration ratio** stretches it to a multiple of its original length, so 1.5 makes one second last 1.5 seconds. **Pitch only** changes semitones without changing duration. **Stretch mode** uses shorter windows for drums. Vocal mode uses the live pitch processor for transposition. A nonzero **Formant** also selects vocal pitch processing. Auto and music use the same stereo overlap-add method. Extreme ratios and dense mixes can sound uneven.
+
+```sh
+noisemachine clip set --clip c1 --stretch 1.5 --semitones 5 --stretchMode vocal --formant 2
+noisemachine undo
+```
+
+Clear reverse, varispeed and isolated hit edits first. An explicit length passed with stretch overrides automatic resizing. Trim and split positions follow the source rate. Transforms preserve the original WAV and use the render cache. Source, output and resampled intermediate buffers are each limited to roughly 33.5 million frames for these edits.
+
 **Move one isolated hit**
 
 Select a forward audio clip and expand **Move isolated hit**. Enter the start and end around the original sound in milliseconds from the clip start. Use a negative shift to play earlier or a positive shift to play later. Click **Move hit**. This example moves the selection 75 ms later without moving either clip edge.

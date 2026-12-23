@@ -138,6 +138,26 @@ func SwingBeat(b, swing float64) float64 {
 	return pair + g*(1+swing) + (off-g)*(1-swing)
 }
 
+// ClipAudio prepares time and pitch edits once per source and settings.
+// The cached result is immutable and shares the source cache's byte limit.
+func ClipAudio(ctx context.Context, p *model.Project, c *model.Clip, b *audio.Buffer, frames int) (*audio.Buffer, error) {
+	if (c.Stretch == 0 || c.Stretch == 1) && c.Semitones == 0 && c.Formant == 0 {
+		return nil, nil
+	}
+	key := cacheKey{rate: b.SampleRate}
+	if a := p.Asset(c.Asset); a != nil && a.SHA256 != "" {
+		key.sha = "clip:" + sigOf(a.SHA256, frames, c.Offset, c.Stretch, c.Semitones, c.Formant, c.StretchMode)
+		if hit := assetCache.get(key); hit != nil {
+			return hit, nil
+		}
+	}
+	out, err := clipfx.Transform(ctx, b, c, frames)
+	if err == nil && key.sha != "" {
+		assetCache.put(key, out)
+	}
+	return out, err
+}
+
 func buildRegions(ctx context.Context, p *model.Project, t *model.Track, toFrame func(float64) int, getAsset func(string) *audio.Buffer, fs float64, budget *int, res *Result) ([]region, error) {
 	var out []region
 	for _, c := range t.Clips {
@@ -154,14 +174,14 @@ func buildRegions(ctx context.Context, p *model.Project, t *model.Track, toFrame
 		if c.RemoveDC {
 			r.dc = dcOf(b)
 		}
-		prepared := false
-		if ClipAudio != nil {
-			pre, err := ClipAudio(ctx, p, t, c, getAsset, int(fs))
-			if err != nil {
-				return nil, fmt.Errorf("clip %s: %w", c.ID, err)
-			}
-			if pre != nil {
-				r.buf, r.offsetF, r.rate, r.reverse, prepared = pre, 0, 1, false, true
+		pre, err := ClipAudio(ctx, p, c, b, r.endF-r.startF)
+		if err != nil {
+			return nil, fmt.Errorf("clip %s: %w", c.ID, err)
+		}
+		if pre != nil {
+			b, r.buf, r.offsetF = pre, pre, 0
+			if c.RemoveDC {
+				r.dc = dcOf(b)
 			}
 		}
 		if c.LoopLength > 0 && c.LoopLength < c.Length {
@@ -172,7 +192,7 @@ func buildRegions(ctx context.Context, p *model.Project, t *model.Track, toFrame
 			r.hitEnd = int(math.Round(float64(m.ToMs) * fs / 1000))
 			r.hitShift = int(math.Round(float64(m.ShiftMs) * fs / 1000))
 		}
-		if c.PitchAmount > 0 && !prepared {
+		if c.PitchAmount > 0 {
 			limit := min(r.offsetF+float64(r.endF-r.startF), float64(b.Frames()))
 			if c.TuneEnd > 0 {
 				limit = min(limit, r.offsetF+c.TuneEnd*fs)

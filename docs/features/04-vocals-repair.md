@@ -4,7 +4,7 @@
 |---|---|---|---|
 | Live pitch correction: key, notes, speed, bias, offset | x42-autotune | have | tested with synthetic monitored input |
 | MIDI-controlled pitch correction | x42-autotune | have | follows a key-input track |
-| Formant shift | x42-autotune, Audacity | partial | autotune insert only |
+| Formant shift | x42-autotune, Audacity | have | clip inspector and autotune insert |
 | Graphical note editing: pitch, drift, vibrato, timing, gain | (Melodyne; none open) | partial | markers and one-semitone limit |
 | No length limit on tuning | x42-autotune | have | overlapping windows, 512 MiB of corrected buffers per render |
 | Generated harmonies in key | LSP, Guitarix | partial | harmoniser insert, no harmony tracks |

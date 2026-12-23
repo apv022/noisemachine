@@ -161,13 +161,6 @@ type delayBuf struct {
 
 const tuneMemoryBytes = 512 << 20
 
-// ClipAudio prepares a clip whose sound can't be read straight from its asset
-// (time stretch, formant-preserving pitch, warps, note edits, comps). It
-// returns stereo audio at the engine rate whose first frame is the clip start,
-// before clip gain and fades, or nil to use the asset directly. Package clipfx
-// sets it from init and caches results.
-var ClipAudio func(ctx context.Context, p *model.Project, t *model.Track, c *model.Clip, get func(id string) *audio.Buffer, fs int) (*audio.Buffer, error)
-
 func sigOf(v ...any) string {
 	b, _ := json.Marshal(v)
 	return string(b)

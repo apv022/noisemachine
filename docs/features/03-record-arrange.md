@@ -21,8 +21,8 @@
 | Strip silence, truncate silence | Ardour, Audacity | left |  |
 | Normalise by peak, RMS or loudness; clip gain envelope | Ardour, Audacity | partial | clip gain; the gain envelope renders but has no command |
 | Remove DC offset, invert, swap channels, mono/stereo | Audacity | partial | renders on master, no command |
-| Time stretch keeping pitch | Ardour, Audacity | partial | varispeed only |
-| Pitch shift keeping time, with formants | Audacity, Ardour | partial | one semitone, sustained notes |
+| Time stretch keeping pitch | Ardour, Audacity | have | Duration ratio in Inspector, forward audio |
+| Pitch shift keeping time, with formants | Audacity, Ardour | have | Pitch only and Formant, vocal mode for solo voices |
 | Transient detection and split at transients | Ardour | left |  |
 | Warp markers and quantise audio | Ardour (stretch) | partial | one hit can be moved |
 | Tempo map, ramps, time-signature changes | Ardour | partial | ramps and time-signature changes work in the engine, no command or screen |

@@ -135,10 +135,11 @@ func init() {
 			return moved, nil
 		}})
 	Register(&Command{Name: "clip.set", Summary: "Edit clip properties (length, loop, gain, fades, transpose, swing, reverse, pitch)", Mutates: true,
-		UI: []string{"clip:rename", "clip:length-drag", "clip:loop", "clip:gain", "clip:fade-handles", "clip:transpose", "clip:swing", "clip:reverse", "clip:pitch", "clip:pitch-target", "clip:pitch-mode", "clip:pitch-markers", "clip:pitch-scale", "clip:pitch-amount", "clip:tune-start", "clip:tune-end", "guide:tune", "clip:mute", "clip:color"},
+		UI: []string{"clip:rename", "clip:length-drag", "clip:loop", "clip:gain", "clip:fade-handles", "clip:transpose", "clip:swing", "clip:reverse", "clip:pitch", "clip:stretch", "clip:stretch-mode", "clip:semitones", "clip:formant", "clip:pitch-target", "clip:pitch-mode", "clip:pitch-markers", "clip:pitch-scale", "clip:pitch-amount", "clip:tune-start", "clip:tune-end", "guide:tune", "clip:mute", "clip:color"},
 		Params: []Param{req(pID("clip", "Clip id")), pStr("name", "Name"), pBeats("length", "Length"), pBeats("loopLength", "Loop the first N beats (0 = off)"),
 			pInt("transpose", "Semitones (MIDI)", -48, 48), pNum("swing", "Clip swing (-1 = project)", -1, 0.75), pNum("gain", "Clip gain dB (audio)", -48, 24),
 			pNum("fadeIn", "Fade in seconds", 0, 600), pNum("fadeOut", "Fade out seconds", 0, 600), pBool("reverse", "Play reversed (audio)"),
+			pNum("stretch", "Duration ratio, 1 restores original speed", .1, 10), pNum("semitones", "Pitch shift preserving duration", -36, 36), pNum("formant", "Vocal formant shift in semitones", -24, 24), pEnum("stretchMode", "Processing mode", "auto", "vocal", "drums", "music"),
 			pNum("pitch", "Varispeed semitones (audio)", -24, 24), pEnum("pitchMode", "Tune a fixed note, project scale or only marked notes", "note", "scale", "markers"), pEnum("pitchScale", "Scale override using project root", append([]string{"project"}, scaleNames()...)...), pJSON("pitchMarkers", `Replace clip-relative pitch markers [{"at":0.5,"target":69}] (seconds, MIDI); [] clears`), pInt("pitchTarget", "Sustained-note correction target MIDI (36–84)", 36, 84), pNum("pitchAmount", "Pitch correction strength (0 = bypass)", 0, 1), pNum("tuneStart", "Tune region start in seconds from the clip start", 0, 36000), pNum("tuneEnd", "Tune region end in seconds from the clip start (0 = end)", 0, 36000), pNum("offset", "Seconds into the asset (audio)", 0, 36000), pBool("muted", "Mute clip"), pStr("color", "#rrggbb")},
 		Run: func(c *Ctx) (any, error) {
 			cl, _, err := clipArg(c, "clip")
@@ -146,7 +147,7 @@ func init() {
 				return nil, err
 			}
 			a := c.Args
-			audioOnly := []string{"gain", "fadeIn", "fadeOut", "reverse", "pitch", "pitchMode", "pitchScale", "pitchMarkers", "pitchTarget", "pitchAmount", "tuneStart", "tuneEnd", "offset"}
+			audioOnly := []string{"stretch", "stretchMode", "semitones", "formant", "gain", "fadeIn", "fadeOut", "reverse", "pitch", "pitchMode", "pitchScale", "pitchMarkers", "pitchTarget", "pitchAmount", "tuneStart", "tuneEnd", "offset"}
 			midiOnly := []string{"transpose", "swing"}
 			for _, k := range audioOnly {
 				if a.Has(k) && cl.Kind != "audio" {
@@ -190,6 +191,30 @@ func init() {
 			}
 			if a.Has("pitch") {
 				cl.Pitch = a.Float("pitch")
+			}
+			if a.Has("stretch") {
+				old := cl.Stretch
+				if old == 0 {
+					old = 1
+				}
+				cl.Stretch = a.Float("stretch")
+				if !a.Has("length") {
+					tm := c.P.TempoMap()
+					start := tm.Seconds(cl.Start)
+					cl.Length = r6(tm.Beat(start+(tm.Seconds(cl.End())-start)*cl.Stretch/old) - cl.Start)
+				}
+			}
+			if a.Has("stretchMode") {
+				cl.StretchMode = a.String("stretchMode")
+				if cl.StretchMode == "auto" {
+					cl.StretchMode = ""
+				}
+			}
+			if a.Has("formant") {
+				cl.Formant = a.Float("formant")
+			}
+			if a.Has("semitones") {
+				cl.Semitones = a.Float("semitones")
 			}
 			if a.Has("pitchMode") {
 				cl.PitchMode = a.String("pitchMode")
@@ -357,7 +382,7 @@ func init() {
 				if cl.Reverse && loopsBefore && loopsAfter {
 					delta = 0 // the right edge does not anchor an active loop
 				}
-				cl.Offset = r6(cl.Offset + delta*math.Pow(2, cl.Pitch/12))
+				cl.Offset = r6(cl.Offset + delta*clipSourceRate(cl))
 				if cl.Offset < 0 {
 					return nil, Errf("invalid", "cannot extend before the start of the recording")
 				}
@@ -999,7 +1024,7 @@ func splitClip(p *model.Project, cl *model.Clip, at float64) *model.Clip {
 			cl.LoopLength, right.LoopLength = 0, 0
 		}
 	} else {
-		rate := math.Pow(2, cl.Pitch/12)
+		rate := clipSourceRate(cl)
 		if cl.Reverse {
 			// The left piece plays the later portion of the source backward.
 			cl.Offset = r6(cl.Offset + (p.Seconds(right.End())-p.Seconds(at))*rate)
@@ -1290,4 +1315,12 @@ func generatePattern(p *model.Project, cl *model.Clip, style string, bars int, s
 	}
 	cl.SortNotes()
 	return len(cl.Notes) - before
+}
+
+// clipSourceRate is source seconds per song second for trim and split.
+func clipSourceRate(c *model.Clip) float64 {
+	if c.Stretch > 0 && c.Stretch != 1 {
+		return 1 / c.Stretch
+	}
+	return math.Pow(2, c.Pitch/12)
 }

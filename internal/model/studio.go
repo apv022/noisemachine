@@ -374,6 +374,9 @@ func validateStudioClip(c *Clip, clips map[string]bool, bad func(string, ...any)
 	if c.Stretch != 0 && !inRange(c.Stretch, 0.1, 10) || !inRange(c.Semitones, -36, 36) || !inRange(c.Formant, -24, 24) {
 		bad("clip %s: stretch must be 0.1-10, pitch ±36 and formant ±24 semitones", c.ID)
 	}
+	if (c.Stretch != 0 && c.Stretch != 1 || c.Semitones != 0 || c.Formant != 0) && (c.Kind != "audio" || c.Reverse || c.Pitch != 0 || c.HitMove != nil) {
+		bad("clip %s: use a forward audio clip without varispeed or hit moves for independent pitch and stretch", c.ID)
+	}
 	switch c.StretchMode {
 	case "", "vocal", "drums", "music":
 	default:

@@ -87,3 +87,5 @@ NM=/tmp/nm NM_TEST_SINK=nm_live node live.mjs
 (cd ../.. && NM_TEST_SINK=nm_live go test -count=1 -run TestPulse -v ./internal/live)
 pactl unload-module "$module"
 ```
+
+Run `NM=/tmp/nm node transform.mjs` from this directory to compare Inspector and CLI pitch, duration and formant edits. This test creates its own tone and checks trim, split, undo, redo, reload and matching exports.
