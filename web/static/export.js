@@ -139,6 +139,7 @@ export function renderLibrary(pane) {
   const p = S.p;
   const used = new Set();
   for (const t of p.tracks) {
+    if (t.frozen) used.add(t.frozen);
     for (const c of t.clips || []) { if (c.asset) used.add(c.asset); if (c.source) used.add(c.source.asset); }
     for (const z of (t.instrument && t.instrument.zones) || []) used.add(z.asset);
   }

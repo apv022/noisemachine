@@ -38,8 +38,8 @@ func fadeGain(x float64, shape string) float64 {
 	return x
 }
 
-// envDB evaluates a clip gain envelope at sec, in dB.
-func envDB(pts []model.GainPoint, sec float64) float64 {
+// EnvelopeDB evaluates a clip gain envelope at sec, in dB.
+func EnvelopeDB(pts []model.GainPoint, sec float64) float64 {
 	if sec <= pts[0].At {
 		return pts[0].DB
 	}
@@ -100,7 +100,7 @@ func mixRegion(rg *region, l, r []float32, f0, n int) {
 		}
 		if len(rg.env) > 0 {
 			if pf%32 == 0 || i == max(0, rg.startF-f0) {
-				envG = dsp.DBToGain(envDB(rg.env, float64(pf)/rg.envFS))
+				envG = dsp.DBToGain(EnvelopeDB(rg.env, float64(pf)/rg.envFS))
 			}
 			g *= envG
 		}

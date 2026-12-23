@@ -614,6 +614,9 @@ func renderErr(err error) error {
 func assetUsers(p *model.Project, id string) []string {
 	var out []string
 	for _, t := range p.Tracks {
+		if t.Frozen == id {
+			out = append(out, t.ID)
+		}
 		for _, cl := range t.Clips {
 			if cl.Asset == id || (cl.Source != nil && cl.Source.Asset == id) {
 				out = append(out, cl.ID)

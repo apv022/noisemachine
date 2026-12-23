@@ -135,9 +135,11 @@ func init() {
 			return moved, nil
 		}})
 	Register(&Command{Name: "clip.set", Summary: "Edit clip properties (length, loop, gain, fades, transpose, swing, reverse, pitch)", Mutates: true,
-		UI: []string{"clip:rename", "clip:length-drag", "clip:loop", "clip:gain", "clip:fade-handles", "clip:transpose", "clip:swing", "clip:reverse", "clip:pitch", "clip:stretch", "clip:stretch-mode", "clip:semitones", "clip:formant", "clip:pitch-target", "clip:pitch-mode", "clip:pitch-markers", "clip:pitch-scale", "clip:pitch-amount", "clip:tune-start", "clip:tune-end", "guide:tune", "clip:mute", "clip:color"},
+		UI: []string{"clip:rename", "clip:length-drag", "clip:loop", "clip:gain", "clip:fade-handles", "clip:shape-in", "clip:shape-out", "clip:channels", "clip:invert", "clip:dc", "clip:envelope", "clip:transpose", "clip:swing", "clip:reverse", "clip:pitch", "clip:stretch", "clip:stretch-mode", "clip:semitones", "clip:formant", "clip:pitch-target", "clip:pitch-mode", "clip:pitch-markers", "clip:pitch-scale", "clip:pitch-amount", "clip:tune-start", "clip:tune-end", "guide:tune", "clip:mute", "clip:color"},
 		Params: []Param{req(pID("clip", "Clip id")), pStr("name", "Name"), pBeats("length", "Length"), pBeats("loopLength", "Loop the first N beats (0 = off)"),
 			pInt("transpose", "Semitones (MIDI)", -48, 48), pNum("swing", "Clip swing (-1 = project)", -1, 0.75), pNum("gain", "Clip gain dB (audio)", -48, 24),
+			pEnum("fadeInShape", "Fade in curve", fadeShapes...), pEnum("fadeOutShape", "Fade out curve", fadeShapes...),
+			pEnum("channelMode", "Audio channels", "stereo", "left", "right", "swap", "mono"), pBool("invertPhase", "Invert polarity"), pBool("removeDc", "Remove DC offset"), pJSON("gainPoints", "Gain envelope [{at:seconds,db:gain}]"),
 			pNum("fadeIn", "Fade in seconds", 0, 600), pNum("fadeOut", "Fade out seconds", 0, 600), pBool("reverse", "Play reversed (audio)"),
 			pNum("stretch", "Duration ratio, 1 restores original speed", .1, 10), pNum("semitones", "Pitch shift preserving duration", -36, 36), pNum("formant", "Vocal formant shift in semitones", -24, 24), pEnum("stretchMode", "Processing mode", "auto", "vocal", "drums", "music"),
 			pNum("pitch", "Varispeed semitones (audio)", -24, 24), pEnum("pitchMode", "Tune a fixed note, project scale or only marked notes", "note", "scale", "markers"), pEnum("pitchScale", "Scale override using project root", append([]string{"project"}, scaleNames()...)...), pJSON("pitchMarkers", `Replace clip-relative pitch markers [{"at":0.5,"target":69}] (seconds, MIDI); [] clears`), pInt("pitchTarget", "Sustained-note correction target MIDI (36–84)", 36, 84), pNum("pitchAmount", "Pitch correction strength (0 = bypass)", 0, 1), pNum("tuneStart", "Tune region start in seconds from the clip start", 0, 36000), pNum("tuneEnd", "Tune region end in seconds from the clip start (0 = end)", 0, 36000), pNum("offset", "Seconds into the asset (audio)", 0, 36000), pBool("muted", "Mute clip"), pStr("color", "#rrggbb")},
@@ -147,7 +149,7 @@ func init() {
 				return nil, err
 			}
 			a := c.Args
-			audioOnly := []string{"stretch", "stretchMode", "semitones", "formant", "gain", "fadeIn", "fadeOut", "reverse", "pitch", "pitchMode", "pitchScale", "pitchMarkers", "pitchTarget", "pitchAmount", "tuneStart", "tuneEnd", "offset"}
+			audioOnly := []string{"fadeInShape", "fadeOutShape", "channelMode", "invertPhase", "removeDc", "gainPoints", "stretch", "stretchMode", "semitones", "formant", "gain", "fadeIn", "fadeOut", "reverse", "pitch", "pitchMode", "pitchScale", "pitchMarkers", "pitchTarget", "pitchAmount", "tuneStart", "tuneEnd", "offset"}
 			midiOnly := []string{"transpose", "swing"}
 			for _, k := range audioOnly {
 				if a.Has(k) && cl.Kind != "audio" {
@@ -179,6 +181,31 @@ func init() {
 			}
 			if a.Has("gain") {
 				cl.Gain = a.Float("gain")
+			}
+			if a.Has("fadeInShape") {
+				cl.FadeInShape = a.String("fadeInShape")
+			}
+			if a.Has("fadeOutShape") {
+				cl.FadeOutShape = a.String("fadeOutShape")
+			}
+			if a.Has("channelMode") {
+				cl.ChannelMode = a.String("channelMode")
+				if cl.ChannelMode == "stereo" {
+					cl.ChannelMode = ""
+				}
+			}
+			if a.Has("invertPhase") {
+				cl.InvertPhase = a.Bool("invertPhase")
+			}
+			if a.Has("removeDc") {
+				cl.RemoveDC = a.Bool("removeDc")
+			}
+			if a.Has("gainPoints") {
+				var points []model.GainPoint
+				if err := a.Decode("gainPoints", &points); err != nil {
+					return nil, err
+				}
+				cl.GainPoints = points
 			}
 			if a.Has("fadeIn") {
 				cl.FadeIn = a.Float("fadeIn")
@@ -376,6 +403,7 @@ func init() {
 				// Forward clips anchor to their left edge; reversed clips anchor to
 				// their right edge. Offsets measure source seconds, not song seconds.
 				delta := c.P.Seconds(start) - c.P.Seconds(cl.Start)
+				cl.GainPoints = shiftEnvelope(cl.GainPoints, delta)
 				if cl.Reverse {
 					delta = c.P.Seconds(cl.End()) - c.P.Seconds(end)
 				}
@@ -1048,6 +1076,7 @@ func splitClip(p *model.Project, cl *model.Clip, at float64) *model.Clip {
 		} else {
 			right.Offset = r6(cl.Offset + (p.Seconds(at)-p.Seconds(cl.Start))*rate)
 		}
+		right.GainPoints = shiftEnvelope(cl.GainPoints, p.Seconds(at)-p.Seconds(cl.Start))
 		right.FadeIn = 0
 		cl.FadeOut = 0
 	}

@@ -108,6 +108,16 @@ function trackPanel(t, focusFx) {
       h('button.ui-button', { 'data-size': 'sm', 'data-variant': 'quiet', 'data-tone': 'danger', onclick: () => { if (confirm(`Remove track “${t.name}”? Undo brings it back; recorded audio files stay in assets/.`)) { select(null, null); run(() => act('tracks:remove', 'track.remove', { ids: t.id })); } } }, 'Remove')));
   }
 
+  if (t.kind === 'instrument' || t.kind === 'audio') {
+    wrap.append(h('section.nm-isec', { id: 'track-print' }, h('h3', null, 'Render track'),
+      t.frozen ? h('p.ui-hint', null, 'Playing the frozen audio. Unfreeze to hear edits to clips and effects.') :
+        h('p.ui-hint', null, 'Freeze keeps the source. Bounce adds an audio track and mutes the original. Join replaces all clips on this audio track.'),
+      h('div.nm-row', null,
+        t.frozen ? h('button.ui-button', { onclick: () => run(() => act('track:unfreeze', 'track.unfreeze', { track: t.id })) }, 'Unfreeze') :
+          h('button.ui-button', { onclick: () => run(() => act('track:freeze', 'track.freeze', { track: t.id })) }, 'Freeze'),
+        !t.frozen ? h('button.ui-button', { onclick: () => run(() => act('track:bounce', 'track.bounce', { track: t.id })) }, 'Bounce') : null,
+        !t.frozen && t.kind === 'audio' ? h('button.ui-button', { onclick: () => run(() => act('track:join', 'clip.join', { track: t.id })) }, 'Join all clips') : null)));
+  }
   if (t.kind === 'audio') {
     wrap.append(h('section.nm-isec', null, h('h3', null, 'Live recording'),
       field('Input', h('select.ui-select', { onchange: e => run(() => act('track:input', 'track.set', { track: t.id, input: e.target.value })) },
@@ -326,6 +336,7 @@ function clipPanel(c, t) {
       c.kind === 'audio' ? field('Fade in s', h('input.ui-input', { type: 'number', step: 0.01, min: 0, value: c.fadeIn, onchange: e => clipSet('clip:fade-handles', 'fadeIn', num(e.target) || 0) })) : null,
       c.kind === 'audio' ? field('Fade out s', h('input.ui-input', { type: 'number', step: 0.01, min: 0, value: c.fadeOut, onchange: e => clipSet('clip:fade-handles', 'fadeOut', num(e.target) || 0) })) : null,
     ),
+    c.kind === 'audio' ? clipLevels(c, clipSet) : null,
     h('div.nm-row', null,
       h('label.nm-inline', null, h('input', { type: 'checkbox', checked: c.muted, onchange: e => clipSet('clip:mute', 'muted', e.target.checked) }), ' Muted'),
       c.kind === 'audio' ? h('label.nm-inline', null, h('input', { type: 'checkbox', checked: c.reverse, onchange: e => clipSet('clip:reverse', 'reverse', e.target.checked) }), ' Reverse') : null,
@@ -447,4 +458,33 @@ function vocalPanel(c) {
     button('Split note', () => run(() => act('vocal:split', 'vocal.split', { ...args, at: num(at) }))),
     button('Merge next', () => run(() => act('vocal:merge', 'vocal.merge', args))),
     button('Clear vocal edits', () => run(() => act('vocal:reset', 'vocal.reset', { clip: c.id })))) : null);
+}
+
+function clipLevels(c, clipSet) {
+  const menu = (label, key, change) => field(label, h('select.ui-select', { 'aria-label': label, onchange: e => change(e.target.value) },
+    enumOf('clip.set', key).map(value => h('option', { value, selected: c[key] === value }, value))));
+  const mode = h('select.ui-select', { 'aria-label': 'Measure clip by', onchange: () => { target.value = { peak: -1, rms: -18, lufs: -16 }[mode.value]; } },
+    ['peak', 'rms', 'lufs'].map(value => h('option', { value }, value)));
+  const target = h('input.ui-input', { type: 'number', min: -60, max: 0, value: -1, step: .1, 'aria-label': 'Clip target level' });
+  const envelope = h('textarea.ui-input', { rows: 3, 'aria-label': 'Gain points', placeholder: '0 0\n1 -6', value: (c.gainPoints || []).map(p => p.at + ' ' + p.db).join('\n') });
+  function savePoints() {
+    const points = [];
+    for (const line of envelope.value.split('\n')) {
+      if (!line.trim()) continue;
+      const values = line.trim().split(/\s+/).map(Number);
+      if (values.length !== 2 || !values.every(Number.isFinite)) return toast('Enter seconds and dB on each line.', 'warn');
+      points.push({ at: values[0], db: values[1] });
+    }
+    clipSet('clip:envelope', 'gainPoints', points);
+  }
+  return h('details#clip-levels', null, h('summary', null, 'Levels, channels and crossfade'),
+    menu('Input channels', 'channelMode', value => clipSet('clip:channels', 'channelMode', value)),
+    menu('Fade in curve', 'fadeInShape', value => clipSet('clip:shape-in', 'fadeInShape', value)), menu('Fade out curve', 'fadeOutShape', value => clipSet('clip:shape-out', 'fadeOutShape', value)),
+    h('label.nm-inline', null, h('input', { type: 'checkbox', checked: c.invertPhase, onchange: e => clipSet('clip:invert', 'invertPhase', e.target.checked) }), 'Invert polarity'),
+    h('label.nm-inline', null, h('input', { type: 'checkbox', checked: c.removeDc, onchange: e => clipSet('clip:dc', 'removeDc', e.target.checked) }), 'Remove DC'),
+    h('button.ui-button', { onclick: () => run(() => act('clip:crossfade', 'clip.crossfade', { clip: c.id, shape: c.fadeOutShape || 'equal-power' })) }, 'Crossfade next overlap'),
+    field('Gain points · seconds and dB per line', envelope),
+    h('button.ui-button', { onclick: savePoints }, 'Set gain points'),
+    field('Measure by', mode), field('Target', target),
+    h('button.ui-button', { onclick: () => run(() => act('clip:normalize', 'clip.normalize', { clip: c.id, mode: mode.value, target: Number(target.value) })) }, 'Normalize clip'));
 }

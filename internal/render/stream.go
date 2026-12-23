@@ -990,7 +990,7 @@ func (s *Stream) runTrack(st *trackState, n int) {
 		}
 		st.hasLive = false
 	}
-	if st.trim != 1 {
+	if st.t.Frozen == "" && st.trim != 1 { // frozen audio already includes pre-insert trim
 		for i := 0; i < n; i++ {
 			st.l[i] *= st.trim
 			st.r[i] *= st.trim

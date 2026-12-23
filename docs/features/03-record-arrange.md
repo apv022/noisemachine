@@ -14,13 +14,13 @@
 | Take lanes and comping | Ardour | partial | clip.comp sections, no lane view |
 | Edit while playing | all | partial | native transport adopts edits, browser preview still uses a fixed render |
 | Trim, split, fades, duplicate, loop, reverse | all | have |  |
-| Fade shapes and crossfades | Ardour, Audacity | partial | shapes and clip gain curves render, no command and no crossfade |
+| Fade shapes and crossfades | Ardour, Audacity | have | clip.set curves and clip.crossfade for the next overlap |
 | Slip contents, nudge, align | Ardour | left |  |
 | Ripple edit | Ardour, Audacity | left |  |
-| Join or consolidate, bounce in place, freeze | Ardour | left |  |
+| Join or consolidate, bounce in place, freeze | Ardour | partial | track.freeze/unfreeze, clip.join all audio clips on track, track.bounce to new track |
 | Strip silence, truncate silence | Ardour, Audacity | left |  |
-| Normalise by peak, RMS or loudness; clip gain envelope | Ardour, Audacity | partial | clip gain; the gain envelope renders but has no command |
-| Remove DC offset, invert, swap channels, mono/stereo | Audacity | partial | renders on master, no command |
+| Normalise by peak, RMS or loudness; clip gain envelope | Ardour, Audacity | have | clip.normalize and clip.set gainPoints |
+| Remove DC offset, invert, swap channels, mono/stereo | Audacity | have | clip.set and Inspector |
 | Time stretch keeping pitch | Ardour, Audacity | have | Duration ratio in Inspector, forward audio |
 | Pitch shift keeping time, with formants | Audacity, Ardour | have | Pitch only and Formant, vocal mode for solo voices |
 | Transient detection and split at transients | Ardour | left |  |

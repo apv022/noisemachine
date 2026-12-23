@@ -40,7 +40,7 @@ func TestSplitAudioPreservesRenderedSignal(t *testing.T) {
 			a := idOfResult(t, ex(t, e, "asset.import", map[string]any{"path": src}))
 			track := idOfResult(t, ex(t, e, "track.add", map[string]any{"kind": "audio"}))
 			clip := idOfResult(t, ex(t, e, "clip.add", map[string]any{"track": track, "asset": a, "start": 0.0, "length": 4.0}))
-			ex(t, e, "clip.set", map[string]any{"clip": clip, "reverse": reverse, "pitch": 12.0, "fadeIn": .1, "fadeOut": .15})
+			ex(t, e, "clip.set", map[string]any{"clip": clip, "reverse": reverse, "pitch": 12.0, "fadeIn": .1, "fadeOut": .15, "gainPoints": []map[string]any{{"at": 0., "db": -8.}, {"at": 2., "db": 0.}}})
 			assetPath := filepath.Join(e.Store.Dir, e.Project().Assets[0].File)
 			read := func(path string) []byte {
 				t.Helper()

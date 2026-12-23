@@ -96,3 +96,5 @@ Run `NM=/tmp/nm node formats.mjs` to export six formats with both types of stem,
 The formats test sets title and artist and attaches a small screenshot of the test project as cover art before rendering.
 
 Run `NM=/tmp/nm node tests/browser/master.mjs` from the repository root to check mix analysis, balance, style, reference matching and automatic mastering with a project reload in the CLI.
+
+Run `NM=/tmp/nm node tests/browser/transform.mjs --levels` to compare clip level edits, then freeze, reload, unfreeze, join and bounce.

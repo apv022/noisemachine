@@ -41,12 +41,15 @@ Columns:
 | `chord.to-clip` | CLI/API only | — | — | — |
 | `clip.add` | `timeline:drop-asset` `timeline:new-clip` | — | `timeline:drop-asset` `timeline:new-clip` | yes |
 | `clip.comp` | `clip:comp` | — | — | — |
+| `clip.crossfade` | `clip:crossfade` | — | — | — |
 | `clip.duplicate` | `key:ctrl+d` `timeline:duplicate` | yes: duplicate clip (Ctrl+D) | `key:ctrl+d` | — |
+| `clip.join` | `track:join` | — | — | — |
 | `clip.move` | `key:arrows` `timeline:drag-clip` | yes: nudge clip right (→); drag clip along the timeline | `key:arrows` `timeline:drag-clip` | — |
 | `clip.move-hit` | `clip:clear-hit` `clip:move-hit` | yes: move isolated hit and compare exports; clear hit move | `clip:clear-hit` `clip:move-hit` | — |
+| `clip.normalize` | `clip:normalize` | — | — | — |
 | `clip.quantize` | `key:q` `pianoroll:quantize` | yes: quantize selection (Q) | `key:q` | — |
 | `clip.remove` | `key:delete` `timeline:delete-clip` | yes: delete clip (Delete) | `key:delete` | — |
-| `clip.set` | `clip:color` `clip:fade-handles` `clip:formant` `clip:gain` `clip:length-drag` `clip:loop` `clip:mute` `clip:pitch-amount` `clip:pitch-markers` `clip:pitch-mode` `clip:pitch-scale` `clip:pitch-target` `clip:pitch` `clip:rename` `clip:reverse` `clip:semitones` `clip:stretch-mode` `clip:stretch` `clip:swing` `clip:transpose` `clip:tune-end` `clip:tune-start` `guide:tune` | yes: audio clip gain −3 dB; audio clip fade in 0.05 s; audio clip reverse; return audio clip forward; set tuning target A4; set tuning strength; tune to project scale; override scale on clip; set tuning region start; set tuning region end; mark individual notes; set note targets | `clip:fade-handles` `clip:gain` `clip:length-drag` `clip:pitch-amount` `clip:pitch-markers` `clip:pitch-mode` `clip:pitch-scale` `clip:pitch-target` `clip:rename` `clip:reverse` `clip:tune-end` `clip:tune-start` `guide:tune` | yes |
+| `clip.set` | `clip:channels` `clip:color` `clip:dc` `clip:envelope` `clip:fade-handles` `clip:formant` `clip:gain` `clip:invert` `clip:length-drag` `clip:loop` `clip:mute` `clip:pitch-amount` `clip:pitch-markers` `clip:pitch-mode` `clip:pitch-scale` `clip:pitch-target` `clip:pitch` `clip:rename` `clip:reverse` `clip:semitones` `clip:shape-in` `clip:shape-out` `clip:stretch-mode` `clip:stretch` `clip:swing` `clip:transpose` `clip:tune-end` `clip:tune-start` `guide:tune` | yes: audio clip gain −3 dB; audio clip fade in 0.05 s; audio clip reverse; return audio clip forward; set tuning target A4; set tuning strength; tune to project scale; override scale on clip; set tuning region start; set tuning region end; mark individual notes; set note targets | `clip:fade-handles` `clip:gain` `clip:length-drag` `clip:pitch-amount` `clip:pitch-markers` `clip:pitch-mode` `clip:pitch-scale` `clip:pitch-target` `clip:rename` `clip:reverse` `clip:tune-end` `clip:tune-start` `guide:tune` | yes |
 | `clip.split` | `key:s` `timeline:split` | yes: split clip at playhead (S); split audio at playhead | `key:s` | — |
 | `clip.transpose` | `pianoroll:snap-key` `pianoroll:transpose` | yes: transpose clip +1 | `pianoroll:snap-key` `pianoroll:transpose` | yes |
 | `clip.trim` | `clip:trim-end` `clip:trim-start` `timeline:trim-handles` | yes: trim audio clip start (handle); trim exact audio start; trim exact audio end | `clip:trim-end` `clip:trim-start` `timeline:trim-handles` | — |
@@ -167,10 +170,13 @@ Columns:
 | `tempo.remove-point` | `timeline:tempo-point-remove` | yes: remove tempo change | `timeline:tempo-point-remove` | — |
 | `tempo.set-point` | `timeline:tempo-point` | yes: tempo change at bar 3 | `timeline:tempo-point` | — |
 | `track.add` | `tracks:add` | yes: add sampler track | `tracks:add` | yes |
+| `track.bounce` | `track:bounce` | — | — | — |
 | `track.duplicate` | `tracks:duplicate` | yes: duplicate track | `tracks:duplicate` | — |
+| `track.freeze` | `track:freeze` | — | — | — |
 | `track.move` | `tracks:drag-reorder` | yes: move track down | `tracks:drag-reorder` | — |
 | `track.remove` | `tracks:remove` | yes: remove track (confirm) | `tracks:remove` | — |
 | `track.set` | `mixer:gain` `mixer:mute` `mixer:output` `mixer:pan` `mixer:solo` `track:input` `track:monitor` `tracks:arm` `tracks:color` `tracks:rename` | yes: mute Drums; solo Keys; unsolo Keys for audio export | `mixer:gain` `mixer:mute` `mixer:pan` `mixer:solo` `tracks:rename` | yes |
+| `track.unfreeze` | `track:unfreeze` | — | — | — |
 | `transcribe.run` | `capture:transcribe` `pianoroll:retranscribe` | — | `capture:transcribe` | yes |
 | `transport.play` | `transport:live-play` | — | — | — |
 | `transport.record` | `mixer:record` | — | — | — |
@@ -193,6 +199,6 @@ Columns:
 | `zone.remove` | `sampler:zone-remove` | yes: remove sampler zone | `sampler:zone-remove` | — |
 | `zone.set` | `sampler:zone-edit` | yes: sampler zone gain −4 dB | `sampler:zone-edit` | — |
 
-**Totals:** 179 commands; 124 have UI controls; 78 were run through the UI in a browser test; 50 were checked UI-vs-CLI operation by operation; 28 ran in demo B; 63 were exercised both in the browser and from the CLI.
+**Totals:** 185 commands; 130 have UI controls; 78 were run through the UI in a browser test; 50 were checked UI-vs-CLI operation by operation; 28 ran in demo B; 63 were exercised both in the browser and from the CLI.
 
-**UI controls not yet driven by a browser test:** `asset.analyze`, `asset.remove`, `audio.close`, `audio.set`, `automation.set`, `chain.apply`, `chain.list`, `chain.remove`, `chain.save`, `clip.comp`, `device.list`, `job.cancel`, `live.note`, `master.analyze`, `master.auto`, `master.chain`, `master.match`, `master.meters`, `master.reference`, `mix.auto`, `playback.clients`, `record.capture`, `record.measure-latency`, `recording.keep`, `render.ab`, `tags.clear`, `tags.cover`, `tags.get`, `tags.set`, `take.select`, `transport.play`, `transport.record`, `transport.seek`, `transport.stop`, `vocal.align`, `vocal.chain`, `vocal.curve`, `vocal.detect`, `vocal.double`, `vocal.edit`, `vocal.harmony`, `vocal.merge`, `vocal.reset`, `vocal.snap`, `vocal.split`, `warp.set`.
+**UI controls not yet driven by a browser test:** `asset.analyze`, `asset.remove`, `audio.close`, `audio.set`, `automation.set`, `chain.apply`, `chain.list`, `chain.remove`, `chain.save`, `clip.comp`, `clip.crossfade`, `clip.join`, `clip.normalize`, `device.list`, `job.cancel`, `live.note`, `master.analyze`, `master.auto`, `master.chain`, `master.match`, `master.meters`, `master.reference`, `mix.auto`, `playback.clients`, `record.capture`, `record.measure-latency`, `recording.keep`, `render.ab`, `tags.clear`, `tags.cover`, `tags.get`, `tags.set`, `take.select`, `track.bounce`, `track.freeze`, `track.unfreeze`, `transport.play`, `transport.record`, `transport.seek`, `transport.stop`, `vocal.align`, `vocal.chain`, `vocal.curve`, `vocal.detect`, `vocal.double`, `vocal.edit`, `vocal.harmony`, `vocal.merge`, `vocal.reset`, `vocal.snap`, `vocal.split`, `warp.set`.

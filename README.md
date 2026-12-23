@@ -404,3 +404,9 @@ The streaming target is −14 LUFS, podcast −16, CD −10, loud −9 and club 
 **Mixer → Effect chains** appends editable inserts, including built-in drum, bass, bus, vocal and master chains. Save takes a project-local copy of all inserts on the selected channel. Removing a saved chain keeps applied copies. Faders and automation are separate. The CLI commands are `chain list`, `chain apply --track t1 --name drum-punch`, `chain save --track t1 --name Custom` and `chain remove --name Custom`.
 
 **Meter history** in Export → Mastering analyzes the full render. Move the time slider to inspect a spectrum and stereo scope. The plots sample up to about 500 instants. Loudness and true peak use all frames. K-14 and VU are digital approximations with 0 VU calibrated to a −18 dBFS sine wave. Run `master meters --json` to get the same snapshots in the CLI.
+
+### Edit and print audio
+
+Select an audio clip and expand **Levels, channels and crossfade**. Enter one pair of seconds and dB per line to set a gain curve. Crossfade uses the overlap with the next clip on the track. Normalize measures the clip before track effects. RMS and LUFS targets can push peaks above full scale.
+
+Select the track name for **Render track**. Freeze renders clips and inserts and keeps the originals for unfreezing. Bounce creates an audio track and mutes the source. Join replaces every clip on an audio track with one clip before inserts. These actions support undo. Use an unlocked, ungrouped track with one output and no sidechained inserts.
