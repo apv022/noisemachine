@@ -14,11 +14,11 @@
 | One-click vocal chains | (all) | have | 14 editable chains |
 | De-esser | Calf, LSP | have |  |
 | Breath control | LSP gate | have |  |
-| Noise reduction from a profile | Audacity | partial | fx.data accepts a profile, learning command still missing |
+| Noise reduction from a profile | Audacity | have | repair.learn estimates noise from the quietest source audio |
 | Voice denoise with a trained network (RNNoise) | noise-repellent, RNNoise | have |  |
 | Hum removal | Audacity notch | have |  |
 | Click and crackle removal, repair | Audacity | have |  |
-| De-clip | Audacity ClipFix | left | repair function only, no command |
+| De-clip | Audacity ClipFix | have | repair.run swaps in a repaired source for the selected clip |
 | De-reverb | (iZotope; none standard) | have |  |
 | Plosive reduction | Audacity | have | deplosive insert |
 | Vocal isolate and reduce by centre extraction | Audacity | left |  |

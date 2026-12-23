@@ -523,6 +523,11 @@ function clipLevels(c, clipSet) {
     clipSet('clip:envelope', 'gainPoints', points);
   }
   return h('details#clip-levels', null, h('summary', null, 'Levels, channels and crossfade'),
+    h('details', null, h('summary', null, 'Repair audio'),
+      h('p.ui-hint', null, 'Analyze the whole source. Declip changes this clip. Noise and automatic repairs add inserts to the entire track.'),
+      h('button.ui-button', { onclick: async () => { const r = await run(() => act('repair:run', 'repair.run', { clip: c.id })); if (r) toast('Peaks repaired: ' + r.result.repaired); } }, 'Declip source'),
+      h('button.ui-button', { onclick: () => run(() => act('repair:learn', 'repair.learn', { clip: c.id })) }, 'Learn noise'),
+      h('button.ui-button', { onclick: async () => { const r = await run(() => act('repair:auto', 'repair.auto', { clip: c.id })); if (r) toast('Repair inserts added: ' + (r.result.inserts || []).length); } }, 'Auto repair')),
     menu('Input channels', 'channelMode', value => clipSet('clip:channels', 'channelMode', value)),
     menu('Fade in curve', 'fadeInShape', value => clipSet('clip:shape-in', 'fadeInShape', value)), menu('Fade out curve', 'fadeOutShape', value => clipSet('clip:shape-out', 'fadeOutShape', value)),
     h('label.nm-inline', null, h('input', { type: 'checkbox', checked: c.invertPhase, onchange: e => clipSet('clip:invert', 'invertPhase', e.target.checked) }), 'Invert polarity'),

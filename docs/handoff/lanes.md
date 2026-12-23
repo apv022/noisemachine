@@ -99,7 +99,9 @@ Merged into master. The saved state below describes the branch at handoff.
 
 **Integrated.** `vocal.harmony`, `vocal.double`, `vocal.align` (pairing equal note counts in order). Vocal chains via `vocal.chain` include pop, rap, trap, indie, ballad, radio, whisper, robot, choir, telephone, podcast, metal, lo-fi, hyperpop.
 
-**Missing.** Commands `repair.run`, `repair.learn`, `repair.auto`. `internal/stems` with `stems.split` and `stems.karaoke`. Analysis commands for tempo, key, transients and chords, beatbox to drums, polyphonic transcription, `clip.fit-tempo`, `clip.quantize-audio`, `clip.split-transients`, `warp.*`.
+**Integrated.** repair.run declips a source for one clip. repair.learn adds a profiled denoiser. repair.auto scans hum, clicks and noise for track insert suggestions and applies them in one undo step.
+
+**Missing.** `internal/stems` with `stems.split` and `stems.karaoke`. Analysis commands for tempo, key, transients and chords, beatbox to drums, polyphonic transcription, `clip.fit-tempo`, `clip.quantize-audio`, `clip.split-transients`, `warp.*`.
 
 ## wip/live: sound devices, live engine, MIDI, window
 
