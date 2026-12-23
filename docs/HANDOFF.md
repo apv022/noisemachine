@@ -95,7 +95,11 @@ With a test Chromium and ffprobe, run `NM=/tmp/nm node tests/browser/open-song.m
 
 ### Ubuntu 24.04 container
 
-A fresh ubuntu:24.04 image with Go 1.27.5 mounted read-only and gcc, g++, libc6-dev installed built the CLI with GOPROXY=off, GOSUMDB=off and GOFLAGS=-buildvcs=false. The CLI transcribed the hum, mastered the song, set tags and exported WAV, FLAC and MP3 before Python or FFmpeg was installed. The first concurrent suite run during exports measured 9.6% CPU for convolution against the 6% test limit. A fresh container with `go test -p 1 ./...` passed the suite with unchanged limits. Python 3 was installed afterwards for demo B. All 12 generated WAVs matched the baseline hashes. The browser, FFmpeg, Xvfb and virtual PulseAudio checks ran separately on Debian. A real Ubuntu laptop remains untested.
+A fresh ubuntu:24.04 image with Go 1.27.5 mounted read-only and gcc, g++, libc6-dev installed built the CLI with GOPROXY=off, GOSUMDB=off and GOFLAGS=-buildvcs=false. The CLI transcribed the hum, mastered the song, set tags and exported WAV, FLAC and MP3 before Python or FFmpeg was installed. The first concurrent suite run during exports measured 9.6% CPU for convolution against the 6% test limit. A fresh container with `go test -p 1 ./...` passed the suite with unchanged limits. Python 3 was installed afterwards for demo B. All 12 generated WAVs matched the baseline hashes.
+
+With the test tools installed and only loopback networking enabled, the Ubuntu rerun at 887fab9 passed vet, the serial Go suite, both agent checks above and Guided through three-format download. Both agent checks reproduced the Debian tags, levels and open-song hashes. The songs matched on 118 MIDI notes with a worst relative onset difference of 16.3 ms. FFmpeg measured −14.004 LUFS and −1.76 dBTP for browser WAV and FLAC, −14.008 LUFS and −1.72 dBTP for CLI WAV and FLAC. MP3 measured −14.189 LUFS and −1.96 dBTP in the browser path and −14.195 LUFS and −2.27 dBTP via CLI. All six passed decoding, clipping, metadata, art and byte-identical re-export checks.
+
+During exports and the Go suite the 20-track virtual PulseAudio test failed with two underruns and 770 silent frames. The isolated 60-second rerun at 256 frames passed all 300 edits with zero underruns. Five loopback clicks landed within one frame at 48 kHz. Browser recording, count-in, reload, meters, live edits, reconnect and return to browser playback passed. Avoid heavy background work while recording. Xvfb desktop verification ran on Debian only.
 
 ### Latest verification
 
@@ -107,7 +111,20 @@ The seven saved lanes are integrated. Space was squashed to leave out an old exe
 
 Go 1.27.5 on Debian 13, with the repository's pinned headless Chromium and PulseAudio. After each of the first four merges, I ran vet, gofmt, Go tests, capture-check, the five setup browser scripts, UI/CLI equivalence and both demos with compare. Each time, all 12 WAV files under the CLI demo's renders directory matched the a396eb1 build byte for byte. Run the timing-sensitive tests away from other heavy jobs. During setup, concurrent runs exceeded the large-song edit and fake microphone tolerances. The same checks passed with less contention and unchanged thresholds.
 
-Additional CLI checks used an Am7 chord converted to an arpeggio, both new synths and a comp2/truepeak chain. Undoing both inserts restored the exact original mix. The later Ubuntu container run covers the CLI. Physical devices remain unverified.
+Additional CLI checks used an Am7 chord converted to an arpeggio, both new synths and a comp2/truepeak chain. Undoing both inserts restored the exact original mix. See the Ubuntu results above for browser and CLI checks with virtual devices.
+
+### Acceptance on APV’s laptop
+
+Build locally and open a disposable demo from the repo root after setup.
+
+```sh
+go build -o /tmp/nm ./cmd/noisemachine
+song="$(mktemp -d)/song"
+NM=/tmp/nm scripts/demo-b.sh "$song"
+/tmp/nm desktop -C "$song"
+```
+
+Check desktop launch, close and menu integration. Test Guided with the browser microphone, then Mixer with headphones, a real input and a MIDI keyboard. Listen for dropouts and measure monitoring delay. For the separate Raygent check, keep the disposable song open and scope the agent to that project. Have it use the server-backed CLI with `-C "$song"` and no `--local` to add backing and render a WAV. Check the visible clip, browser undo and unchanged dry source as in open-song.mjs.
 
 ### Where audio runs
 

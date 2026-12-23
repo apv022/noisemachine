@@ -17,4 +17,4 @@
 | MIDI learn for knobs | LMMS, Ardour | left |  |
 | Themes, light and dark, zoom | LMMS, Ardour | partial | dark |
 | Autosave and crash recovery | all | have |  |
-| Builds and runs on a clean Ubuntu | all | have | Ubuntu 24.04 container, Go 1.27.5, gcc, g++ and libc6-dev, CLI transcription, mastering and three formats |
+| Builds and runs on a clean Ubuntu | all | have | Ubuntu 24.04 container, Go 1.27.5, gcc, g++ and libc6-dev, offline browser and CLI song checks, three formats, virtual PulseAudio and open-studio undo. Physical desktop pending |
