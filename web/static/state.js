@@ -1,3 +1,4 @@
+import { bindRange } from '/vendor/ui-kit/range.js';
 // state.js: shared UI state and small DOM helpers.
 
 export const S = {
@@ -48,6 +49,7 @@ export function h(tag, attrs, ...kids) {
     if (k === null || k === undefined || k === false) continue;
     el.append(k instanceof Node ? k : document.createTextNode(String(k)));
   }
+  if (el.matches("input.ui-range")) bindRange(el);
   return el;
 }
 

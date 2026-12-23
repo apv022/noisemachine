@@ -241,7 +241,7 @@ input.nm-pval { width: 100%; box-sizing: border-box; background: var(--ui-surfac
 
 @layer ui.overrides {
 .nm-toolbar > .ui-select { width: auto; }
-.nm-strip { flex: 1 0 8.5rem; max-width: 18rem; min-width: 0; }
+.nm-strip { flex: 1 0 10rem; max-width: 18rem; min-width: 152px; }
 .nm-strips { justify-content: safe center; }
 .nm-stripname { font-size: 1rem; padding: .35rem; }
 .nm-clipname { font-size: .82rem; }
@@ -303,4 +303,22 @@ input.nm-pval { width: 100%; box-sizing: border-box; background: var(--ui-surfac
   .nm-toolbar .nm-zoom button { min-width: 36px; }
   .nm-strip { min-width: 8.5rem; }
 }
+}
+
+@layer ui.overrides {
+.nm-load { display: grid; width: 4.3rem; font: .72rem ui-monospace, monospace; color: var(--ui-muted); text-align: center; }
+.nm-load meter { width: 100%; height: .8rem; }
+@media (min-width: 1280px) {
+  .nm-top { flex-wrap: nowrap; column-gap: .55rem; }
+  .nm-top .ui-button { padding-inline: .6rem; }
+  .nm-transport, .nm-song, .nm-edit { flex-wrap: nowrap; }
+  .nm-save { white-space: nowrap; }
+}
+@media (min-width: 1280px) and (max-width: 1440px) {
+  .nm-top .nm-name { width: 7rem; }
+  .nm-top .ui-button { padding-inline: .4rem; }
+  .nm-swing .ui-range { width: 4rem; }
+  .nm-transport .ui-button span { display: none; }
+}
+@media (max-width: 960px) { .nm-load { display: none; } }
 }

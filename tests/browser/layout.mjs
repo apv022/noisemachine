@@ -19,7 +19,7 @@ const {b,page,errors} = await browser();
 try {
   await page.goto(s.url);
   await page.waitForSelector('.nm-clip');
-  for (const width of [1440,1920,390]) {
+  for (const width of [1280,1440,1920,390]) {
     await page.setViewport({width,height:width===390?844:950,isMobile:width===390,hasTouch:width===390});
     await page.waitForFunction(()=>window.nm?.S.p);
     for (const v of ['arrange','mixer']) {
@@ -33,6 +33,7 @@ try {
       },v);
       console.log(width,v,metrics);
       assert.ok(metrics[0]<=width);
+      if (width >= 1280) assert.ok(await page.$eval(".nm-top", el => el.offsetHeight < 80 && el.scrollWidth <= el.clientWidth));
       if (v==='arrange') assert.ok(metrics[1]>=metrics[2]-16);
       if (v==='mixer' && width>1000) assert.ok(metrics[1]>150);
     }

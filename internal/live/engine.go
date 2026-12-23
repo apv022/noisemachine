@@ -3,9 +3,9 @@ package live
 import (
 	"context"
 	"errors"
-	"math"
 	"runtime"
 	"slices"
+	"strings"
 	"sync"
 	"time"
 
@@ -259,6 +259,8 @@ func (s *sessionDevice) pump() {
 		got := d.Read(raw)
 		p.notes.last, p.notes.now = p.notes.now, native.Now()
 		p.block(s.period, raw[:got*ch], ch)
+		// Elapsed render time as a fraction of the period, smoothed over blocks.
+		p.load += .05 * ((native.Now()-p.notes.now)*p.fs/float64(s.period) - p.load)
 		for i := 0; i < s.period; i++ {
 			out[2*i], out[2*i+1] = p.outL[i], p.outR[i]
 		}
@@ -267,6 +269,7 @@ func (s *sessionDevice) pump() {
 }
 
 type Status struct {
+	RenderLoad  float64           `json:"renderLoad"`
 	Launched    map[string]string `json:"launched,omitempty"`
 	Recording   bool              `json:"recording"`
 	Session     string            `json:"session,omitempty"`
@@ -286,6 +289,7 @@ type Status struct {
 func (s *sessionDevice) status() Status {
 	st := Status{QueueFrames: s.queueFrames(), Open: true, Device: s.dev.Info, Revision: s.current.Project().Revision, Tracks: make([]trackLevel, model.MaxTracks)}
 	s.do(func(p *player) {
+		st.RenderLoad = p.load
 		st.Playing = p.playing
 		st.Recording, st.Counting = p.recording, p.countLeft > 0
 		f, _ := p.heard(p.k)
@@ -396,7 +400,11 @@ func (h *Engine) LiveCommand(ctx context.Context, name string, a core.Args) (any
 		s.do(func(p *player) { p.notes.push(p, ev) })
 	case "live.control":
 		target, v := a.String("target"), a.Float("value")
-		if t == nil || (!a.Bool("release") && (!a.Has("value") || target == "pan" && math.Abs(v) > 1)) {
+		if t == nil || strings.HasPrefix(target, "send/") {
+			return nil, core.Errf("invalid", "invalid live target")
+		}
+		prm, err := s.current.Project().AutomationParam(t, target)
+		if err != nil || (!a.Bool("release") && (!a.Has("value") || prm.Check(v) != nil)) {
 			return nil, core.Errf("invalid", "invalid track or mixer value")
 		}
 		s.do(func(p *player) {

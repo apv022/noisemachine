@@ -130,3 +130,7 @@ All 4096 samples including startup matched within 4.1e-7 absolute error on four 
 **MIDI recording.** Arm an instrument in Arrange and enable MIDI in from the Mixer with native output. Notes are saved at transport stop, including punch and loop boundaries. The live browser test uses simulated Web MIDI alongside PulseAudio loopback. MIDI-only recording needs no capture device. Interrupted-session recovery covers audio only.
 
 **Missing.** MIDI input through ALSA with hot-plug, and MIDI learn. Commands for `midi.*`, `live.capture-last` and `launcher.launch/stop`. The desktop launcher uses a separate Chromium app window with a default browser fallback. Install writes the user menu entry and icon. Doctor reports process limits, governor, tools and PipeWire environment variables. Use audio.status separately for dropouts. GTK/WebKit hosting, PipeWire runtime queries and real desktop checks remain open. Repeat the virtual tests on real hardware.
+
+### Native slider previews
+
+The WebSocket accepts live.control with gain, pan and catalog-checked instrument and effect targets. The server releases held values on disconnect. Continuous sliders preview during dragging. Number boxes and discrete controls commit directly. The transport reports renderLoad through audio.status and the socket. Measure physical monitoring separately on the laptop.

@@ -1,3 +1,4 @@
+import { liveSlider } from './mixer.js';
 // inspector.js: details for the current selection: instrument, effects,
 // sampler zones, automation, clip, section, marker and song settings.
 import { act, query, enumOf } from './api.js';
@@ -56,7 +57,7 @@ function fmtVal(p, v) {
   return s + (p.unit ? ' ' + p.unit : '');
 }
 
-function paramControl(p, value, onCommit, idp) {
+function paramControl(p, value, onCommit, idp, track, prefix) {
   const v = value === undefined ? p.default : value;
   const id = `${idp}-${p.name}`.replace(/[^a-zA-Z0-9_-]/g, '_');
   let input;
@@ -77,18 +78,19 @@ function paramControl(p, value, onCommit, idp) {
       onchange: e => onCommit(Number(fromSlider(p, parseFloat(e.target.value)).toPrecision(5))),
       ondblclick: () => onCommit(p.default),
     });
+    liveSlider(input, track, prefix + p.name, x => Math.max(p.min, Math.min(p.max, fromSlider(p, Number(x)))));
     return h('div.nm-param', { title: p.desc || '' }, h('label', { for: id }, p.label), input, exact);
   }
   return h('div.nm-param', { title: p.desc || '' }, h('label', { for: id }, p.label), input, out);
 }
 
-function paramGroup(params, values, onCommit, idp) {
+function paramGroup(params, values, onCommit, idp, track, prefix) {
   const common = params.filter(p => !p.advanced);
   const adv = params.filter(p => p.advanced);
   return h('div', null,
-    h('div.nm-params', null, common.map(p => paramControl(p, values[p.name], v => onCommit(p.name, v), idp))),
+    h('div.nm-params', null, common.map(p => paramControl(p, values[p.name], v => onCommit(p.name, v), idp, track, prefix))),
     adv.length ? h('details.ui-disclosure.nm-adv', null, h('summary', null, `Advanced (${adv.length})`),
-      h('div.nm-params', null, adv.map(p => paramControl(p, values[p.name], v => onCommit(p.name, v), idp)))) : null);
+      h('div.nm-params', null, adv.map(p => paramControl(p, values[p.name], v => onCommit(p.name, v), idp, track, prefix)))) : null);
 }
 
 // ---------- track ----------
@@ -177,7 +179,7 @@ function instrumentPanel(t) {
         h('input', { type: 'checkbox', checked: matchLevel, onchange: e => { matchLevel = e.target.checked; } }), 'Match preset levels'),
       inst.presetTrim ? h('span.ui-hint', null, inst.presetTrim.toFixed(2) + ' dB before inserts') : null),
     def ? h('p.ui-hint', null, def.desc) : null,
-    def ? paramGroup(def.params, inst.params || {}, (name, value) => run(() => act('instrument:knob', 'instrument.param', { track: t.id, param: name, value })), 'i' + t.id) : null,
+    def ? paramGroup(def.params, inst.params || {}, (name, value) => run(() => act('instrument:knob', 'instrument.param', { track: t.id, param: name, value })), 'i' + t.id, t.id, 'inst/') : null,
     h('div.nm-row', null,
       h('button.ui-button', { 'data-size': 'sm', onclick: () => { const n = prompt('Save these settings as a preset named (lowercase letters, digits and -)'); if (n) run(async () => { const r = await act('instrument:save-preset', 'preset.save', { track: t.id, name: n }); await presets(inst.type, true); return r; }, `Saved preset ${n}`); } }, 'Save preset'),
       inst.preset && (S.p.userPresets || []).some(u => u.name === inst.preset) ? h('button.ui-button', { 'data-size': 'sm', 'data-variant': 'quiet', onclick: () => run(async () => { const r = await act('instrument:delete-preset', 'preset.delete', { name: inst.preset }); await presets(inst.type, true); return r; }) }, 'Delete preset') : null));
@@ -253,7 +255,7 @@ function effectsPanel(t, focusFx) {
       h('div.nm-row', null,
         h('label.nm-inline', null, 'Dry/wet ', h('input.ui-range', { type: 'range', min: 0, max: 1, step: 0.01, value: fx.mix, 'aria-label': 'Dry/wet', onchange: e => run(() => act('fx:mix', 'fx.set', { effect: fx.id, mix: parseFloat(e.target.value) })) })),
         searchPresets(fx.type, presetSel), presetSel),
-      def ? paramGroup(def.params, fx.params || {}, (name, value) => run(() => act('fx:knob', 'fx.param', { effect: fx.id, param: name, value })), 'f' + fx.id) : null,
+      def ? paramGroup(def.params, fx.params || {}, (name, value) => run(() => act('fx:knob', 'fx.param', { effect: fx.id, param: name, value })), 'f' + fx.id, t.id, 'fx/' + fx.id + '/') : null,
       h('div.nm-row', null,
         h('button.ui-button', { 'data-size': 'sm', disabled: i === 0, 'aria-label': 'Move effect earlier', onclick: () => run(() => act('fx:drag-reorder', 'fx.move', { effect: fx.id, index: i - 1 })) }, '↑'),
         h('button.ui-button', { 'data-size': 'sm', disabled: i === list.length - 1, 'aria-label': 'Move effect later', onclick: () => run(() => act('fx:drag-reorder', 'fx.move', { effect: fx.id, index: i + 1 })) }, '↓'),

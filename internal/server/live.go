@@ -1,6 +1,7 @@
 package server
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"time"
@@ -25,6 +26,12 @@ func (sv *Server) handleLive(w http.ResponseWriter, r *http.Request) {
 	replies := make(chan *core.Response, 8)
 	go func() {
 		defer close(replies)
+		held := map[[2]string]bool{}
+		defer func() {
+			for key := range held {
+				sv.E.Exec(context.Background(), core.Request{Command: "live.control", Args: map[string]any{"track": key[0], "target": key[1], "release": true}})
+			}
+		}()
 		for {
 			kind, data, err := conn.ReadMessage()
 			if err != nil || kind != websocket.TextMessage {
@@ -35,6 +42,16 @@ func (sv *Server) handleLive(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			resp := sv.E.Exec(r.Context(), core.Request{Command: req.Command, Args: req.Args})
+			if req.Command == "live.control" && resp.OK {
+				track, _ := req.Args["track"].(string)
+				target, _ := req.Args["target"].(string)
+				key := [2]string{track, target}
+				if req.Args["release"] == true {
+					delete(held, key)
+				} else {
+					held[key] = true
+				}
+			}
 			select {
 			case replies <- resp:
 			case <-stopped:

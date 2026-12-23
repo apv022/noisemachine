@@ -10,6 +10,7 @@ type LiveHub interface {
 func init() {
 	ui := map[string][]string{
 		"launcher.play":    {"launch:play"},
+		"live.control":     {"commands:live-control", "mixer:preview"},
 		"live.note":        {"midi:live-note"},
 		"audio.status":     {"mixer:output"},
 		"audio.devices":    {"mixer:inputs"},
@@ -39,5 +40,5 @@ func init() {
 	add("transport.record", "Record armed audio tracks to a recoverable session until transport stop", "transport record --beat 0 --countIn 1", pBeats("beat", "Record from this beat"), pInt("countIn", "Bars of clicks before recording", 0, 8), pBool("click", "Click while recording"))
 	track := req(pID("track", "Track ID"))
 	add("live.note", "Play a note on an instrument track, velocity zero releases it", "live note --track t1 --pitch C4 --velocity 0.7", track, req(pPitch("pitch", "Note")), req(pNum("velocity", "Note velocity, zero for note off", 0, 1)))
-	add("live.control", "Preview a mixer move until released", "live control --track t1 --target gain --value -6", track, req(pEnum("target", "Mixer control", "gain", "pan")), pNum("value", "Gain in dB or pan from -1 to 1", -90, 12), pBool("release", "Return to the stored setting"))
+	add("live.control", "Preview a mixer move until released", "live control --track t1 --target gain --value -6", track, req(pStr("target", "gain, pan, inst/<name> or fx/<id>/<name>")), pNum("value", "Within catalog limits", -1000000, 1000000), pBool("release", "Return to the stored setting"))
 }

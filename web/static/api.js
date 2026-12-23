@@ -68,7 +68,7 @@ async function exec(command, args, opts = {}) {
   if (long && !opts.dryRun) req.async = true;
   setBusy(1);
   try {
-    let resp = await post('/api/v1/exec', req);
+    let resp = opts.socket && command === 'live.control' ? await opts.socket.request(req) : await post('/api/v1/exec', req);
     if (resp.ok && resp.job && long) resp = await waitJob(resp.job.id, opts.signal);
     logAct(opts.ui, command, !!resp.ok);
     if (!resp.ok) throw new CommandError(resp);
@@ -181,5 +181,18 @@ export function liveUpdates() {
   const url = new URL('/api/v1/live', location.href);
   url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
   url.searchParams.set('token', TOKEN);
-  return new WebSocket(url);
+  const ws = new WebSocket(url);
+  const pending = [];
+  ws.request = req => new Promise((resolve, reject) => {
+    ws.send(JSON.stringify(req));
+    pending.push({ resolve, reject });
+  });
+  ws.addEventListener('message', event => {
+    const data = JSON.parse(event.data);
+    if (data.command) pending.shift()?.resolve(data);
+  });
+  ws.addEventListener('close', () => {
+    for (const p of pending.splice(0)) p.reject(new Error('Live connection lost'));
+  });
+  return ws;
 }

@@ -52,6 +52,7 @@ function connectOutput(result) {
   ws.onmessage = event => {
     if (ws !== socket) return;
     const state = JSON.parse(event.data);
+    if (state.command) return;
     if (!state.open) { socket = null; ws.close(); }
     S.live = state.open ? state : null;
     syncOutput();
@@ -103,6 +104,28 @@ export function renderMixer(pane) {
   syncOutput();
 }
 
+// Preview at most once per animation frame. The change handler owns the
+// single undoable edit. A disconnected socket releases its held controls.
+export function liveSlider(input, track, target, read = Number) {
+  let pending, active;
+  const send = args => act('mixer:preview', 'live.control', { track, target, ...args }, { socket: active })
+    .catch(err => toast(err.message, 'warn'));
+  const release = () => {
+    cancelAnimationFrame(pending);
+    if (active?.readyState === WebSocket.OPEN) send({ release: true });
+    active = null;
+  };
+  input.addEventListener('input', () => {
+    cancelAnimationFrame(pending);
+    pending = requestAnimationFrame(() => {
+      if (!input.isConnected || socket?.readyState !== WebSocket.OPEN) return;
+      active = socket;
+      send({ value: read(input.value) });
+    });
+  });
+  for (const event of ['change','blur','pointercancel','pointerup']) input.addEventListener(event, release);
+}
+
 function strip(t, buses, isMaster) {
   const meter = h('div.nm-meter', { role: 'meter', 'aria-label': `${t.name} level`, 'aria-valuemin': -60, 'aria-valuemax': 6 }, h('div.nm-meterfill'), h('div.nm-meterpeak'));
   meters.set(isMaster ? '__master' : t.id, meter);
@@ -118,6 +141,8 @@ function strip(t, buses, isMaster) {
     onchange: e => run(() => act('mixer:pan', 'track.set', { track: t.id, pan: parseFloat(e.target.value) })),
     ondblclick: () => run(() => act('mixer:pan', 'track.set', { track: t.id, pan: 0 })),
   });
+  liveSlider(gain, t.id, 'gain');
+  liveSlider(pan, t.id, 'pan');
   const s = h('div.nm-strip', { role: 'listitem', dataset: { id: t.id, kind: t.kind }, style: { '--tc': t.color || '' } },
     h('button.nm-stripname', { onclick: () => trackSettings(t.id), title: 'Show instrument and effects' }, t.name),
     h('div.nm-inserts', null,

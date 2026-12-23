@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-ui-theme="dark" data-ui-accent="plum" data-ui-density="compact">
+<html lang="en" class="ui" data-ui-theme="dark" data-ui-accent="plum" data-ui-density="compact">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="/static/app.css">
 <script type="module" src="/static/app.js"></script>
 </head>
-<body class="ui nm">
+<body class="nm">
 <a class="ui-skip" href="#view">Skip to editor</a>
 
 <header class="nm-top" role="banner">
@@ -18,11 +18,13 @@
   <input id="proj-name" class="nm-name ui-input" aria-label="Project name" spellcheck="false">
 
   <div class="nm-transport" role="group" aria-label="Transport">
-    <button id="btn-play" class="ui-button" data-variant="primary" title="Play (Space)" aria-keyshortcuts="Space">▶ <span>Play</span></button>
+    <button id="btn-play" class="ui-button" data-variant="primary" title="Play (Space)" aria-keyshortcuts="Space"><svg class="ui-icon" aria-hidden="true"><use href="/vendor/ui-kit/sprite.svg#play"/></svg><span>Play</span></button>
     <button id="btn-stop" class="ui-button" title="Stop">■</button>
     <button id="btn-rec" class="ui-button nm-rec" title="Record a take at the playhead (R)" aria-keyshortcuts="R">● <span>Rec</span></button>
     <button id="btn-loop" class="ui-button" aria-pressed="false" title="Loop (L)">⟲</button>
     <button id="btn-metro" class="ui-button" aria-pressed="false" title="Metronome in renders">♩</button>
+    <div class="nm-load"><meter id="output-meter" min="-60" max="0" high="-3" optimum="-18" aria-label="Output peak dB"></meter>
+    <span id="render-load" title="Time spent rendering as a percentage of the audio period"></span></div>
     <output id="pos" class="nm-pos ui-mono">1:1.00</output>
   </div>
 
@@ -36,7 +38,7 @@
   </div>
 
   <div class="nm-edit" role="group" aria-label="History">
-    <button id="btn-undo" class="ui-button" data-variant="quiet" title="Undo (Ctrl+Z)" aria-keyshortcuts="Control+Z" aria-label="Undo">↶</button>
+    <button id="btn-undo" class="ui-button" data-variant="quiet" title="Undo (Ctrl+Z)" aria-keyshortcuts="Control+Z" aria-label="Undo"><svg class="ui-icon" aria-hidden="true"><use href="/vendor/ui-kit/sprite.svg#undo"/></svg></button>
     <button id="btn-redo" class="ui-button" data-variant="quiet" title="Redo (Ctrl+Shift+Z)" aria-keyshortcuts="Control+Shift+Z" aria-label="Redo">↷</button>
     <span id="save-state" class="nm-save" role="status" aria-live="polite">loading…</span>
     <button id="btn-help" class="ui-button" data-variant="quiet" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">?</button>

@@ -220,6 +220,8 @@ func (s *Stream) Unpoke(track, target string) {
 			st.instBase = cloneParams(st.instBase)
 			if v, ok := st.t.Instrument.Params[l.name]; ok {
 				st.instBase[l.name] = v
+			} else {
+				delete(st.instBase, l.name)
 			}
 			st.inst.SetParams(st.instBase)
 		}

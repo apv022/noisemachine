@@ -1,3 +1,4 @@
+import { bindRange } from '/vendor/ui-kit/range.js';
 // app.js: shell, transport, tabs, shortcuts, refresh loop.
 import { api, act, query, loadManifest, connectEvents, enumOf, CommandError } from './api.js';
 import { Audio } from './audio.js';
@@ -87,6 +88,7 @@ export function renderView() {
   if (sc && keep) { sc.scrollLeft = sx; sc.scrollTop = sy; }
 }
 
+let syncSwing;
 function renderTop(force) {
   const p = S.p;
   const setVal = force ? (el, v) => { el.value = v; } : setFieldVal;
@@ -97,6 +99,7 @@ function renderTop(force) {
   setVal($('key'), NOTE_NAMES[p.keyRoot]);
   setVal($('scale'), p.scale);
   setVal($('swing'), p.swing);
+  (syncSwing ??= bindRange($('swing')))();
   $('btn-loop').setAttribute('aria-pressed', String(!!p.loop.enabled));
   $('btn-metro').setAttribute('aria-pressed', String(!!p.metronome.enabled));
   document.title = `${p.name} · Noise Machine`;
@@ -214,6 +217,10 @@ function updatePos() {
 function frame() {
   updatePos();
   tickMeters(audio);
+  const peak = S.live ? Math.max(S.live.output.PeakL, S.live.output.PeakR) : audio.masterPeak();
+  $('output-meter').value = Math.max(-60, 20 * Math.log10(peak || 0.001));
+  const label = S.live ? 'DSP ' + Math.round(100 * S.live.renderLoad) + '%' : 'Browser';
+  if ($('render-load').textContent !== label) $('render-load').textContent = label;
   requestAnimationFrame(frame);
 }
 

@@ -4,7 +4,7 @@ The licence files below are kept alongside the vendored sources.
 
 | Library | Version | Licence | Use |
 |---|---|---|---|
-| [ui-kit](https://github.com/apv022/ui-kit) | 79e7196 | [MIT](web/vendor/ui-kit/LICENSE) | Embedded styles |
+| [ui-kit](https://github.com/apv022/ui-kit) | 268b87a | [MIT](web/vendor/ui-kit/LICENSE) | Embedded styles, range control and icons |
 | [LAME](https://lame.sourceforge.io/) | 3.100 | [LGPL](internal/codec/lame/COPYING), [distribution notes](internal/codec/lame/LICENSE) | MP3 encoding |
 | [dr_mp3](https://github.com/mackron/dr_libs) | 0.7.4 | [Public domain or MIT-0](internal/codec/mp3dec/LICENSE) | MP3 decoding |
 | [Opus](https://opus-codec.org/) | 1.4 | [BSD](internal/codec/opus/COPYING) | Opus encoding and decoding |

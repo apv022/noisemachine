@@ -35,9 +35,22 @@ try {
     await page.waitForFunction(() => window.nm.S.live?.playing && window.nm.S.live.beat > 0 &&
       Number(document.querySelector('.nm-meter').getAttribute('aria-valuenow')) > -60);
     const revision = (await state(page)).revision;
+    await page.waitForFunction(() => window.nm.S.live.renderLoad > 0 && document.getElementById('render-load').textContent.startsWith('DSP'));
+    await page.$eval('.nm-fader', el => {
+      el.value = -60;
+      el.dispatchEvent(new Event('input'));
+    });
+    await page.waitForFunction(() => window.__nmActs.some(([ui,cmd,ok]) => ui === 'mixer:preview' && cmd === 'live.control' && ok));
+    assert.equal((await cli('state','get')).revision, revision);
+    await page.$eval('.nm-fader', el => {
+      el.value = window.nm.S.p.tracks[0].gain;
+      el.dispatchEvent(new Event('pointercancel'));
+    });
+    await page.waitForFunction(() => window.__nmActs.filter(([ui,,ok]) => ui === 'mixer:preview' && ok).length >= 2);
     await page.focus('.nm-fader');
     await page.keyboard.press('ArrowDown');
     await page.waitForFunction(r => window.nm.S.live?.revision > r && window.nm.S.live.playing, {}, revision);
+    assert.equal((await cli('state','get')).revision, revision + 1);
     await page.reload();
     await page.waitForFunction(() => window.nm?.S.live?.playing);
     await view(page, 'mixer');

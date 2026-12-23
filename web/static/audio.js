@@ -96,7 +96,8 @@ export class Audio {
   // peak level of the master output right now (linear 0..1+).
   masterPeak() {
     if (!this.analyser) return 0;
-    const a = new Float32Array(this.analyser.fftSize);
+    if (this.peakBuffer?.length !== this.analyser.fftSize) this.peakBuffer = new Float32Array(this.analyser.fftSize);
+    const a = this.peakBuffer;
     this.analyser.getFloatTimeDomainData(a);
     let p = 0;
     for (let i = 0; i < a.length; i++) { const v = Math.abs(a[i]); if (v > p) p = v; }
@@ -193,7 +194,8 @@ export class Recorder {
 
   level() {
     if (!this.analyser) return 0;
-    const a = new Float32Array(this.analyser.fftSize);
+    if (this.peakBuffer?.length !== this.analyser.fftSize) this.peakBuffer = new Float32Array(this.analyser.fftSize);
+    const a = this.peakBuffer;
     this.analyser.getFloatTimeDomainData(a);
     let p = 0;
     for (let i = 0; i < a.length; i++) { const v = Math.abs(a[i]); if (v > p) p = v; }

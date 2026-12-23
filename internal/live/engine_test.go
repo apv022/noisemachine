@@ -54,6 +54,13 @@ func TestSession(t *testing.T) {
 	execLive(t, e, "transport.play", nil)
 	execLive(t, e, "live.control", map[string]any{"track": "t1", "target": "gain", "value": -6})
 	execLive(t, e, "live.control", map[string]any{"track": "t1", "target": "gain", "release": true})
+	execLive(t, e, "live.control", map[string]any{"track": "t1", "target": "inst/filter.cutoff", "value": 8000})
+	execLive(t, e, "live.control", map[string]any{"track": "t1", "target": "inst/filter.cutoff", "release": true})
+	for _, target := range []string{"pan", "inst/filter.cutoff", "fx/bad/filter", "send/s1/level"} {
+		if e.Exec(context.Background(), core.Request{Command: "live.control", Args: map[string]any{"track": "t1", "target": target, "value": -2}}).OK {
+			t.Fatal(target)
+		}
+	}
 	execLive(t, e, "track.set", map[string]any{"track": "t1", "gain": -3})
 	until := time.Now().Add(2 * time.Second)
 	for {

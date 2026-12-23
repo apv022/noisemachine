@@ -5,7 +5,7 @@
 | Gain, pan, mute, solo, meters, sends, buses, master | Ardour | have |  |
 | Insert order, bypass, wet/dry, A/B | Ardour | have |  |
 | Delay compensation | Ardour | have |  |
-| Real-time fader and knob moves while playing | Ardour | partial | committed edits reach the native player. Continuous drag preview remains open |
+| Real-time fader and knob moves while playing | Ardour | have | live.control previews faders, pan and continuous instrument and effect sliders on native output. One undoable change on release |
 | VCA groups and mixer groups | Ardour | have | Mixer → Groups and scenes, VCA gain, mute and solo |
 | Polarity, input trim, stereo pan modes per channel | Ardour | partial | trim, width and polarity in track Inspector, no pan modes |
 | Pre-fader and post-fader sends | Ardour | have |  |
@@ -13,7 +13,7 @@
 | Channel strip presets and effect chain presets | Ardour | partial | Mixer saves and applies effect chains, no full channel strip recall |
 | Automation of any parameter, linear and step | Ardour, LMMS | have |  |
 | Curved automation, tempo-synced LFO automation | LMMS, Zrythm | partial | smooth, exp, log and step in Add point, no LFO shapes |
-| Automation touch, latch, write | Ardour | left | half written on wip/live |
+| Automation touch, latch, write | Ardour | left | internal recorder logic, no public write modes |
 | Peak and RMS meters with hold | x42, Ardour | partial | native peak and RMS readings at 20 Hz, Mixer displays peaks with hold |
 | K-meter and VU | x42 | partial | rendered K-14 and VU approximations |
 | EBU R128: momentary, short-term, integrated, range, true peak | x42, ebumeter | partial | rendered history, integrated, range and true peak, live history pending |

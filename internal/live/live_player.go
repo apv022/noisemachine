@@ -52,6 +52,7 @@ type transportSet struct {
 }
 
 type player struct {
+	load float64
 	s    *render.Stream
 	next atomic.Pointer[render.Stream]
 	took chan struct{}
