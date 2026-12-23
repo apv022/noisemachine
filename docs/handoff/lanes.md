@@ -37,7 +37,9 @@ Merged into master. The saved state below describes the branch at handoff.
 
 Sampler zone.set and Inspector support velocity, per-key cycles, deterministic random selection, choke, one-shot and release triggers, ADSR, pan, tuning and forward loop crossfade. The first matching zone wins. Use disjoint layers. The crossfade is bypassed in reverse and grain playback.
 
-**Missing.** `wavetable.from-asset`, riser and impact instrument (clip.generate supports risers). Sampler interpolation beyond cubic. Importers: SFZ, SoundFont 2, Hydrogen `.h2drumkit`. Scala .scl is supported via tuning.set, .kbm remains open. `sampler.slice`. About 250 presets, matched in loudness. Old instruments must stay bit-identical.
+**Imported samples.** Library → Import sample bank or `sampler import --path /absolute/path/to/bank.zip` creates a new sampler. Use one SFZ and its samples in a ZIP (global/group/region, simple paths without whitespace, note and velocity ranges, random, cycle, one-shot, gain, tune and pan). Hydrogen .h2drumkit reads filename/layer maps and MIDI notes. SF2 reads the first playable instrument from uncompressed 16-bit sample data with key and velocity ranges, tuning and simple loops. Additional presets, linked stereo, modulators and effects are omitted. Keep the original bank, licence and attribution separately. Imports are bounded to 128 MiB and 1024 zones. Library Slice or `sampler slice --asset a1 --count 8` maps equal lengths from C2. Scala .scl via tuning.set affects instruments implementing TuningUser.
+
+**Missing.** `wavetable.from-asset`, riser and impact instrument (clip.generate supports risers). Sampler interpolation beyond cubic. Scala .kbm remains open. About 250 presets, matched in loudness. Old instruments must stay bit-identical.
 
 ## wip/export: formats, export, tags
 

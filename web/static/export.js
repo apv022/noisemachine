@@ -174,6 +174,10 @@ export function renderLibrary(pane) {
             h('td', null, st ? `peak ${dbs(st.peakDbfs)} · ${dbs(st.lufsIntegrated)} LUFS` : h('button.ui-button', { 'data-size': 'sm', 'data-variant': 'quiet', onclick: async () => { const r = await run(() => query('library:analyze', 'asset.analyze', { asset: a.id })); if (r) { analysis[a.id] = r.result.stats; renderLibrary(pane); } } }, 'Analyze')),
             h('td', null,
               h('button.ui-button', { 'data-size': 'sm', 'data-variant': 'quiet', 'aria-label': 'Play ' + a.name, onclick: () => playFile(a.file) }, '▶'),
+              h('button.ui-button', { 'data-size': 'sm', onclick: () => {
+                const count = prompt('Equal slices from C2', '16');
+                if (count) run(() => act('library:slice', 'sampler.slice', { asset: a.id, count: Number(count) }));
+              } }, 'Slice'),
               used.has(a.id) ? h('span.ui-muted', { title: 'Used by a clip, a transcription or a sampler zone' }, ' in use') :
                 h('button.ui-button', { 'data-size': 'sm', 'data-variant': 'quiet', title: 'Remove from the project list; the file stays on disk', onclick: () => run(() => act('library:remove', 'asset.remove', { asset: a.id })) }, 'Remove')));
         })))) : h('p.ui-muted', null, 'No audio yet. Record or import an audio file.'),
@@ -189,6 +193,8 @@ export function renderLibrary(pane) {
       } })),
       h('button.ui-button', { onclick: () => run(() => act('library:equal', 'tuning.set', { reset: true })) }, 'Reset tuning')),
     h('section.nm-card', null, h('h2', null, 'Presets you saved'),
+      h('label.ui-button', null, 'Import sample bank…', h('input.ui-visually-hidden', { type: 'file', accept: '.zip,.h2drumkit,.sf2', onchange: e => e.target.files[0] && run(() => upload('library:bank', 'bank', e.target.files[0], e.target.files[0].name), 'Imported sampler regions') })),
+      h('p.ui-hint', null, 'ZIP with one SFZ and samples, Hydrogen kit, or first SF2 instrument. Effects and modulation are omitted. Keep original licences.'),
       h('label.ui-button', null, 'Import FM bank…', h('input.ui-visually-hidden', { type: 'file', accept: '.syx', onchange: e => e.target.files[0] && run(() => upload('library:fm', 'fm', e.target.files[0], e.target.files[0].name), 'Imported FM presets') })),
       (p.userPresets || []).length ? h('ul.nm-filelist', null, p.userPresets.map(u => h('li', null, `${u.name} (${u.kind}) `,
         h('button.ui-button', { 'data-size': 'sm', 'data-variant': 'quiet', onclick: () => run(() => act('instrument:delete-preset', 'preset.delete', { name: u.name })) }, 'Delete')))) : h('p.ui-muted', null, 'Save one from any instrument or effect in the inspector.')),

@@ -12,7 +12,7 @@
 | Synthesised drum kit, choke groups | Hydrogen, LMMS Kicker | have |  |
 | 808/909/acoustic-style kits | Hydrogen | have | studio kit with seven synthesized presets and individual bus outputs |
 | Sample drum kit with pads, layers, round robin | Hydrogen | partial | sampler zones support layers and cycles, no pad layout |
-| Hydrogen drumkit import (.h2drumkit) | Hydrogen | left |  |
+| Hydrogen drumkit import (.h2drumkit) | Hydrogen | partial | filename and layer maps |
 | Per-piece outputs to the mixer | Hydrogen, LMMS | partial | drum.output on drumkit2 |
 | Subtractive synth: 2 osc, sub, noise, unison, 2 LFO, 2 env | Surge XT, LMMS TripleOscillator | have |  |
 | Wavetable synth with morph and warp | Surge XT | have |  |
@@ -30,9 +30,9 @@
 | Vocoder and formant voice | Surge XT | partial | choir with two moving formants |
 | Sampler: zones, loop, reverse, granular | LMMS AudioFileProcessor | have |  |
 | Velocity layers, round robin, choke, crossfade loop | sfizz | have | zone.set, first matching layer and forward loop fade |
-| SFZ import | sfizz | left |  |
-| SoundFont 2 import | LMMS Sf2Player | left |  |
-| Slice a loop to pads | LMMS SlicerT | left |  |
+| SFZ import | sfizz | partial | ZIP with one simple SFZ and referenced samples |
+| SoundFont 2 import | LMMS Sf2Player | partial | first playable instrument, mono PCM16 |
+| Slice a loop to pads | LMMS SlicerT | partial | sampler.slice maps equal lengths to keys, no pad screen |
 | Arpeggiator | LMMS, Surge XT | have |  |
 | Chord, scale, note echo, velocity and randomise MIDI effects | LMMS, Ardour | have |  |
 | Microtuning (Scala .scl/.kbm) | Surge XT, LMMS | partial | Library and tuning.set import ascending .scl with a reference note and Hz. No .kbm. Only TuningUser instruments respond |
