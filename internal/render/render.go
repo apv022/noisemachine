@@ -141,7 +141,7 @@ func SwingBeat(b, swing float64) float64 {
 // ClipAudio prepares time and pitch edits once per source and settings.
 // The cached result is immutable and shares the source cache's byte limit.
 func ClipAudio(ctx context.Context, p *model.Project, c *model.Clip, b *audio.Buffer, frames int) (*audio.Buffer, error) {
-	if len(c.Warps) == 0 && (c.Stretch == 0 || c.Stretch == 1) && c.Semitones == 0 && c.Formant == 0 {
+	if !clipfx.HasEdits(c) && len(c.Warps) == 0 && (c.Stretch == 0 || c.Stretch == 1) && c.Semitones == 0 && c.Formant == 0 {
 		return nil, nil
 	}
 	var locations []int
@@ -154,7 +154,7 @@ func ClipAudio(ctx context.Context, p *model.Project, c *model.Clip, b *audio.Bu
 	}
 	key := cacheKey{rate: b.SampleRate}
 	if a := p.Asset(c.Asset); a != nil && a.SHA256 != "" {
-		key.sha = "clip:" + sigOf(a.SHA256, frames, c.Offset, c.Stretch, c.Semitones, c.Formant, c.StretchMode, c.Warps, locations)
+		key.sha = "clip:" + sigOf(a.SHA256, frames, c.Offset, c.Stretch, c.Semitones, c.Formant, c.StretchMode, c.PitchEdits, c.Warps, locations)
 		if hit := assetCache.get(key); hit != nil {
 			return hit, nil
 		}

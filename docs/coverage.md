@@ -118,7 +118,7 @@ Columns:
 | `playback.clients` | `transport:clients` | — | — | — |
 | `playback.play` | `shortcut:space` `transport:play-button` | — | `shortcut:space` `transport:play-button` | — |
 | `playback.seek` | `timeline:ruler-click` | — | `timeline:ruler-click` | — |
-| `playback.stop` | `shortcut:space` `transport:stop` | — | `shortcut:space` | — |
+| `playback.stop` | `shortcut:space` `transport:stop` | — | `shortcut:space` `transport:stop` | — |
 | `preset.delete` | `instrument:delete-preset` | yes: delete user preset | `instrument:delete-preset` | — |
 | `preset.list` | `fx:preset` `instrument:preset` | — | `fx:preset` `instrument:preset` | — |
 | `preset.save` | `fx:save-preset` `instrument:save-preset` | yes: save preset (prompt) | `instrument:save-preset` | — |
@@ -159,11 +159,18 @@ Columns:
 | `transport.seek` | `transport:live-seek` | — | — | — |
 | `transport.stop` | `transport:live-stop` | — | — | — |
 | `undo` | `edit:undo` `key:ctrl+z` | yes: undo; undo (Ctrl+Z) | `edit:undo` `key:ctrl+z` | yes |
+| `vocal.curve` | `vocal:curve` | — | — | — |
+| `vocal.detect` | `vocal:detect` | — | — | — |
+| `vocal.edit` | `vocal:edit` | — | — | — |
+| `vocal.merge` | `vocal:merge` | — | — | — |
+| `vocal.reset` | `vocal:reset` | — | — | — |
+| `vocal.snap` | `vocal:snap` | — | — | — |
+| `vocal.split` | `vocal:split` | — | — | — |
 | `warp.set` | `clip:warp` | — | — | — |
 | `zone.add` | `sampler:add-zone` `sampler:drop-wav` | yes: sampler zone from project audio | `sampler:add-zone` | — |
 | `zone.remove` | `sampler:zone-remove` | yes: remove sampler zone | `sampler:zone-remove` | — |
 | `zone.set` | `sampler:zone-edit` | yes: sampler zone gain −4 dB | `sampler:zone-edit` | — |
 
-**Totals:** 150 commands; 96 have UI controls; 76 were run through the UI in a browser test; 50 were checked UI-vs-CLI operation by operation; 28 ran in demo B; 63 were exercised both in the browser and from the CLI.
+**Totals:** 157 commands; 103 have UI controls; 76 were run through the UI in a browser test; 50 were checked UI-vs-CLI operation by operation; 28 ran in demo B; 63 were exercised both in the browser and from the CLI.
 
-**UI controls not yet driven by a browser test:** `asset.analyze`, `asset.remove`, `audio.close`, `audio.set`, `automation.set`, `clip.comp`, `device.list`, `job.cancel`, `live.note`, `playback.clients`, `record.capture`, `record.measure-latency`, `recording.keep`, `render.ab`, `take.select`, `transport.play`, `transport.record`, `transport.seek`, `transport.stop`, `warp.set`.
+**UI controls not yet driven by a browser test:** `asset.analyze`, `asset.remove`, `audio.close`, `audio.set`, `automation.set`, `clip.comp`, `device.list`, `job.cancel`, `live.note`, `playback.clients`, `record.capture`, `record.measure-latency`, `recording.keep`, `render.ab`, `take.select`, `transport.play`, `transport.record`, `transport.seek`, `transport.stop`, `vocal.curve`, `vocal.detect`, `vocal.edit`, `vocal.merge`, `vocal.reset`, `vocal.snap`, `vocal.split`, `warp.set`.

@@ -263,6 +263,7 @@ function clipPanel(c, t) {
     h('h2', null, c.name || (c.kind === 'midi' ? 'MIDI clip' : 'Audio clip')),
     h('p.ui-muted', null, `${t.name} · starts ${fmtPos(c.start)} · ${r3(c.length / bb)} bars`),
     c.kind === 'audio' ? hitPanel(c) : null,
+    c.kind === "audio" ? vocalPanel(c) : null,
     field('Name', h('input.ui-input', { value: c.name || '', onchange: e => clipSet('clip:rename', 'name', e.target.value) })),
     h('div.nm-grid2', null,
       field('Length (beats)', h('input.ui-input', { type: 'number', step: 0.25, min: 0.25, value: r3(c.length), onchange: e => clipSet('clip:length-drag', 'length', num(e.target)) })),
@@ -398,4 +399,42 @@ function songPanel() {
     h('section.nm-isec', null, h('h3', null, 'Recent changes'), hist,
       h('p.ui-hint', null, 'Every change is undoable from here, the CLI (`noisemachine undo`) or another window.')),
   );
+}
+// The pitch curve and note positions use source seconds. Keep one note
+// selected across renders without putting selection into project history.
+const selectedNotes = new Map();
+const openVocals = new Set();
+function vocalPanel(c) {
+  const notes = c.pitchEdits || [];
+  const n = notes.find(v => v.id === selectedNotes.get(c.id)) || notes[0];
+  const button = (title, fn) => h('button.ui-button', { 'data-size': 'sm', onclick: fn }, title);
+  const args = { clip: c.id, note: n?.id };
+  const edit = (k, value) => run(() => act('vocal:edit', 'vocal.edit', { ...args, [k]: value }));
+  const curve = h('canvas', { width: 280, height: 80, hidden: true, 'aria-label': 'Source pitch over time' });
+  async function draw() {
+    const { result } = await query('vocal:curve', 'vocal.curve', { clip: c.id });
+    const g = curve.getContext('2d');
+    curve.hidden = false;
+    g.clearRect(0, 0, 280, 80);
+    g.fillStyle = getComputedStyle(curve).color;
+    result.midi.forEach((v, i) => { if (v) g.fillRect(i * 279 / result.midi.length, 78 - v * 0.6, 1, 2); });
+  }
+  const at = h('input.ui-input', { type: 'number', step: 'any', value: n ? r3((n.start + n.end) / 2) : 0 });
+  return h('details.nm-isec', { open: openVocals.has(c.id), ontoggle: e => {
+    if (e.target.open) openVocals.add(c.id); else openVocals.delete(c.id);
+  } }, h('summary', null, 'Vocal notes'),
+  h('p.ui-hint', null, 'Detect replaces note edits. Times are seconds into the source file.'),
+  button('Detect notes', () => run(() => act('vocal:detect', 'vocal.detect', { clip: c.id }))),
+  button('Show source pitch', () => draw().catch(e => toast(e.message, 'warn'))), curve,
+  n ? h('div', null,
+    field('Detected note', h('select.ui-select', { onchange: e => { selectedNotes.set(c.id, e.target.value); e.target.closest('details').replaceWith(vocalPanel(c)); } },
+      notes.map(v => h('option', { value: v.id, selected: v.id === n.id }, `${r3(v.start)} s · ${v.pitch.toFixed(2)} MIDI`)))),
+    button('Snap all to key', () => run(() => act('vocal:snap', 'vocal.snap', { clip: c.id }))),
+    h('div.nm-grid2', null, [['Target MIDI','target',0,127], ['Gain dB','gain',-70,24], ['Drift removal','drift',0,1], ['Vibrato ×','vibrato',0,4], ['Formant shift','formant',-24,24], ['Glide (s)','glide',0,5], ['Shift (s)','shift',-60,60]].map(([label,k,min,max]) =>
+      field(label, h('input.ui-input', { type: 'number', step: 'any', min, max, value: r3(n[k] || 0), onchange: e => edit(k, num(e.target)) })))),
+    button(n.mute ? 'Unmute note' : 'Mute note', () => edit('mute', !n.mute)),
+    field('Split at (s)', at),
+    button('Split note', () => run(() => act('vocal:split', 'vocal.split', { ...args, at: num(at) }))),
+    button('Merge next', () => run(() => act('vocal:merge', 'vocal.merge', args))),
+    button('Clear vocal edits', () => run(() => act('vocal:reset', 'vocal.reset', { clip: c.id })))) : null);
 }

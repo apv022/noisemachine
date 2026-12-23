@@ -37,6 +37,13 @@ func Transform(ctx context.Context, b *audio.Buffer, c *model.Clip, frames int) 
 	for _, ch := range b.Channels {
 		src.Channels = append(src.Channels, ch[start:start+length])
 	}
+	if HasEdits(c) {
+		var err error
+		src, err = edited(ctx, src, c)
+		if err != nil {
+			return nil, err
+		}
+	}
 	if vocal && (c.Semitones != 0 || c.Formant != 0) {
 		var err error
 		src, err = voice(ctx, src, c)
@@ -56,8 +63,12 @@ func Transform(ctx context.Context, b *audio.Buffer, c *model.Clip, frames int) 
 // Use the same pitch-synchronous grains as the live vocal insert, with
 // correction disabled. Flush the lookahead before discarding its delay.
 func voice(ctx context.Context, b *audio.Buffer, c *model.Clip) (*audio.Buffer, error) {
+	return processVoice(ctx, b, dsp.Params{"amount": 0, "transpose": c.Semitones, "formant": c.Formant}, nil)
+}
+
+func processVoice(ctx context.Context, b *audio.Buffer, params dsp.Params, update func(float64)) (*audio.Buffer, error) {
 	fx := dsp.NewAutotune(float64(b.SampleRate))
-	fx.SetParams(dsp.Params{"amount": 0, "transpose": c.Semitones, "formant": c.Formant}, 120)
+	fx.SetParams(params, 120)
 	n, lat := b.Frames(), fx.Latency()
 	out := audio.NewBuffer(b.SampleRate, 2, n+lat)
 	for i, ch := range out.Channels {
@@ -68,6 +79,10 @@ func voice(ctx context.Context, b *audio.Buffer, c *model.Clip) (*audio.Buffer, 
 			return nil, err
 		}
 		end := min(i+64, n+lat)
+		if update != nil {
+			update(float64(i-lat) / float64(b.SampleRate))
+			fx.SetParams(params, 120)
+		}
 		fx.Process(out.Channels[0][i:end], out.Channels[1][i:end])
 	}
 	for i, ch := range out.Channels {

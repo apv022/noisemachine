@@ -400,7 +400,7 @@ func validateStudioClip(c *Clip, clips map[string]bool, bad func(string, ...any)
 	if c.Stretch != 0 && !inRange(c.Stretch, 0.1, 10) || !inRange(c.Semitones, -36, 36) || !inRange(c.Formant, -24, 24) {
 		bad("clip %s: stretch must be 0.1-10, pitch ±36 and formant ±24 semitones", c.ID)
 	}
-	if (len(c.Warps) > 0 || c.Stretch != 0 && c.Stretch != 1 || c.Semitones != 0 || c.Formant != 0) && (c.Kind != "audio" || c.Reverse || c.Pitch != 0 || c.HitMove != nil) {
+	if (len(c.PitchEdits) > 0 || len(c.Warps) > 0 || c.Stretch != 0 && c.Stretch != 1 || c.Semitones != 0 || c.Formant != 0) && (c.Kind != "audio" || c.Reverse || c.Pitch != 0 || c.HitMove != nil) {
 		bad("clip %s: use a forward audio clip without varispeed or hit moves for independent pitch and stretch", c.ID)
 	}
 	switch c.StretchMode {
@@ -427,7 +427,13 @@ func validateStudioClip(c *Clip, clips map[string]bool, bad func(string, ...any)
 			break
 		}
 	}
-	for _, e := range c.PitchEdits {
+	if len(c.PitchEdits) > 4096 {
+		bad("clip %s: too many vocal edits", c.ID)
+	}
+	for i, e := range c.PitchEdits {
+		if i > 0 && e.Start < c.PitchEdits[i-1].End {
+			bad("clip %s: overlapping vocal notes", c.ID)
+		}
 		seen(e.ID, "pitch edit")
 		if !finite(e.Start, e.End) || e.Start < 0 || e.End <= e.Start || !inRange(e.Pitch, 0, 127) || !inRange(e.Target, 0, 127) || !inRange(e.Drift, 0, 1) || !inRange(e.Vibrato, 0, 4) || !inRange(e.Glide, 0, 5) || !inRange(e.Gain, -70, 24) || !inRange(e.Formant, -24, 24) || !inRange(e.Shift, -60, 60) {
 			bad("clip %s: pitch edit %s out of range", c.ID, e.ID)

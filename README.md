@@ -170,6 +170,19 @@ noisemachine undo
 
 Clear reverse, varispeed and isolated hit edits first. An explicit length passed with stretch overrides automatic resizing. Trim and split positions follow the source rate. Transforms preserve the original WAV and use the render cache. Source, output and resampled intermediate buffers are each limited to roughly 33.5 million frames for these edits.
 
+**Edit a solo vocal**
+
+Select a forward clip, expand **Vocal notes**, then **Detect notes**. Detection replaces previous note edits. It leaves the dry sound unchanged. **Show source pitch** plots the original pitch. Select a note to adjust MIDI pitch, formant, level, vibrato, drift, glide, mute or timing. Times refer to seconds in the source. Shifting a note can overlap other audio or move it outside the clip. **Snap all to key** uses the project key and scale. Turn off any additional clip tuning if you want to hear these changes alone.
+
+```sh
+noisemachine vocal detect --clip c1
+noisemachine vocal snap --clip c1 --strength 0.8
+noisemachine vocal edit --clip c1 --note v1 --target 69 --drift 0.5
+noisemachine vocal reset --clip c1
+```
+
+Use the note ID returned by detection. Split and merge adjust boundaries without another analysis pass. Merge keeps the first note’s pitch settings. These controls are for solo lines. Very large shifts, breaths, overlapping voices and extreme vibrato can produce artifacts.
+
 **Warp and combine takes**
 
 In **Warp markers**, enter source seconds and a destination beat measured from the clip start, for example `0.5=1.25, 1.2=2`. The clip edges stay fixed. Both coordinates must increase. Clear the field before trimming or splitting. A small smoothing window at each join can soften sharp transients.

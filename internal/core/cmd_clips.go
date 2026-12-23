@@ -965,6 +965,12 @@ func copyClip(p *model.Project, cl *model.Clip) *model.Clip {
 	nc := *cl
 	nc.ID = p.NewID("c")
 	nc.Notes = nil
+	nc.PitchEdits = nil
+	for _, e := range cl.PitchEdits {
+		v := *e
+		v.ID = p.NewID("v")
+		nc.PitchEdits = append(nc.PitchEdits, &v)
+	}
 	nc.Warps = nil
 	for _, w := range cl.Warps {
 		v := *w
