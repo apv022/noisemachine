@@ -140,12 +140,15 @@ Columns:
 | `playback.clients` | `transport:clients` | — | — | — |
 | `playback.play` | `shortcut:space` `transport:play-button` | — | `shortcut:space` `transport:play-button` | — |
 | `playback.seek` | `timeline:ruler-click` | — | `timeline:ruler-click` | — |
-| `playback.stop` | `shortcut:space` `transport:stop` | — | `shortcut:space` `transport:stop` | — |
+| `playback.stop` | `shortcut:space` `transport:stop` | — | `shortcut:space` | — |
 | `preset.delete` | `instrument:delete-preset` | yes: delete user preset | `instrument:delete-preset` | — |
 | `preset.list` | `fx:preset` `instrument:preset` | — | `fx:preset` `instrument:preset` | — |
 | `preset.save` | `fx:save-preset` `instrument:save-preset` | yes: save preset (prompt) | `instrument:save-preset` | — |
+| `project.archive` | `library:archive` | — | — | — |
 | `project.info` | CLI/API only | — | — | yes |
+| `project.save-as` | `library:save-as` | — | — | — |
 | `project.set` | `guide:lyrics` `project:name` `settings:latency` `transport:key` `transport:scale` `transport:swing` `transport:tempo` `transport:timesig` | yes: tempo 100; swing 0.2; key E | `guide:lyrics` `settings:latency` `transport:key` `transport:scale` `transport:swing` `transport:tempo` | yes |
+| `project.unpack` | `library:unpack` | — | — | — |
 | `punch.set` | CLI/API only | — | — | — |
 | `record.add-take` | `capture:keep-take` | — | `capture:keep-take` | yes |
 | `record.capture` | `capture:record` | — | — | — |
@@ -170,6 +173,9 @@ Columns:
 | `send.add` | `mixer:add-send` | — | `mixer:add-send` | yes |
 | `send.remove` | `mixer:remove-send` | yes: remove send (mixer ×) | `mixer:remove-send` | — |
 | `send.set` | `mixer:send-level` | — | `mixer:send-level` | — |
+| `snapshot.remove` | `snapshot:remove` | — | — | — |
+| `snapshot.restore` | `snapshot:restore` | — | — | — |
+| `snapshot.save` | `snapshot:save` | — | — | — |
 | `state.get` | `app:load` | — | `app:load` | yes |
 | `step.set` | CLI/API only | — | — | — |
 | `tags.check` | CLI/API only | — | — | — |
@@ -211,6 +217,6 @@ Columns:
 | `zone.remove` | `sampler:zone-remove` | yes: remove sampler zone | `sampler:zone-remove` | — |
 | `zone.set` | `sampler:zone-edit` | yes: sampler zone gain −4 dB | `sampler:zone-edit` | — |
 
-**Totals:** 197 commands; 142 have UI controls; 78 were run through the UI in a browser test; 50 were checked UI-vs-CLI operation by operation; 28 ran in demo B; 63 were exercised both in the browser and from the CLI.
+**Totals:** 203 commands; 148 have UI controls; 78 were run through the UI in a browser test; 50 were checked UI-vs-CLI operation by operation; 28 ran in demo B; 63 were exercised both in the browser and from the CLI.
 
-**UI controls not yet driven by a browser test:** `asset.analyze`, `asset.remove`, `audio.close`, `audio.set`, `automation.set`, `chain.apply`, `chain.list`, `chain.remove`, `chain.save`, `clip.comp`, `clip.crossfade`, `clip.generate`, `clip.join`, `clip.normalize`, `device.list`, `group.add`, `group.remove`, `group.set`, `job.cancel`, `launcher.add`, `launcher.play`, `launcher.remove`, `launcher.write`, `live.note`, `master.analyze`, `master.auto`, `master.chain`, `master.match`, `master.meters`, `master.reference`, `mix.auto`, `playback.clients`, `record.capture`, `record.measure-latency`, `recording.keep`, `render.ab`, `scene.recall`, `scene.remove`, `scene.save`, `tags.clear`, `tags.cover`, `tags.get`, `tags.set`, `take.select`, `time.ripple`, `track.bounce`, `track.freeze`, `track.unfreeze`, `transport.play`, `transport.record`, `transport.seek`, `transport.stop`, `vocal.align`, `vocal.chain`, `vocal.curve`, `vocal.detect`, `vocal.double`, `vocal.edit`, `vocal.harmony`, `vocal.merge`, `vocal.reset`, `vocal.snap`, `vocal.split`, `warp.set`.
+**UI controls not yet driven by a browser test:** `asset.analyze`, `asset.remove`, `audio.close`, `audio.set`, `automation.set`, `chain.apply`, `chain.list`, `chain.remove`, `chain.save`, `clip.comp`, `clip.crossfade`, `clip.generate`, `clip.join`, `clip.normalize`, `device.list`, `group.add`, `group.remove`, `group.set`, `job.cancel`, `launcher.add`, `launcher.play`, `launcher.remove`, `launcher.write`, `live.note`, `master.analyze`, `master.auto`, `master.chain`, `master.match`, `master.meters`, `master.reference`, `mix.auto`, `playback.clients`, `project.archive`, `project.save-as`, `project.unpack`, `record.capture`, `record.measure-latency`, `recording.keep`, `render.ab`, `scene.recall`, `scene.remove`, `scene.save`, `snapshot.remove`, `snapshot.restore`, `snapshot.save`, `tags.clear`, `tags.cover`, `tags.get`, `tags.set`, `take.select`, `time.ripple`, `track.bounce`, `track.freeze`, `track.unfreeze`, `transport.play`, `transport.record`, `transport.seek`, `transport.stop`, `vocal.align`, `vocal.chain`, `vocal.curve`, `vocal.detect`, `vocal.double`, `vocal.edit`, `vocal.harmony`, `vocal.merge`, `vocal.reset`, `vocal.snap`, `vocal.split`, `warp.set`.

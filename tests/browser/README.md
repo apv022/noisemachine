@@ -104,3 +104,5 @@ Run `NM=/tmp/nm node tests/browser/ripple.mjs` for sound generation, insert, cut
 Run `NM=/tmp/nm node tests/browser/groups.mjs` for VCA membership, gain and mixer scene recall.
 
 Run `NM=/tmp/nm node tests/browser/launcher.mjs` to exercise launcher rows, native null playback, arrangement return and undo.
+
+Run `NM=/tmp/nm node tests/browser/copies.mjs` for named snapshots, a project copy, a ZIP round trip and render parity.

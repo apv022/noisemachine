@@ -157,6 +157,22 @@ func init() {
 			id := c.Args.String("asset")
 			for i, a := range c.P.Assets {
 				if a.ID == id {
+					for name, sid := range c.P.Snapshots {
+						if sid == id {
+							return nil, Errf("invalid", "used by snapshot %s", name)
+						}
+						b, err := c.Store().LoadBlob(c.P, sid)
+						if err != nil {
+							return nil, err
+						}
+						saved, err := decodeArchiveProject(b)
+						if err != nil {
+							return nil, err
+						}
+						if saved.Asset(id) != nil {
+							return nil, Errf("invalid", "used by snapshot %s", name)
+						}
+					}
 					if u := assetUsers(c.P, id); len(u) > 0 {
 						return nil, Errf("in_use", "asset %s is used by %s", id, strings.Join(u, ", ")).WithHint("remove those clips or zones first")
 					}

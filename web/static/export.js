@@ -153,6 +153,7 @@ export function renderLibrary(pane) {
   }
   const audioAssets = (p.assets || []).filter(a => a.kind !== 'blob');
   pane.append(h('div.nm-scroll.nm-library', null,
+    projectCopies(p),
     h('section.nm-card', { 'aria-labelledby': 'lib-h' },
       h('h2#lib-h', null, 'Audio in this project'),
       h('div.nm-row', null,
@@ -290,4 +291,27 @@ function meterPanel(data) {
     history, slider, label,
     h('p.ui-hint', null, 'Spectrum · ' + Math.round(rate / 2048) + ' Hz to ' + rate / 2000 + ' kHz, −90 to 0 dBFS. Stereo scope · vertical means mono.'),
     h('div.nm-row', null, spectrum, scope));
+}
+
+function projectCopies(p) {
+  const name = h('input.ui-input', { 'aria-label': 'Snapshot or copy name', placeholder: 'Name' });
+  const archive = h('input.ui-input', { 'aria-label': 'Archive file', placeholder: 'Song.zip' });
+  const snapshots = Object.keys(p.snapshots || {});
+  const selected = h('select.ui-select', { 'aria-label': 'Snapshot' }, snapshots.map(value => h('option', { value }, value)));
+  const action = (label, fn) => h('button.ui-button', { onclick: async () => {
+    const r = await run(fn);
+    if (r) toast(label + ' · ' + r.result);
+  } }, label);
+  return h('section.nm-card', { id: 'project-copies' },
+    h('h2', null, 'Snapshots and copies'),
+    h('p.ui-hint', null, 'Snapshots recall the song and keep the current asset library. Copies and ZIP archives include the project and assets. They go in renders/ and omit exported files and undo history. Use a new name for each copy.'),
+    h('div.nm-row', null, name,
+      action('Save snapshot', () => act('snapshot:save', 'snapshot.save', { name: name.value })),
+      action('Save a copy', () => act('library:save-as', 'project.save-as', { name: name.value })),
+      action('Create ZIP', () => act('library:archive', 'project.archive', { name: name.value }))),
+    snapshots.length ? h('div.nm-row', null, selected,
+      action('Restore snapshot', () => act('snapshot:restore', 'snapshot.restore', { name: selected.value })),
+      action('Remove snapshot', () => act('snapshot:remove', 'snapshot.remove', { name: selected.value }))) : null,
+    h('div.nm-row', null, archive, action('Unpack into named copy', () =>
+      act('library:unpack', 'project.unpack', { archive: archive.value, name: name.value }))));
 }

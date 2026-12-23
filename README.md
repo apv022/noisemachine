@@ -416,3 +416,14 @@ Select the track name for **Render track**. Freeze renders clips and inserts and
 **Mixer → Groups and scenes** links tracks to a VCA fader, mute and solo. Mixer scenes save channel levels, pan, mute, solo, trim, polarity, width, inserts and sends. Recall affects surviving channels and leaves clips, instrument settings, automation and groups alone. Track Inspector offers input trim, stereo width and polarity. When adding an automation point, choose the curve to the next point.
 
 **Arrange → Launcher** saves one clip per participating track. With Mixer live output enabled, launch immediately, on the next beat or on the next bar. Each clip loops at the tempo when prepared. Other tracks follow the arrangement. Stop clears live overrides. Write clips adds copies starting at the chosen beat. Remove the row before deleting its source clips.
+
+### Save and restore a song
+
+Library → Snapshots and copies saves named snapshots in the project. Recall preserves the current asset library and supports undo. Save a copy and Create ZIP use fresh names under `renders/`. Each includes the current project and its assets, including snapshots. Undo history and previous exports stay in the original folder. Unpack reads a ZIP from `renders/`, checks asset hashes and writes to a new folder there. Extraction is limited to 8 GiB overall and 1 GiB per asset.
+
+```sh
+noisemachine -C "$song" snapshot save --name First
+noisemachine -C "$song" project archive --name session
+noisemachine -C "$song" project unpack --archive session.zip --name reopened
+noisemachine -C "$song/renders/reopened" snapshot restore --name First
+```

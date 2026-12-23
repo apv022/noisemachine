@@ -46,16 +46,17 @@ type Project struct {
 	NextIDs        map[string]int `json:"nextIds"`
 	Seed           int64          `json:"seed"`
 
-	Meters     []*MeterPoint `json:"meters,omitempty"`     // time-signature changes
-	Chords     []*Chord      `json:"chords,omitempty"`     // chord track
-	Groups     []*Group      `json:"groups,omitempty"`     // VCA / edit groups
-	Scenes     []*Scene      `json:"scenes,omitempty"`     // mixer snapshots
-	LyricLines []*LyricLine  `json:"lyricLines,omitempty"` // timed lyrics
-	Tags       *Tags         `json:"tags,omitempty"`       // release metadata
-	Punch      *Loop         `json:"punch,omitempty"`      // punch-in / punch-out range
-	Reference  string        `json:"reference,omitempty"`  // reference track asset for mastering
-	Tuning     *Tuning       `json:"tuning,omitempty"`     // microtuning, nil = 12-TET at 440 Hz
-	Launcher   *Launcher     `json:"launcher,omitempty"`   // clip launcher grid
+	Meters     []*MeterPoint     `json:"meters,omitempty"` // time-signature changes
+	Chords     []*Chord          `json:"chords,omitempty"` // chord track
+	Groups     []*Group          `json:"groups,omitempty"` // VCA / edit groups
+	Scenes     []*Scene          `json:"scenes,omitempty"` // mixer snapshots
+	Snapshots  map[string]string `json:"snapshots,omitempty"`
+	LyricLines []*LyricLine      `json:"lyricLines,omitempty"` // timed lyrics
+	Tags       *Tags             `json:"tags,omitempty"`       // release metadata
+	Punch      *Loop             `json:"punch,omitempty"`      // punch-in / punch-out range
+	Reference  string            `json:"reference,omitempty"`  // reference track asset for mastering
+	Tuning     *Tuning           `json:"tuning,omitempty"`     // microtuning, nil = 12-TET at 440 Hz
+	Launcher   *Launcher         `json:"launcher,omitempty"`   // clip launcher grid
 }
 
 // TempoPoint changes the tempo at a beat (step change).
